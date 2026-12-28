@@ -1,0 +1,3931 @@
+[
+  {
+    "id": 251,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 39,
+    "question": "View Updating consisteix a propagar els canvis que es produeixen a una taula a totes les vistes materialitzades definides sobre ella.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El cambio nace en una tabla base. View updating sincroniza el resultado almacenado en las vistas materializadas que dependen de ella. La dirección del cambio es tabla → vista.",
+    "ref": "06 · p. 24"
+  },
+  {
+    "id": 252,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 39,
+    "question": "¿Quan NO podem propagar els canvis d’una taula a les seves vistes materialitzades?",
+    "options": [
+      "On commit",
+      "Next <date>",
+      "On statement",
+      "On demand",
+      "Podem propagar-los de totes les maneres anteriors"
+    ],
+    "answer": 4,
+    "why": "Las cuatro opciones son momentos de refresco previstos en el tema. On statement y on commit actualizan durante el trabajo transaccional. On demand y next <date> permiten aplazar la actualización.",
+    "ref": "06 · p. 25"
+  },
+  {
+    "id": 253,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 39,
+    "question": "Per tal que es pugui mantenir una vista materialitzada de forma incremental, només cal crear el log adequat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Para contrastar. La clave marca Cert. El log conserva los cambios necesarios, pero la diapositiva 27 exige además que la consulta cumpla ciertas restricciones para FAST en Oracle. No basta con crear el log en cualquier caso.",
+    "ref": "06 · pp. 26–27"
+  },
+  {
+    "id": 254,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 39,
+    "question": "Hem de crear un únic log a cada taula que tingui vistes materialitzar a mantenir de forma incremental, independentment del seu nombre.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El log pertenece a la tabla origen. Si tres vistas se mantienen a partir de esa tabla, comparten un único log que debe proporcionar la información necesaria para las tres.",
+    "ref": "06 · p. 27"
+  },
+  {
+    "id": 255,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 39,
+    "question": "Fer el manteniment d’una vista materialitzada de forma incremental sempre és el més eficient.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La palabra clave es «sempre». El refresco incremental ahorra trabajo cuando afecta a pocas filas. Si una sentencia obliga a revisar casi toda la vista, el mantenimiento de cambios puede perder esa ventaja.",
+    "ref": "06 · pp. 25–26"
+  },
+  {
+    "id": 256,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 40,
+    "question": "Sempre es pot fer el manteniment d’una vista materialitzada de forma incremental si el log conté les dades adequades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Para contrastar. La clave acepta Cert al suponer información suficiente para calcular los cambios. La diapositiva 27 limita el refresco FAST en Oracle según la consulta, incluso si hay un log. Distingue viabilidad teórica y soporte del gestor.",
+    "ref": "06 · pp. 26–27"
+  },
+  {
+    "id": 257,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 40,
+    "question": "Sempre podem utilitzar una vista materialitzada per implementar una asserció.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La idea es expresar la restricción como una consulta y aplicar un CHECK al resultado materializado. La clave presupone un gestor que permita esta simulación y un refresco en el momento oportuno.",
+    "ref": "06 · pp. 28–30"
+  },
+  {
+    "id": 258,
+    "chapter": 6,
+    "section": "6.4 View Updating",
+    "page": 40,
+    "question": "Per implementar una asserció amb una vista materialitzada, cal que la vista sempre estigui buida.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Hay dos construcciones. Una guarda las infracciones y exige que no aparezca ninguna. Otra guarda, por ejemplo, la deuda por cliente y aplica a cada fila un CHECK sobre el límite permitido.",
+    "ref": "06 · pp. 29–30"
+  },
+  {
+    "id": 259,
+    "chapter": 6,
+    "section": "6.5 Query Rewriting",
+    "page": 40,
+    "question": "Query Rewriting consisteix en que l’usuari rescrigui la seva consulta aprofitant les vistes materialitzades existents, en comptes de les taules.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El usuario consulta las tablas. El SGBD reconoce que una vista materializada puede proporcionar el resultado y decide si aprovecha el trabajo ya calculado.",
+    "ref": "06 · pp. 32–33"
+  },
+  {
+    "id": 260,
+    "chapter": 6,
+    "section": "6.5 Query Rewriting",
+    "page": 40,
+    "question": "En general, els SGBDs fan una cerca exhaustiva de totes les possibilitats de rescriptura d’una consulta emprant les vistes materialitzades que s’hagin definit amb anterioritat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Decidir qué reescrituras conservan el resultado tiene un coste alto. El optimizador usa reglas que acotan la búsqueda a casos frecuentes, por lo que puede dejar alternativas sin explorar.",
+    "ref": "06 · p. 33"
+  },
+  {
+    "id": 261,
+    "chapter": 6,
+    "section": "6.5 Query Rewriting",
+    "page": 40,
+    "question": "¿Quin NO és un dels requisits per a poder rescriure una consulta en termes d’una vista materialitzada?",
+    "options": [
+      "El predicat de la consulta ha d’estar subsumit pel de la vista",
+      "Les taules utilitzades a la consulta han de ser un subconjunt de les que hi ha a la vista",
+      "Els agregats de la consulta han de coincidir o ser calculables a partir dels de la vista",
+      "El nivell d’agregació de la consulta ha de ser tan alt o més que el de la vista"
+    ],
+    "answer": 1,
+    "why": "Se exige cobertura de las filas, detalle suficiente y agregados calculables. La inclusión relevante afecta al resultado que permite el predicado. La lista de tablas por sí sola no determina la reescritura.",
+    "ref": "06 · pp. 33–36"
+  },
+  {
+    "id": 262,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 40,
+    "question": "Si, en general, utilitzar vistes materialitzades millora el rendiment de les consultes, NO és perquè …",
+    "options": [
+      "… tenen menys files.",
+      "… generen menys contenció.",
+      "… generen menys accessos a disc.",
+      "… ocupen menys espai.",
+      "… tenen menys atributs."
+    ],
+    "answer": 1,
+    "why": "Una vista precomputada puede contener menos columnas y filas. Al ocupar menos bloques requiere menos lecturas. El modelo no garantiza que reduzca la contención entre transacciones.",
+    "ref": "06 · p. 38"
+  },
+  {
+    "id": 263,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 41,
+    "question": "Per decidir si val la pena materialitzar o no una certa consulta, cal tenir en compte …",
+    "options": [
+      "… la freqüència amb que s’executa.",
+      "… l’espai que ocuparà el seu resultat.",
+      "… la freqüència amb que es modifiquen les taules que accedeix.",
+      "… totes les anteriors."
+    ],
+    "answer": 3,
+    "why": "Compara el ahorro por consulta multiplicado por su frecuencia con el coste de mantener la vista cada vez que cambian las tablas. Además, el resultado debe caber en el espacio disponible.",
+    "ref": "06 · pp. 39–40"
+  },
+  {
+    "id": 264,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 41,
+    "question": "Si el nostre SGBD no proporciona vistes materialitzades, podríem implementar-les nosaltres mateixos amb disparadors.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Un disparador puede mantener una tabla auxiliar con el resultado precalculado. Esta alternativa exige programar la sincronización y adaptar las consultas para aprovecharla.",
+    "ref": "06 · p. 39"
+  },
+  {
+    "id": 265,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 41,
+    "question": "Les vistes materialitzades que podem materialitzar ve limitat per …",
+    "options": [
+      "… l’espai disponible en el disc.",
+      "… el temps disponible per fer el seu manteniment.",
+      "… totes les anteriors.",
+      "… cap de les anteriors."
+    ],
+    "answer": 2,
+    "why": "Son dos presupuestos distintos. Aunque la vista quepa en disco, hay que poder actualizarla dentro del tiempo disponible. Un refresco barato tampoco compensa quedarse sin espacio.",
+    "ref": "06 · pp. 39–40"
+  },
+  {
+    "id": 266,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 41,
+    "question": "Només tenint en compte les diferents possibilitats d’agregació, el nombre de potencials vistes materialitzades que podem crear ja és exponencial.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Con D dimensiones y L niveles por dimensión más el nivel All, hay (L + 1)^D combinaciones. Por ejemplo, con cuatro dimensiones y un único nivel además de All hay 16.",
+    "ref": "06 · p. 41"
+  },
+  {
+    "id": 267,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 41,
+    "question": "¿Quina NO és una bona heurística per a triar quines vistes materialitzar en un esquema multidimensional?",
+    "options": [
+      "Materialitzar una vista si coincideix amb una consulta crítica",
+      "No materialitzar una vista si ja s’ha materialitzat una altra que és un ancestre proper en la jerarquia d’agregació",
+      "Materialitzar els nivells d’agregació més alts",
+      "Materialitzar els nivells d’agregació més baixos",
+      "Totes les heurístiques anteriors són bones"
+    ],
+    "answer": 4,
+    "why": "Cada heurística tiene un uso. El detalle sirve para derivar varias consultas y un resumen alto puede resolver las más frecuentes. También conviene cubrir consultas críticas y evitar vistas casi redundantes.",
+    "ref": "06 · p. 42"
+  },
+  {
+    "id": 268,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 41,
+    "question": "Hem de considerar com a vista candidata a materialitzar la que conté un “GROUP BY” que és la intersecció dels “GROUP BY” de dues consultes crítiques.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Para responder a GROUP BY A y GROUP BY B se propone agrupar por A y B juntos. Así se puede reagrupar en cualquiera de los dos sentidos si los predicados y agregados lo permiten. Se usa la unión de atributos.",
+    "ref": "06 · p. 43"
+  },
+  {
+    "id": 269,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 41,
+    "question": "Utilitzant un algorisme greedy, sempre tindrem el conjunt òptim de vistes materialitzades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Greedy escoge la mejora inmediata más alta entre las vistas que caben. Una elección puede agotar espacio que habría permitido una combinación mejor. La optimalidad global queda sin garantizar.",
+    "ref": "06 · p. 44"
+  },
+  {
+    "id": 270,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 42,
+    "question": "Utilitzant un algorisme greedy, mai tindrem el conjunt òptim de vistes materialitzades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "«Mai» también es excesivo. Si solo existe una vista candidata que cabe y reduce el coste, seleccionarla coincide con el óptimo. La falta de garantía no implica que falle siempre.",
+    "ref": "06 · p. 44"
+  },
+  {
+    "id": 271,
+    "chapter": 6,
+    "section": "6.6 Materialized View Selection",
+    "page": 42,
+    "question": "Si hem utilitzat un algorisme greedy per seleccionar-les, ja NO hem de canviar mai el conjunt de vistes que hem decidit materialitzar.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El beneficio depende de la carga. Si cambia la frecuencia de consultas o actualizaciones, una vista antes rentable puede dejar de serlo. Hay que volver a evaluar el conjunto.",
+    "ref": "06 · pp. 42–44"
+  },
+  {
+    "id": 272,
+    "chapter": 6,
+    "section": "6.7 Example of Materialize View Selection",
+    "page": 42,
+    "question": "Podem estimar la cardinalitat del resultat d’una consulta amb agregats sobre la taula T(a₁, …, aₙ) com …",
+    "options": [
+      "|T|",
+      "ndist(a₁) · … · ndist(aₙ)",
+      "min(|T|, ndist(a₁) · … · ndist(aₙ))",
+      "max(|T|, ndist(a₁) · … · ndist(aₙ))"
+    ],
+    "answer": 2,
+    "why": "Cada grupo necesita al menos una fila y representa una combinación de valores. El número estimado de grupos queda limitado por ambas cantidades, así que se toma el mínimo de |T| y el producto de los ndist.",
+    "ref": "06 · p. 47"
+  },
+  {
+    "id": 273,
+    "chapter": 7,
+    "section": "7.1 Tasks, Criteria and Difficulties",
+    "page": 43,
+    "question": "El disseny físic tracta d’adaptar l’esquema lògic a les particularitats d’un SGBD i una càrrega de treball (workload) concretes.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "Se parte de un esquema lógico y se concreta cómo almacenarlo y acceder a él para un gestor y una carga determinados. Cambiar las consultas frecuentes puede cambiar los índices elegidos.",
+    "ref": "07 · pp. 6–7"
+  },
+  {
+    "id": 274,
+    "chapter": 7,
+    "section": "7.1 Tasks, Criteria and Difficulties",
+    "page": 43,
+    "question": "¿Quina NO és una de les tasques bàsiques del disseny físic?",
+    "options": [
+      "Reconsiderar els requisits",
+      "Adaptar l’esquema lògic al SGBD",
+      "Escollir les estructures de dades",
+      "Testejar el rendiment",
+      "Reconsiderar l’esquema relacional"
+    ],
+    "answer": 0,
+    "why": "Las tareas físicas incluyen adaptar el esquema, reconsiderar su organización, elegir estructuras y medir el rendimiento. Los requisitos del usuario ya son una entrada del diseño.",
+    "ref": "07 · p. 7"
+  },
+  {
+    "id": 275,
+    "chapter": 7,
+    "section": "7.1 Tasks, Criteria and Difficulties",
+    "page": 43,
+    "question": "¿Quin NO és un criteri per prendre decisions sobre el disseny físic?",
+    "options": [
+      "Simplicitat de l’administració",
+      "Benefici econòmic",
+      "Disponibilitat",
+      "Escalabilitat",
+      "Integritat",
+      "Millora de rendiment"
+    ],
+    "answer": 1,
+    "why": "El tema enumera rendimiento, escalabilidad, disponibilidad, integridad y facilidad de administración. El beneficio económico queda fuera de esta lista de criterios técnicos.",
+    "ref": "07 · p. 8"
+  },
+  {
+    "id": 276,
+    "chapter": 7,
+    "section": "7.1 Tasks, Criteria and Difficulties",
+    "page": 43,
+    "question": "¿Quina NO és una dificultat en el disseny físic?",
+    "options": [
+      "Els usuaris",
+      "La normalització",
+      "Tenir recursos limitats",
+      "La xarxa",
+      "L’existència de criteris contraposats",
+      "Les imperfeccions del SGBD"
+    ],
+    "answer": 1,
+    "why": "La normalización pertenece al diseño lógico. Entre las dificultades físicas se cuentan las necesidades de los usuarios, los recursos limitados, la red, los criterios enfrentados y las limitaciones del SGBD.",
+    "ref": "07 · p. 9"
+  },
+  {
+    "id": 277,
+    "chapter": 7,
+    "section": "7.2 Catalog",
+    "page": 43,
+    "question": "¿Quina afirmació NO és certa respecte al catàleg?",
+    "options": [
+      "Conté la informació del sistema que el propi SGBD necessita per funcionar",
+      "La seva estructura i continguts difereixen d’un SGBD a un altre, tot i que existeix un conjunt de vistes standard",
+      "Conté totes les modificacions (insercions, modificacions i esborrats) realitzades des de l’última còpia de seguretat",
+      "És útil per gestionar i afinar el funcionament de la base de dades"
+    ],
+    "answer": 2,
+    "why": "El catálogo contiene metadatos de gestión, como definiciones y estadísticas. El historial de inserciones, cambios y borrados para recuperación corresponde al log.",
+    "ref": "07 · pp. 11–13"
+  },
+  {
+    "id": 278,
+    "chapter": 7,
+    "section": "7.2 Catalog",
+    "page": 44,
+    "question": "¿Quin dels següents continguts del catàleg NO considerem estàtic?",
+    "options": [
+      "Informació de les taules, com ara el seu nom, atributs, o restriccions d’integritat",
+      "Paràmetres del sistema, com ara la grandària del pool de buffers o la grandària de pàgina",
+      "Informació dels usuaris, com ara els intents de connexió",
+      "Informació de les vistes, com ara el seu nom, o la consulta associada",
+      "Informació dels índexs, com ara el seu nom, tipus, o atributs implicats"
+    ],
+    "answer": 2,
+    "why": "Los intentos de conexión se acumulan con el uso. En cambio, la definición de una tabla o una vista, los atributos de un índice y los parámetros de configuración están en el grupo estático.",
+    "ref": "07 · pp. 12–13"
+  },
+  {
+    "id": 279,
+    "chapter": 7,
+    "section": "7.2 Catalog",
+    "page": 44,
+    "question": "¿Quin dels següents continguts del catàleg NO considerem dinàmic?",
+    "options": [
+      "Informació dels usuaris, com ara els intents de connexió",
+      "Informació de les taules, com ara la seva cardinalitat o el nombre de blocs",
+      "Informació de les vistes, com ara si estan materialitzades o es poden expandir",
+      "Informació dels índexs, com ara la seva alçada o el rang de valors"
+    ],
+    "answer": 2,
+    "why": "La materialización y la posibilidad de expansión describen cómo se definió una vista. Las cardinalidades, el rango de valores de un índice y los intentos de conexión varían con la actividad.",
+    "ref": "07 · pp. 12–13"
+  },
+  {
+    "id": 280,
+    "chapter": 7,
+    "section": "7.2 Catalog",
+    "page": 44,
+    "question": "L’estàndard SQL’03 defineix quines han de ser les taules del catàleg de qualsevol SGBD.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "SQL’03 proporciona vistas estandarizadas del catálogo. Cada SGBD puede organizar sus tablas internas de otra manera y exponer la información mediante esas vistas.",
+    "ref": "07 · pp. 11, 14–15"
+  },
+  {
+    "id": 281,
+    "chapter": 7,
+    "section": "7.2 Catalog",
+    "page": 44,
+    "question": "L’estàndard SQL’03 dintingeix entre la informació del catàleg necessària per l’administrador i la necessaria pels usuaris de la base dades.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "La distinción docente es DEFINITION_SCHEMA para administración e INFORMATION_SCHEMA para usuarios. Ambos ofrecen acceso a metadatos desde perspectivas distintas.",
+    "ref": "07 · p. 14"
+  },
+  {
+    "id": 282,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 44,
+    "question": "Les estructures d’accés (es a dir, els índexs) són … respecte a les taules.",
+    "options": [
+      "Redundants",
+      "Complementàries"
+    ],
+    "answer": 1,
+    "why": "Un índice añade otra vía de acceso a los registros de la tabla. El optimizador todavía puede escoger un barrido de la tabla si leer el índice resulta más caro.",
+    "ref": "07 · pp. 17–18"
+  },
+  {
+    "id": 283,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 44,
+    "question": "Un índex sempre té menys atributs que la taula.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Es habitual guardar solo algunas columnas, pero el tema admite entradas que incluyen el registro completo. Ese caso basta para descartar que el índice siempre tenga menos atributos.",
+    "ref": "07 · pp. 17–18"
+  },
+  {
+    "id": 284,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 44,
+    "question": "Sempre que posem un índex, la taula queda ordenada pels atributs indexats.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "En un B+ las hojas se ordenan por clave y apuntan a filas que pueden estar dispersas. El índice clustered sí mantiene las filas de la tabla en el orden de la clave.",
+    "ref": "07 · pp. 18–21"
+  },
+  {
+    "id": 285,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 44,
+    "question": "¿Què NO podem trobar en una entrada d’un índex?",
+    "options": [
+      "Una adreça física del registre",
+      "Una llista d’adreces físiques de registres",
+      "El registre sencer",
+      "Una funció de hash",
+      "Un mapa de bits"
+    ],
+    "answer": 3,
+    "why": "Una entrada puede almacenar el registro, una dirección, una lista de direcciones o un bitmap. La función hash se aplica a la clave para localizar un bucket, fuera del contenido de la entrada.",
+    "ref": "07 · p. 18"
+  },
+  {
+    "id": 286,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Els valors null sempre es troben a l’índex.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Los NULL pueden incluirse o excluirse según la estructura. En los tres modelos con direcciones que se calculan en este tema, los NULL se excluyen.",
+    "ref": "07 · p. 18"
+  },
+  {
+    "id": 287,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Els blocs de la taula contenen apuntadors als registres.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "El esquema del bloque muestra una cabecera y referencias que permiten localizar los registros dentro del bloque, incluso cuando varía su longitud.",
+    "ref": "07 · p. 19"
+  },
+  {
+    "id": 288,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Els blocs de la taula contenen metadades.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "Además de las filas, el bloque reserva espacio de control. La cabecera y las referencias a registros son ejemplos de metadatos internos.",
+    "ref": "07 · p. 19"
+  },
+  {
+    "id": 289,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Tots el registres continguts al mateix bloc tenen la mateixa longitud.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "El formato de almacenamiento contempla registros tanto de longitud fija como variable. Dos filas de un mismo bloque pueden ocupar cantidades distintas de bytes.",
+    "ref": "07 · p. 19"
+  },
+  {
+    "id": 290,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Les entrades que trobem a les fulles d’un índex tipus arbre sempre estan ordenades.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "Las hojas del B+ mantienen las entradas en orden de clave. Eso permite recorrer un rango de claves aunque las filas a las que apuntan estén repartidas por la tabla.",
+    "ref": "07 · p. 20"
+  },
+  {
+    "id": 291,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Tots els nodes d’un índex tipus arbre estan normalment plens al 100%.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Cada nodo admite hasta 2d entradas. El modelo habitual calcula la ocupación media con dos tercios de esa capacidad, por lo que quedan huecos.",
+    "ref": "07 · p. 20"
+  },
+  {
+    "id": 292,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Un índex tipus arbre incrementa la grandària de la taula.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "El B+ ocupa bloques adicionales para sus nodos, pero conserva los B bloques de datos originales. La pregunta se refiere al tamaño de la tabla por separado.",
+    "ref": "07 · pp. 20, 25"
+  },
+  {
+    "id": 293,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Les entrades que trobem als buckets d’un índex tipus hash sempre estan ordenades.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "La función hash asigna una clave a un bucket. Varias claves distintas pueden caer en el mismo y la estructura no exige mantenerlas en orden.",
+    "ref": "07 · p. 22"
+  },
+  {
+    "id": 294,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Tots els buckets d’un índex tipus hash estan normalment plens al 100%.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Para los cálculos del curso, la ocupación habitual de los buckets es del 80 %. El 100 % correspondería a usar toda la capacidad física de cada bloque.",
+    "ref": "07 · p. 22"
+  },
+  {
+    "id": 295,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Els buckets d’un índex tipus hash estan normalment més plens que els nodes d’un tipus arbre.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "Con la misma capacidad de 2d entradas por bloque, el modelo asigna al hash una carga de 4/5 y al B+ una de 2/3. El hash guarda más entradas por bloque en promedio.",
+    "ref": "07 · pp. 20, 22"
+  },
+  {
+    "id": 296,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 45,
+    "question": "Un índex tipus hash incrementa la grandària de la taula.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "El hash añade el directorio y los buckets. En la fórmula de espacio total, el término de la tabla sigue siendo B. Distingue el coste del índice del espacio de los datos.",
+    "ref": "07 · pp. 22, 25"
+  },
+  {
+    "id": 297,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 46,
+    "question": "Un índex tipus cluster manté ordenades les dades de la taula segons l’atribut d’indexació.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "En el modelo clustered se ordenan físicamente las filas según la clave indexada. Por eso recorrer valores próximos permite aprovechar la cercanía de las filas.",
+    "ref": "07 · p. 21"
+  },
+  {
+    "id": 298,
+    "chapter": 7,
+    "section": "7.3 Access Structures",
+    "page": 46,
+    "question": "Un índex tipus cluster incrementa la grandària de la taula.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "El modelo deja libre un tercio de cada bloque de datos para mantener el orden. Para almacenar B bloques llenos se necesitan ⌈1,5B⌉ bloques físicos, además del árbol.",
+    "ref": "07 · pp. 21, 25"
+  },
+  {
+    "id": 299,
+    "chapter": 7,
+    "section": "7.4 Size of Structures",
+    "page": 46,
+    "question": "|T| representa el nombre de … de la taula T.",
+    "options": [
+      "Atributs",
+      "Bytes",
+      "Blocs",
+      "Files"
+    ],
+    "answer": 3,
+    "why": "La cardinalidad |T| cuenta filas. B cuenta bloques llenos y R representa el promedio de registros por bloque. El tema los relaciona mediante R = |T| / B.",
+    "ref": "07 · p. 24"
+  },
+  {
+    "id": 300,
+    "chapter": 7,
+    "section": "7.4 Size of Structures",
+    "page": 46,
+    "question": "¿Quin és típicament l’ordre (normalment representat per la lletra “d”) d’un índex tipus arbre?",
+    "options": [
+      "Menor que 10",
+      "Entre 10 i 50",
+      "Entre 50 i 100",
+      "Major que 100"
+    ],
+    "answer": 3,
+    "why": "La diapositiva fija como valor típico d mayor que 100. Distingue el orden d de la capacidad máxima de un nodo, que es 2d. Los ejemplos pequeños sirven para dibujar el árbol.",
+    "ref": "07 · p. 24"
+  },
+  {
+    "id": 301,
+    "chapter": 7,
+    "section": "7.4 Size of Structures",
+    "page": 46,
+    "question": "Els índexs ocupen sempre menys espai que la taula i conseqüentment mai generaran problemes d’espai.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "El índice puede almacenar datos amplios e incluso registros enteros. Además, cada índice adicional ocupa bloques. El espacio disponible sí puede limitar la elección.",
+    "ref": "07 · pp. 17–18, 36"
+  },
+  {
+    "id": 302,
+    "chapter": 7,
+    "section": "7.4 Size of Structures",
+    "page": 46,
+    "question": "Un índex tipus arbre sempre ocupa menys espai que l’índex cluster corresponent.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "La clave compara el espacio total de las dos organizaciones. Con igual árbol, B+ suma B bloques de tabla y clustered suma ⌈1,5B⌉. Si solo contaras los nodos del árbol, la comparación sería distinta.",
+    "ref": "07 · pp. 21, 25"
+  },
+  {
+    "id": 303,
+    "chapter": 7,
+    "section": "7.4 Size of Structures",
+    "page": 46,
+    "question": "El nombre de blocs ocupats per qualsevol estructura de dades, sempre ha de ser un nombre enter.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "Los bloques son unidades indivisibles de almacenamiento. Si los datos requieren el equivalente a 10,2 bloques, hay que reservar 11. Por eso aparecen techos al calcular tamaños.",
+    "ref": "07 · p. 25"
+  },
+  {
+    "id": 304,
+    "chapter": 7,
+    "section": "7.5 Access Costs",
+    "page": 46,
+    "question": "El cost d’utilitzar un índex sempre és més petit que el de llegir la taula sencera.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Cuando se recuperan muchas filas, el B+ puede exigir una lectura de datos por cada dirección, además de leer el índice. Un barrido completo podría costar solo B accesos.",
+    "ref": "07 · pp. 30–32"
+  },
+  {
+    "id": 305,
+    "chapter": 7,
+    "section": "7.5 Access Costs",
+    "page": 47,
+    "question": "Per estimar el cost d’accedir a una certa estructura, comptem només el cost corresponent a accedir els blocs de la taula.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "También cuentan los bloques de la estructura de acceso. Por ejemplo, buscar una fila con B+ cuesta h + 1 en el modelo, incluyendo el recorrido del índice y el acceso al dato.",
+    "ref": "07 · pp. 30–32"
+  },
+  {
+    "id": 306,
+    "chapter": 7,
+    "section": "7.5 Access Costs",
+    "page": 47,
+    "question": "Per estimar el cost d’accedir a una certa estructura, comptem només el cost corresponent a accedir els blocs de disc.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "El modelo simplificado mide lecturas y escrituras de bloques de disco. Desprecia los tiempos C de CPU y H de la función hash. Es una hipótesis del curso para comparar alternativas.",
+    "ref": "07 · p. 24"
+  },
+  {
+    "id": 307,
+    "chapter": 7,
+    "section": "7.5 Access Costs",
+    "page": 47,
+    "question": "El cost d’accés estimat per a una estructura d’accés, sempre ha de ser un nombre enter.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Un coste estimado puede ser un promedio. Buscar una fila sin índice cuesta 0,5B en promedio, que para B = 5 da 2,5 accesos esperados aunque cada ejecución lea bloques enteros.",
+    "ref": "07 · pp. 31–32"
+  },
+  {
+    "id": 308,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 47,
+    "question": "Els índexs tipus arbre i hash són molt útils quan l’atribut indexat té molts repetits.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Con muchas repeticiones, una igualdad recupera numerosas direcciones. Si hay que ir a la tabla por cada fila, el ahorro de acceder mediante B+ o hash puede desaparecer.",
+    "ref": "07 · pp. 32, 36"
+  },
+  {
+    "id": 309,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 47,
+    "question": "Posar un índex sempre és útil, independentment del tipus de consulta.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "La utilidad depende de la operación. Una condición selectiva puede aprovechar el índice y una consulta que procesa la tabla entera puede preferir un barrido.",
+    "ref": "07 · pp. 36–38"
+  },
+  {
+    "id": 310,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 47,
+    "question": "Posar índexs mai empitjorarà el temps de resposta del sistema.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Insertar o borrar una fila puede obligar a modificar también las estructuras que la indexan. Ese mantenimiento adicional puede empeorar el tiempo de respuesta.",
+    "ref": "07 · pp. 33–34"
+  },
+  {
+    "id": 311,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 47,
+    "question": "El millor és sempre definir tants índexs com puguem, però sense arribar a omplir el disc del tot.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "El espacio es solo uno de los costes. Cada índice necesita mantenimiento cuando cambian los datos. Conviene comparar ahorro en consultas y sobrecoste en modificaciones.",
+    "ref": "07 · pp. 33–38"
+  },
+  {
+    "id": 312,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 47,
+    "question": "Els índexs tipus arbre i hash són molt útils en consultes amb condicions poc selectives.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "Una condición poco selectiva devuelve muchas filas. En un índice de direcciones, recuperar una a una esas filas puede salir más caro que recorrer los bloques de la tabla.",
+    "ref": "07 · pp. 32, 36–38"
+  },
+  {
+    "id": 313,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 47,
+    "question": "Els índexs tipus hash només són útils si tinc una condició de selecció per igualtat.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "El hash calcula un bucket a partir de un valor concreto, de modo que sirve para igualdad. Una lista conocida permite varias búsquedas de igualdad. El hash no mantiene el orden de un rango.",
+    "ref": "07 · pp. 32, 37"
+  },
+  {
+    "id": 314,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 47,
+    "question": "Els índexs són útils a qualsevol taula.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 1,
+    "why": "En tablas pequeñas puede bastar con leer unos pocos bloques. El coste de recorrer el índice y después leer los datos puede superar el de ese barrido.",
+    "ref": "07 · pp. 36–38"
+  },
+  {
+    "id": 315,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 48,
+    "question": "NO haig de definir un índex tipus arbre o hash si l’atribut té pocs valors.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "Con pocos valores distintos es habitual recuperar muchas filas por valor. Para B+ convencional y hash, la pauta del tema es evitarlos si la condición resulta poco selectiva.",
+    "ref": "07 · pp. 36–38"
+  },
+  {
+    "id": 316,
+    "chapter": 7,
+    "section": "7.6 Index Choice",
+    "page": 48,
+    "question": "Index-only query answering vol dir que el SGBD NO accedirà la taula corresponent per a resoldre la consulta.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "La consulta obtiene del propio índice todo lo que necesita. Por ejemplo, si las claves de edad relevantes están en las hojas, se puede calcular MIN(age) sin recuperar las filas de la tabla.",
+    "ref": "07 · p. 39"
+  },
+  {
+    "id": 317,
+    "chapter": 8,
+    "section": "8.1 Optimization Phases",
+    "page": 49,
+    "question": "¿En quina posició se situa l’optimització dins del procés de processament de consultes que du a terme el gestor de consultes?",
+    "options": [
+      "Primera",
+      "Segona",
+      "Tercera",
+      "Última"
+    ],
+    "answer": 3,
+    "why": "El optimizador recibe una consulta ya autorizada y sintácticamente correcta. Su plan cierra el trabajo del gestor de consultas y pasa al gestor de ejecución.",
+    "ref": "08 · p. 8"
+  },
+  {
+    "id": 318,
+    "chapter": 8,
+    "section": "8.1 Optimization Phases",
+    "page": 49,
+    "question": "L’optimització de consultes tradueix d’un llenguatge declaratiu a un de procedural.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "SQL especifica qué filas se quieren. El plan de acceso concreta cómo obtenerlas, con algoritmos y estructuras físicas.",
+    "ref": "08 · p. 7"
+  },
+  {
+    "id": 319,
+    "chapter": 8,
+    "section": "8.1 Optimization Phases",
+    "page": 49,
+    "question": "¿Quina NO és una de les tres fases de l’optimització de consultes?",
+    "options": [
+      "Lògica",
+      "Semàntica",
+      "Física",
+      "Sintàctica"
+    ],
+    "answer": 0,
+    "why": "Las tres fases del curso son semántica, sintáctica y física. Las reglas de lógica intervienen en la fase semántica, sin constituir una fase adicional.",
+    "ref": "08 · p. 4"
+  },
+  {
+    "id": 320,
+    "chapter": 8,
+    "section": "8.1 Optimization Phases",
+    "page": 49,
+    "question": "L’optimització escaneja les taules involucrades en la consulta per a calcular les estadístiques que necessita.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El optimizador consulta estadísticas del catálogo para estimar costes. Recorrer las tablas para cada plan candidato haría muy cara la propia planificación.",
+    "ref": "08 · p. 7"
+  },
+  {
+    "id": 321,
+    "chapter": 8,
+    "section": "8.1 Optimization Phases",
+    "page": 49,
+    "question": "L’optimitzador de consultes sempre troba el millor pla d’accés.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El espacio de planes posibles puede ser enorme. En un tiempo razonable se obtiene una aproximación y puede quedar fuera una alternativa mejor.",
+    "ref": "08 · p. 8"
+  },
+  {
+    "id": 322,
+    "chapter": 8,
+    "section": "8.1 Optimization Phases",
+    "page": 49,
+    "question": "L’optimitzador prioritza acabar ràpid la tasca d’optimització per davant de trobar el millor pla d’accés.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El tiempo dedicado a buscar también importa. El gestor acepta un plan aproximado para evitar que una búsqueda exhaustiva retrase demasiado la respuesta.",
+    "ref": "08 · p. 8"
+  },
+  {
+    "id": 323,
+    "chapter": 8,
+    "section": "8.2 Semantic Optimization",
+    "page": 49,
+    "question": "L’optimització semàntica canvia el llenguatge de representació de la consulta.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La entrada y la salida de esta fase son sentencias SQL equivalentes. El cambio a un árbol algebraico llega en la fase sintáctica.",
+    "ref": "08 · p. 10"
+  },
+  {
+    "id": 324,
+    "chapter": 8,
+    "section": "8.2 Semantic Optimization",
+    "page": 49,
+    "question": "L’optimització semàntica considera només la pròpia consulta i les lleis de la lògica.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "También se consulta el esquema. Por ejemplo, un CHECK que exige mark > 3 permite descartar una búsqueda de notas inferiores a 2.",
+    "ref": "08 · pp. 10–11"
+  },
+  {
+    "id": 325,
+    "chapter": 8,
+    "section": "8.2 Semantic Optimization",
+    "page": 50,
+    "question": "L’optimització semàntica pot fer que el cost d’execució d’una consulta sigui zero.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Si las restricciones demuestran que el WHERE es imposible, se puede devolver el resultado vacío sin leer la tabla. El cero se refiere al coste de ejecución del modelo.",
+    "ref": "08 · p. 11"
+  },
+  {
+    "id": 326,
+    "chapter": 8,
+    "section": "8.2 Semantic Optimization",
+    "page": 50,
+    "question": "L’optimització semàntica pot fer més curta la clàusula WHERE.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En mark < 6 AND mark < 7 basta la primera condición. Todo valor que la cumple satisface también la segunda.",
+    "ref": "08 · p. 11"
+  },
+  {
+    "id": 327,
+    "chapter": 8,
+    "section": "8.2 Semantic Optimization",
+    "page": 50,
+    "question": "L’optimització semàntica pot fer més llarga la clàusula WHERE.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Si e.dpt = d.code y d.code > 5, también se deduce e.dpt > 5. Añadir ese filtro permite reducir las filas de empleados antes del join.",
+    "ref": "08 · p. 12"
+  },
+  {
+    "id": 328,
+    "chapter": 8,
+    "section": "8.2 Semantic Optimization",
+    "page": 50,
+    "question": "L’optimitzador semàntic sempre troba la millor manera de rescriure una consulta.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Demostrar la equivalencia de reescrituras generales es difícil. El optimizador aplica transformaciones útiles sin garantizar que encuentre la de coste mínimo.",
+    "ref": "08 · pp. 8–10"
+  },
+  {
+    "id": 329,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 50,
+    "question": "L’optimització sintàctica canvia el llenguatge de representació de la consulta.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En esta fase el SQL se convierte en un árbol de álgebra relacional. Las hojas representan tablas y los nodos internos representan operaciones.",
+    "ref": "08 · p. 16"
+  },
+  {
+    "id": 330,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 50,
+    "question": "L’optimització sintàctica resol totes les vistes no-materialitzades que hi hagi a la consulta.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Cada vista sin materializar se sustituye por el árbol de su definición. Se repite el paso si esa definición contiene otras vistas, hasta llegar a las tablas base.",
+    "ref": "08 · pp. 18–19"
+  },
+  {
+    "id": 331,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 50,
+    "question": "L’optimització sintàctica canvia el cost de la consulta.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El ejemplo de Cursos y Notas genera tres millones de parejas con el producto cartesiano. Filtrar primero y hacer el join reduce el trabajo intermedio aunque se devuelvan las mismas filas.",
+    "ref": "08 · p. 20"
+  },
+  {
+    "id": 332,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 50,
+    "question": "Les dues regles heurístiques utilitzades a l’optimització sintàctica sempre milloren el cost de la consulta.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Adelantar filtros y proyecciones busca reducir filas y columnas intermedias. Es una heurística, así que la mejora del coste físico depende de los accesos y algoritmos disponibles.",
+    "ref": "08 · p. 21"
+  },
+  {
+    "id": 333,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 50,
+    "question": "¿Quina heurística utilitza l’optimització sintàctica?",
+    "options": [
+      "Baixar les projeccions i seleccions tant com sigui possible",
+      "Reduir el nombre d’operacions tant com sigui possible",
+      "Reduir el cost de la consulta tant com sigui possible",
+      "Pujar les projeccions i seleccions tant com sigui possible"
+    ],
+    "answer": 0,
+    "why": "Se bajan selecciones para transportar menos filas y proyecciones para transportar menos columnas, conservando lo necesario para operaciones posteriores.",
+    "ref": "08 · p. 21"
+  },
+  {
+    "id": 334,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 50,
+    "question": "L’optimització sintàctica sempre redueix el nombre d’operacions a l’arbre sintàctic.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Separar un AND en dos selecciones puede añadir nodos para aplicar cada filtro en una rama distinta. Importa el tamaño de los resultados intermedios, aunque haya más operaciones.",
+    "ref": "08 · p. 21"
+  },
+  {
+    "id": 335,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 51,
+    "question": "L’optimització sintàctica mai deixa una projecció just a sobre d’una fulla de l’arbre sintàctic.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La regla tiene una excepción. Si al bajar la proyección una rama la deja sobre la tabla y la otra no, la primera puede conservarla justo encima de la hoja.",
+    "ref": "08 · p. 21"
+  },
+  {
+    "id": 336,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 51,
+    "question": "Després de l’optimització sintàctica poden quedar dos subgrafs iguals a l’arbre sintàctic.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La simplificación fusiona subárboles idénticos. Dos ramas que necesitan el mismo resultado pasan a compartir un único cálculo.",
+    "ref": "08 · p. 22"
+  },
+  {
+    "id": 337,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 51,
+    "question": "El resultat de l’optimització sintàctica sempre és un arbre.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Al compartir un subárbol, un nodo puede alimentar a dos padres. Esa estructura es un grafo y deja de cumplir la definición estricta de árbol.",
+    "ref": "08 · p. 22"
+  },
+  {
+    "id": 338,
+    "chapter": 8,
+    "section": "8.3 Syntactic Optimization",
+    "page": 51,
+    "question": "L’optimització sintàctica mai elimina operacions de l’arbre sintàctic.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "En R ∩ R el resultado ya es R. Se puede suprimir la intersección y también se pueden fusionar operaciones repetidas.",
+    "ref": "08 · p. 22"
+  },
+  {
+    "id": 339,
+    "chapter": 8,
+    "section": "8.4 Equivalence Rules",
+    "page": 51,
+    "question": "Si una selecció té un predicat complex, sempre la podem dividir en dues seleccions consecutives.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Dos filtros seguidos exigen que se cumplan ambos predicados. Así se descompone un AND, pero convertir un OR en dos filtros consecutivos descartaría filas válidas.",
+    "ref": "08 · p. 24"
+  },
+  {
+    "id": 340,
+    "chapter": 8,
+    "section": "8.4 Equivalence Rules",
+    "page": 51,
+    "question": "La selecció sempre commuta (sense posar ni treure res) amb la join.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La regla del curso considera un filtro sobre una sola entrada del join interno. Filtrar R.A antes de unir R con S conserva las mismas parejas que filtrarlo después. Si el filtro necesita ambas tablas, esta regla no se aplica.",
+    "ref": "08 · p. 25"
+  },
+  {
+    "id": 341,
+    "chapter": 8,
+    "section": "8.4 Equivalence Rules",
+    "page": 51,
+    "question": "La selecció sempre commuta (sense posar ni treure res) amb qualsevol operació de conjunts (es a dir, unió, intersecció i diferència).",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Se aplica el mismo filtro a las dos entradas de la unión, intersección o diferencia. Para cada fila que pasa el filtro, su pertenencia a cada conjunto sigue siendo la misma.",
+    "ref": "08 · p. 26"
+  },
+  {
+    "id": 342,
+    "chapter": 8,
+    "section": "8.4 Equivalence Rules",
+    "page": 51,
+    "question": "La selecció sempre commuta (sense posar ni treure res) amb la projecció.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Para evaluar A = 5 después de proyectar, A tiene que seguir disponible. Si la proyección lo elimina, hay que conservarlo provisionalmente y quitarlo al final.",
+    "ref": "08 · pp. 27–28"
+  },
+  {
+    "id": 343,
+    "chapter": 8,
+    "section": "8.4 Equivalence Rules",
+    "page": 51,
+    "question": "La projecció sempre commuta (sense posar ni treure res) amb la join.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Aunque la salida solo pida nombres, un join por id necesita los identificadores. Si se proyectan antes, hay que añadir las claves de enlace y retirarlas después.",
+    "ref": "08 · pp. 29–30"
+  },
+  {
+    "id": 344,
+    "chapter": 8,
+    "section": "8.4 Equivalence Rules",
+    "page": 51,
+    "question": "La projecció sempre commuta (sense posar ni treure res) amb qualsevol operació de conjunts (es a dir, unió, intersecció i diferència).",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La proyección se distribuye sobre la unión. En una intersección o diferencia, eliminar claves antes de comparar puede hacer indistinguibles filas que eran distintas.",
+    "ref": "08 · pp. 31–33"
+  },
+  {
+    "id": 345,
+    "chapter": 8,
+    "section": "8.4 Equivalence Rules",
+    "page": 52,
+    "question": "¿Quines propietats compleix la join respecte a ella mateixa?",
+    "options": [
+      "Commutativa",
+      "Associativa",
+      "Cap de les dues",
+      "Totes dues"
+    ],
+    "answer": 3,
+    "why": "En los joins internos estudiados se pueden intercambiar ramas y cambiar la agrupación de tres tablas conservando sus condiciones. Son conmutatividad y asociatividad.",
+    "ref": "08 · pp. 34–35"
+  },
+  {
+    "id": 346,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 52,
+    "question": "¿Quin nom NO rep l’algorisme que segueix l’execution manager per obtenir el resultat d’una consulta?",
+    "options": [
+      "Pla d’execució de la consulta",
+      "Pla d’accés de la consulta",
+      "Arbre de procés de la consulta",
+      "Arbre d’execució de la consulta"
+    ],
+    "answer": 3,
+    "why": "El curso llama al algoritmo plan de acceso o plan de ejecución y a su representación árbol de proceso. «Árbol de ejecución» es la denominación que el banco deja fuera.",
+    "ref": "08 · pp. 8 y 46"
+  },
+  {
+    "id": 347,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 52,
+    "question": "¿Què NO considera l’optimització física per a generar el pla d’execució d’una consulta?",
+    "options": [
+      "Els camins d’accés que permet el predicat de la consulta",
+      "Les estructures físiques disponibles",
+      "Els algorismes que té disponibles el SGBD",
+      "Les propietats ACID"
+    ],
+    "answer": 3,
+    "why": "La fase física cruza los caminos de acceso que admite el predicado con los índices y algoritmos disponibles. Las garantías ACID pertenecen a la gestión de transacciones.",
+    "ref": "08 · p. 45"
+  },
+  {
+    "id": 348,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 52,
+    "question": "¿Quina operació deixa de ser explícita en l’arbre de procés?",
+    "options": [
+      "Projecció",
+      "Selecció",
+      "Join",
+      "Unió"
+    ],
+    "answer": 0,
+    "why": "Una selección o un join físico puede entregar solo las columnas necesarias. Así se integra la proyección, aunque eliminar duplicados puede exigir una operación adicional.",
+    "ref": "08 · p. 47"
+  },
+  {
+    "id": 349,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 52,
+    "question": "L’arbre de procés mai té menys operacions que l’arbre sintàctic un cop optimitzat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Al combinar una selección y una proyección en una sola operación física desaparece un nodo. Basta ese caso para refutar el «nunca».",
+    "ref": "08 · p. 47"
+  },
+  {
+    "id": 350,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 52,
+    "question": "L’arbre de procés mai té més operacions que l’arbre sintàctic un cop optimitzat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Un join puede necesitar ordenar previamente una entrada y DISTINCT puede exigir eliminación de duplicados. Esos pasos físicos añaden nodos al plan.",
+    "ref": "08 · pp. 47–50"
+  },
+  {
+    "id": 351,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 52,
+    "question": "¿Què NO genera alternatives en l’espai de cerca de l’optimització basada en costos?",
+    "options": [
+      "L’ordre de les joins",
+      "Les estructures d’accés disponibles",
+      "La utilització de la cache",
+      "Els algorismes existents per cada operació"
+    ],
+    "answer": 2,
+    "why": "El espacio de búsqueda combina orden de joins, algoritmos, caminos de acceso y materialización. El uso de caché no figura entre las alternativas que se enumeran.",
+    "ref": "08 · p. 49"
+  },
+  {
+    "id": 352,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 52,
+    "question": "¿Quines propietats de la join utilitza l’optimització física per a generar possibles alternatives d’execució?",
+    "options": [
+      "Commutativitat i associativitat",
+      "Associativitat i transitivitat",
+      "Commutativitat i transitivitat",
+      "Totes tres propietats"
+    ],
+    "answer": 0,
+    "why": "Permutar dos ramas usa conmutatividad y reagrupar tres entradas usa asociatividad. Deducir una igualdad por transitividad es otra transformación.",
+    "ref": "08 · pp. 34–35"
+  },
+  {
+    "id": 353,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 53,
+    "question": "L’encarrilament (pipelining) és una tècnica d’execució de consultes que evita la materialització de resultats intermitjos.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Un operador entrega filas al siguiente a medida que las produce. Así se evita escribir un resultado intermedio completo y volver a leerlo.",
+    "ref": "10 · p. 20"
+  },
+  {
+    "id": 354,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 53,
+    "question": "L’encarrilament (pipelining) es pot fer servir només quan tenim un esquema en estrella.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La estrella es un ejemplo de aplicación. La condición útil es poder consumir en flujo la salida de otra operación, como ocurre con la entrada externa de Nested Loops.",
+    "ref": "10 · pp. 20–21"
+  },
+  {
+    "id": 355,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 53,
+    "question": "Quan fem encarrilament (pipelining), l’ordre de les joins que dona el millor cost és …",
+    "options": [
+      "… de menys selectiva a més selectiva.",
+      "… de més selectiva a menys selectiva.",
+      "… desconegut a priori.",
+      "… el mateix que l’ordre dels atributs a la clau primària de la taula de fets."
+    ],
+    "answer": 1,
+    "why": "En el esquema de pipelining estudiado conviene empezar por el join que más filas descarta, es decir, el de menor SF. Así llegan menos filas a los accesos posteriores.",
+    "ref": "08 · p. 51"
+  },
+  {
+    "id": 356,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 53,
+    "question": "El cost d’una operació de l’arbre de procés és el cost de llegir l’entrada i d’executar la pròpia operació.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Falta el coste de escribir el resultado cuando se materializa. Leer las entradas y resolver la operación solo cubre la primera parte del cálculo.",
+    "ref": "08 · p. 52"
+  },
+  {
+    "id": 357,
+    "chapter": 8,
+    "section": "8.5 Physical Optimization",
+    "page": 53,
+    "question": "El cost d’una consulta és la suma dels costos de totes les operacions del seu arbre de procés.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Se suma una vez el coste propio de cada operación física, incluyendo las escrituras que correspondan. Una salida temporal escrita y leída después genera dos accesos distintos.",
+    "ref": "08 · pp. 52–53"
+  },
+  {
+    "id": 358,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "L’optimitzador calcula el cost de totes les alternatives d’execució que genera.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El procedimiento estima cardinalidad, tamaño y coste de cada alternativa generada para compararlas. «Generada» es la palabra clave, porque la búsqueda puede dejar fuera planes posibles.",
+    "ref": "09 · p. 5"
+  },
+  {
+    "id": 359,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "El factor de selecció de qualsevol operació és el percentatge de files al resultat respecte a mínim de files que podem tenir.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El denominador es el máximo de filas posibles. Para una selección sobre R se divide por |R| y para un join de R y S, por |R|·|S|.",
+    "ref": "09 · p. 6"
+  },
+  {
+    "id": 360,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "Un factor de selecció “1” és el més selectiu que pot haver.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "SF = 1 deja pasar todo el máximo posible. Un filtro muy selectivo descarta casi todas las filas y tiene un SF próximo a cero.",
+    "ref": "09 · p. 6"
+  },
+  {
+    "id": 361,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "La cardinalitat màxima d’una join coincideix amb la del producte cartesià.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Si todas las filas de R cumplen la condición con todas las de S, salen |R|·|S| parejas. Ese es el tamaño del producto cartesiano.",
+    "ref": "09 · p. 6"
+  },
+  {
+    "id": 362,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "El càlcul del factor de selecció de la UNION és el mateix que el de la UNION ALL.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "UNION ALL conserva repeticiones y suma las dos cardinalidades. En la estimación de UNION hay que descontar la parte común porque una fila compartida solo aparece una vez.",
+    "ref": "09 · p. 6"
+  },
+  {
+    "id": 363,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "El càlcul del factor de selecció de la join és el mateix que el de la intersecció.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El modelo estima la intersección comparando por igualdad las filas completas de dos conjuntos compatibles. Usa así el mismo cálculo de coincidencias que en ese join. La equivalencia no abarca cualquier join SQL con duplicados.",
+    "ref": "09 · p. 6"
+  },
+  {
+    "id": 364,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "Les cardinalitats dels resultats intermitjos es calculen top-down a l’arbre de procés.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Para estimar la salida de un nodo hacen falta las cardinalidades de sus entradas. Por eso se parte de las tablas de las hojas y se avanza hacia la raíz.",
+    "ref": "09 · p. 6"
+  },
+  {
+    "id": 365,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "El SGBD manté sempre actualitzades les estadístiques de les taules.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Las estadísticas pueden quedar obsoletas tras cambios en las tablas. El tema asigna al administrador la responsabilidad de mantenerlas al día.",
+    "ref": "09 · p. 7"
+  },
+  {
+    "id": 366,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "El SGBD típicament assumeix una distribució normal dels valors de cada atribut.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Se supone distribución uniforme. Si hay 100 valores distintos y equiprobables, cada igualdad se estima en 1/100, sin concentrar probabilidad alrededor de una media.",
+    "ref": "09 · p. 7"
+  },
+  {
+    "id": 367,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "El SGBD típicament assumeix la independència estadística de tots els atributs de les taules.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La hipótesis de independencia permite multiplicar factores al combinar filtros de atributos distintos con AND. Si los atributos están correlacionados, la estimación puede desviarse.",
+    "ref": "09 · p. 7"
+  },
+  {
+    "id": 368,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 54,
+    "question": "El SGBD sempre calcula totes les estadístiques de la base de dades de cop.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "ANALYZE permite indicar una tabla e incluso columnas concretas. Se puede actualizar solo esa parte de las estadísticas.",
+    "ref": "09 · p. 8"
+  },
+  {
+    "id": 369,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "El SGBD pot calcular les estadístiques de la base de dades només a partir d’un mostreig.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Una muestra permite estimar la distribución de los valores aunque se desconozcan las frecuencias exactas. El banco confirma esta posibilidad en la clave y el tema explica para qué se usan esas estimaciones.",
+    "ref": "09 · pp. 7–8 · clave 369"
+  },
+  {
+    "id": 370,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "El factor de selecció d’un predicat mai pot ser “0”.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Si el máximo de A es 100, la condición A > 100 no puede cumplirse. La fracción de filas aceptadas es cero.",
+    "ref": "09 · p. 9"
+  },
+  {
+    "id": 371,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "El factor de selecció d’un predicat mai pot ser “1”.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Si A no tiene nulos y su mínimo es 10, todas las filas cumplen A > 5. El factor alcanza el extremo superior, 1.",
+    "ref": "09 · p. 9"
+  },
+  {
+    "id": 372,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "El factor de selecció d’una clàusula “IN” és exactament el mateix que el d’un predicat complex amb la disjunció de les igualtats del mateix atribut amb cadascun dels valors al conjunt de la “IN”.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "A IN (2, 5) equivale a A = 2 OR A = 5. Las dos igualdades son excluyentes, así que se suman sus probabilidades sin aplicar la fórmula de sucesos independientes.",
+    "ref": "09 · p. 10"
+  },
+  {
+    "id": 373,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "¿Què NO afecta al factor de selecció d’una join?.",
+    "options": [
+      "Que un dels atributs sigui clau primària",
+      "Que un dels atributs accepti valor nulls",
+      "Que un dels atributs tingui un check",
+      "Que un dels atributs sigui clau forana"
+    ],
+    "answer": 2,
+    "why": "La fórmula especial de igualdad necesita una FK sin nulos que apunte a una PK. Un CHECK por sí solo no figura como parámetro de esa fórmula, aunque pueda restringir valores.",
+    "ref": "09 · pp. 11–12"
+  },
+  {
+    "id": 374,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "El factor de selecció de la θ-join amb “<>” és el mateix que el del producte cartesià.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El modelo aproxima el SF de la comparación «distinto de» por 1, igual que el producto cartesiano. Es una estimación del tema, pues en datos reales se excluyen las parejas con valores iguales.",
+    "ref": "09 · p. 12"
+  },
+  {
+    "id": 375,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "La longitud d’un registre és la suma de les longituds dels seus atributs.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "A los bytes de los atributos hay que añadir la información de control que indique el ejercicio. Omitirla puede hacer que se calculen demasiadas filas por bloque.",
+    "ref": "09 · p. 13"
+  },
+  {
+    "id": 376,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "Estimem el nombre de registres a un bloc com la grandària del bloc dividit per la longitud del registre arrodonit per excés.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Solo caben registros completos. Si 1000 bytes se dividen entre 300 bytes por registro, entran tres y sobran 100 bytes. Se redondea hacia abajo.",
+    "ref": "09 · p. 13"
+  },
+  {
+    "id": 377,
+    "chapter": 9,
+    "section": "9.1 Intermediate Results",
+    "page": 55,
+    "question": "Estimem el nombre de blocs d’una taula com la cardinalitat de la taula dividida pel nombre de registres per bloc arrodonit per excés.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Cuando la división deja resto, las filas sobrantes necesitan un bloque adicional. Por ejemplo, 21 registros a 10 por bloque ocupan 3 bloques.",
+    "ref": "09 · p. 13"
+  },
+  {
+    "id": 378,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "El primer pas per a processar una selecció d’un predicat complex és posar-ho en forma normal disjuntiva.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El algoritmo de listas de RID empieza por la forma normal conjuntiva, una conjunción de grupos OR. Así puede unir candidatos dentro de cada grupo y después intersectar los grupos.",
+    "ref": "09 · p. 15"
+  },
+  {
+    "id": 379,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "Si després de posar el predicat lògic d’una selecció en forma normal conjuntiva una de les condicions dins d’un parèntesi NO permet utilitzar cap índex, llavors NO podem utilitzar-ne cap tampoc a les altres condicions dins del parèntesi.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En A OR B, si solo hay índice para A, usar su lista perdería filas que cumplen únicamente B. Se aplaza ese paréntesis y se aprovechan los demás grupos AND que sí se puedan resolver.",
+    "ref": "09 · pp. 15–16"
+  },
+  {
+    "id": 380,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "Si després de posar el predicat lògic d’una selecció en forma normal conjuntiva un dels parèntesi queda negat, simplement l’eliminem del procés.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La negación se lleva al interior mediante las leyes de De Morgan. Por ejemplo, NOT (A OR B) se convierte en NOT A AND NOT B. Quitar el grupo cambiaría el resultado.",
+    "ref": "09 · p. 15"
+  },
+  {
+    "id": 381,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "La resolució de predicats de selecció amb operacions de llistes de RID, fa que NO haguem de fer mai cap comprovació sobre les dades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Las listas de RID pueden dejar candidatos que todavía deban cumplir filtros sin índice. Se accede a esas filas para evaluar las condiciones pendientes.",
+    "ref": "09 · pp. 15–17"
+  },
+  {
+    "id": 382,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "La resolució de predicats de selecció amb operacions de llistes de RID, fa que NO haguem de fer mai un table scan.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Si ningún grupo de la forma normal conjuntiva puede resolverse mediante índices, faltan listas de candidatos utilizables y toca recorrer la tabla.",
+    "ref": "09 · p. 16"
+  },
+  {
+    "id": 383,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "Els index tipus arbre serveixen per avaluar clàusules lògiques amb qualsevol tipus de comparació.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El curso descarta el B+ para «distinto de». Que el árbol permita buscar por igualdad y por intervalos no implica que sirva para todo comparador.",
+    "ref": "09 · p. 16"
+  },
+  {
+    "id": 384,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "Els index tipus hash serveixen per avaluar clàusules lògiques només amb comparacions per igualtat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El hash localiza la cubeta de un valor concreto. Como las cubetas no preservan el orden de las claves, una comparación de rango carece de un recorrido directo.",
+    "ref": "09 · p. 16"
+  },
+  {
+    "id": 385,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "Un bitmaps guarda un bit per cada fila de la taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Hay un bit por fila en cada lista y una lista por valor distinto. Para 100 filas y 3 valores se necesitan 300 bits en total en el modelo sin compresión.",
+    "ref": "09 · p. 19"
+  },
+  {
+    "id": 386,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "Un bitmap guarda una llista de bits per cada valor diferent de la taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Cada valor distinto del atributo indexado tiene su propia lista. La posición de cada bit identifica la fila y el 1 indica que contiene ese valor.",
+    "ref": "09 · p. 19"
+  },
+  {
+    "id": 387,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 56,
+    "question": "Les operacions amb bitmaps són equivalents a les operacions de llistes de RIDs.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El OR bit a bit reúne las filas de cualquiera de las dos listas y el AND conserva las comunes. Son respectivamente unión e intersección de RID.",
+    "ref": "09 · pp. 19–21"
+  },
+  {
+    "id": 388,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 57,
+    "question": "Els index tipus bitmaps serveixen per avaluar clàusules lògiques amb qualsevol tipus de comparació.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Cada máscara identifica filas con un valor concreto. En el modelo del curso los bitmaps no resuelven directamente desigualdades como A > 5.",
+    "ref": "09 · p. 19"
+  },
+  {
+    "id": 389,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 57,
+    "question": "Un índex tipus arbre multi-atribut NO necessàriament utilitza més espai que si indexem només el primer dels seus atributs.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El índice compuesto guarda más atributos por entrada. El tema cuenta ese espacio adicional y advierte que puede aumentar el número de niveles, aunque la altura no siempre cambie.",
+    "ref": "09 · p. 22"
+  },
+  {
+    "id": 390,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 57,
+    "question": "Un índex tipus arbre multi-atribut permet resoldre qualsevol selecció amb un predicat lògic que involucri tots els atributs indexats.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "En un índice (A, B), el filtro A > 3 AND B = 2 menciona ambas columnas, pero el rango inicial impide resolver también B como parte de una búsqueda por prefijo.",
+    "ref": "09 · pp. 22–23"
+  },
+  {
+    "id": 391,
+    "chapter": 9,
+    "section": "9.2 Selection",
+    "page": 57,
+    "question": "L’ordre dels atributs en un índex tipus arbre multi-atribut és irrellevant per a les consultes que es puguin fer amb ell.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Un árbol (A, B) permite fijar A y después buscar un rango de B. Al invertir las columnas, el mismo predicado empieza con un rango y pierde la igualdad del prefijo.",
+    "ref": "09 · pp. 22–23"
+  },
+  {
+    "id": 392,
+    "chapter": 9,
+    "section": "9.3 Sorting",
+    "page": 57,
+    "question": "L’operació d’ordenació pot aparèixer en l’arbre de procés de consultes que NO tinguin ORDER BY.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "DISTINCT, GROUP BY o Sort-Match pueden requerir una ordenación interna. Que la consulta no pida mostrar las filas ordenadas deja abiertas esas posibilidades.",
+    "ref": "09 · p. 25"
+  },
+  {
+    "id": 393,
+    "chapter": 9,
+    "section": "9.3 Sorting",
+    "page": 57,
+    "question": "Un índex tipus arbre es pot utilitzar per ordenar les dades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Al recorrer las hojas de un B+ se obtienen las claves en orden. Si faltan columnas para el resultado, también hay que seguir las direcciones hasta las filas.",
+    "ref": "09 · p. 26"
+  },
+  {
+    "id": 394,
+    "chapter": 9,
+    "section": "9.3 Sorting",
+    "page": 57,
+    "question": "Un índex tipus hash es pot utilitzar per ordenar les dades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El hash agrupa por cubeta y carece de orden global entre claves. Recorrer sus cubetas no produce una secuencia ordenada.",
+    "ref": "09 · p. 26"
+  },
+  {
+    "id": 395,
+    "chapter": 9,
+    "section": "9.3 Sorting",
+    "page": 57,
+    "question": "¿Quin algorisme d’ordenació a memòria utilitza el External Merge Sort?",
+    "options": [
+      "Bubble Sort",
+      "Quick Sort",
+      "Cap",
+      "És irrellevant"
+    ],
+    "answer": 3,
+    "why": "El cálculo solo exige que cada grupo en memoria salga ordenado para poder fusionarlo. Elegir un algoritmo interno concreto no modifica las lecturas y escrituras de bloques del modelo.",
+    "ref": "09 · pp. 27–29"
+  },
+  {
+    "id": 396,
+    "chapter": 9,
+    "section": "9.3 Sorting",
+    "page": 57,
+    "question": "El External Merge Sort requereix d’una zona d’espai temporal per a realitzar l’ordenació, de l’ordre de la grandària de la pròpia taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Los tramos ya ordenados se guardan en archivos temporales antes de la fusión. Juntos contienen las filas de toda la tabla, por lo que su volumen crece en proporción a B.",
+    "ref": "09 · pp. 28–29"
+  },
+  {
+    "id": 397,
+    "chapter": 9,
+    "section": "9.3 Sorting",
+    "page": 58,
+    "question": "El nombre de vegades que l’algorisme External Merge Sort ha de llegir i escriure la taula es logarítmic respecte a la grandària de la pròpia taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Cada nivel combina hasta M tramos ordenados. Con M fijo, el número de pasadas crece como ⌈log_M B⌉. El coste total de E/S incluye además los B bloques de cada pasada.",
+    "ref": "09 · p. 29"
+  },
+  {
+    "id": 398,
+    "chapter": 9,
+    "section": "9.4 Projection",
+    "page": 58,
+    "question": "L’operació de projecció sense eliminació de repetits NO té cap cost associat quan la consulta té alguna altra operació.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Si otra operación ya lee las filas, puede descartar columnas al producir su salida y no añade otra pasada. Una proyección aislada sí requiere leer la tabla.",
+    "ref": "09 · p. 32"
+  },
+  {
+    "id": 399,
+    "chapter": 9,
+    "section": "9.4 Projection",
+    "page": 58,
+    "question": "L’eliminació de repetits considera les mateixes alternatives d’algorismes que l’ordenació.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Para eliminar duplicados basta agrupar valores iguales, y un hash puede hacerlo. Para ordenar hay que establecer también qué valor precede a otro, algo que el hash no proporciona.",
+    "ref": "09 · pp. 26 y 32"
+  },
+  {
+    "id": 400,
+    "chapter": 10,
+    "section": "10.1 Clustered Structure",
+    "page": 59,
+    "question": "Una estructura cluster incrementa l’espai requetis per les taules que l’ocupen.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "El cluster conjunto reserva espacio libre. En el modelo ocupa ⌈1,5·(B_R + B_S)⌉ bloques, más que la suma de las tablas compactas.",
+    "ref": "10 · p. 5"
+  },
+  {
+    "id": 401,
+    "chapter": 10,
+    "section": "10.1 Clustered Structure",
+    "page": 59,
+    "question": "Una estructura cluster incrementa el cost d’accedir les dades de només una de les taules que l’ocupen.",
+    "options": [
+      "Cert",
+      "False"
+    ],
+    "answer": 0,
+    "why": "Las filas de ambas tablas comparten la estructura. Un barrido de R debe recorrer los bloques del cluster completo, incluidos los que contienen datos de S.",
+    "ref": "10 · p. 5"
+  },
+  {
+    "id": 402,
+    "chapter": 10,
+    "section": "10.1 Clustered Structure",
+    "page": 59,
+    "question": "L’opció que dona el cost més baix per a fer una join es sempre tenir les dues taules en una estructura cluster.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El cluster ocupa aproximadamente 1,5 veces los bloques compactos. Si la pequeña cabe en memoria, un Hash Join de una pasada sobre tablas compactas puede resolver la igualdad leyendo solo B_R + B_S.",
+    "ref": "10 · pp. 5 y 13"
+  },
+  {
+    "id": 403,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 59,
+    "question": "L’algorisme de Row Nested Loops és simètric.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "RNL recorre la tabla externa e inicia una búsqueda en la interna por cada fila externa. Invertirlas cambia cuántas búsquedas se hacen y qué índice estaría disponible.",
+    "ref": "10 · p. 7"
+  },
+  {
+    "id": 404,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 59,
+    "question": "L’algorisme de Row Nested Loops requereix l’existència d’un índex a priori.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El banco considera el RNL indexado de los ejercicios. El pseudocódigo también muestra cómo barrer la interna por cada fila externa si no hay índice, pero el tema solo considera útil la variante con índice previo en la interna.",
+    "ref": "10 · p. 7"
+  },
+  {
+    "id": 405,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 59,
+    "question": "L’algorisme de Row Nested Loops només es pot utilitzar si, en l’arbre de procés, l’operació de join esta situada directament sobre la taula de l’índex utilitzat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Una operación anterior sobre la entrada interna genera un resultado intermedio que ya no dispone del índice original. El acceso indexado de RNL debe llegar directamente a esa tabla base.",
+    "ref": "10 · p. 7"
+  },
+  {
+    "id": 406,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 59,
+    "question": "L’algorisme de Row Nested Loops només es pot utilitzar si la comparació de la join és la igualtat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La restricción de igualdad afecta al acceso hash. Con un árbol adecuado se pueden buscar las filas internas de un rango para cada valor externo.",
+    "ref": "10 · p. 7"
+  },
+  {
+    "id": 407,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 59,
+    "question": "El cost de l’algorisme de Row Nested Loops és sempre més baix si NO hem d’accedir atributs de la taula interna que no siguin els del propi índex utilitzat per l’algorisme.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Si basta la información del índice, se evita ir a buscar las filas internas. En el B+ se ahorran k accesos a datos por fila externa cuando hay k coincidencias.",
+    "ref": "10 · p. 7"
+  },
+  {
+    "id": 408,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 59,
+    "question": "L’algorisme de Row Nested Loops només permet utilitzar un índex tipus cluster si requerim atributs de la taula interna que no siguin els del propi índex.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Para comprobar coincidencias basta consultar las claves del índice, también si es clustered. La ventaja particular del cluster aparece cuando además hay que recuperar los datos de las filas próximas.",
+    "ref": "10 · p. 7"
+  },
+  {
+    "id": 409,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 60,
+    "question": "L’algorisme de Block Nested Loops sempre es pot utilitzar.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "BNL puede comprobar cualquier condición θ comparando filas de cada tanda externa con la interna. Basta la memoria de trabajo del algoritmo, sin exigir índice, orden ni una tabla entera en memoria.",
+    "ref": "10 · p. 10"
+  },
+  {
+    "id": 410,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 60,
+    "question": "L’algorisme de Block Nested Loops és simètric.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Con R externa, el coste es B_R + ⌈B_R/M⌉·B_S. Al invertir las tablas cambia qué tamaño se divide por M y cuántas veces se repite el barrido interno.",
+    "ref": "10 · p. 10"
+  },
+  {
+    "id": 411,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 60,
+    "question": "L’algorisme de Block Nested Loops sempre té un cost més baix si posem la taula més gran al bucle extern.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Si la pequeña cabe en M páginas y se usa como externa, la interna se lee una sola vez. Poner la grande fuera puede obligar a repetir lecturas. Compara los dos costes con sus redondeos.",
+    "ref": "10 · p. 10"
+  },
+  {
+    "id": 412,
+    "chapter": 10,
+    "section": "10.2 Nested Loops",
+    "page": 60,
+    "question": "L’algorisme de Block Nested Loops requereix que una de les taules càpigui a memòria.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Se cargan hasta M bloques de la externa cada vez. Si también ella supera la memoria, se hacen más tandas y se recorre otra vez la interna por cada una.",
+    "ref": "10 · pp. 10–11"
+  },
+  {
+    "id": 413,
+    "chapter": 10,
+    "section": "10.3 Hash-Join",
+    "page": 60,
+    "question": "L’algorisme de Hash-join requereix l’existència d’un índex tipus hash a priori.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "En la fase de construcción se crea en memoria una tabla hash sobre la entrada pequeña. La siguiente fase la consulta sin depender de un índice previamente almacenado.",
+    "ref": "10 · p. 13"
+  },
+  {
+    "id": 414,
+    "chapter": 10,
+    "section": "10.3 Hash-Join",
+    "page": 60,
+    "question": "L’algorisme de Hash-join només es pot utilitzar si la comparació de la join és la igualtat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Dos claves iguales van a la misma cubeta aplicando la misma función. Para una desigualdad, las parejas válidas pueden quedar en cubetas diferentes y la búsqueda deja de ser suficiente.",
+    "ref": "10 · p. 13"
+  },
+  {
+    "id": 415,
+    "chapter": 10,
+    "section": "10.3 Hash-Join",
+    "page": 60,
+    "question": "L’algorisme de Hash-join és simètric.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La entrada pequeña construye la tabla hash y la grande se usa para consultar esa estructura. Aunque el coste de lectura sea una suma, las funciones de las dos entradas son distintas.",
+    "ref": "10 · p. 13"
+  },
+  {
+    "id": 416,
+    "chapter": 10,
+    "section": "10.3 Hash-Join",
+    "page": 60,
+    "question": "L’algorisme de Hash-join requereix que una de les taules càpigui a memòria.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La exigencia de que quepa la tabla pequeña es de la variante de una pasada. En dos pasadas basta con que quepa cada partición pequeña y se cumpla B_menor ≤ M² + M.",
+    "ref": "10 · pp. 13–14"
+  },
+  {
+    "id": 417,
+    "chapter": 10,
+    "section": "10.3 Hash-Join",
+    "page": 60,
+    "question": "L’algorisme de Hash-join requereix dues passades si una de les taules NO hi cap a memòria.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Si la grande no cabe pero la pequeña sí, aún basta una pasada. La decisión se toma comprobando el tamaño de la menor frente a las M páginas útiles.",
+    "ref": "10 · pp. 13–14"
+  },
+  {
+    "id": 418,
+    "chapter": 10,
+    "section": "10.3 Hash-Join",
+    "page": 60,
+    "question": "Si la taula més petita NO hi cap a memòria, l’algorisme de Hash-join particiona les dues.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Cuando M < B_menor ≤ M² + M, se particionan ambas tablas con la misma función y se unen las partes correspondientes. Por encima de ese límite el esquema de dos pasadas ya no está garantizado.",
+    "ref": "10 · p. 14"
+  },
+  {
+    "id": 419,
+    "chapter": 10,
+    "section": "10.4 Sort-Match",
+    "page": 61,
+    "question": "L’algorisme de Sort-Match només es pot utilitzar si la comparació de la join és la igualtat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El pseudocódigo muestra una igualdad, pero las consideraciones de la diapositiva incluyen también comparaciones < y > y anti-join. La variante ilustrada no agota los usos de Sort-Match.",
+    "ref": "10 · p. 17"
+  },
+  {
+    "id": 420,
+    "chapter": 10,
+    "section": "10.4 Sort-Match",
+    "page": 61,
+    "question": "El cost de l’algorisme de Sort-Match depèn de la comparació de la join.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El coste de fusión B_R + B_S se da para equi-join y anti-join bajo las hipótesis del tema. Con otras comparaciones cambia cómo se recorren las coincidencias y no se debe aplicar la fórmula sin revisarla.",
+    "ref": "10 · p. 17"
+  },
+  {
+    "id": 421,
+    "chapter": 10,
+    "section": "10.4 Sort-Match",
+    "page": 61,
+    "question": "L’algorisme de Sort-Match requereix que alguna de les taules estigui ordenada a priori.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El primer paso de Sort-Match ordena cada entrada que lo necesite. Si una ya llega ordenada por la clave de join, se ahorra esa ordenación.",
+    "ref": "10 · p. 17"
+  },
+  {
+    "id": 422,
+    "chapter": 10,
+    "section": "10.4 Sort-Match",
+    "page": 61,
+    "question": "L’algorisme de Sort-Match requereix l’existència d’un índex cluster a priori.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Un índice clustered puede proporcionar el orden útil. También se puede ordenar explícitamente una tabla sin ese índice y después realizar la fusión.",
+    "ref": "10 · p. 17"
+  },
+  {
+    "id": 423,
+    "chapter": 10,
+    "section": "10.4 Sort-Match",
+    "page": 61,
+    "question": "L’algorisme de Sort-Match deixa el resultat ordenat per l’atribut de join.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Las dos entradas se recorren en orden de clave y las coincidencias se emiten en ese mismo orden. Un operador posterior puede aprovecharlo si necesita precisamente esa clave.",
+    "ref": "10 · p. 17"
+  },
+  {
+    "id": 424,
+    "chapter": 10,
+    "section": "10.5 Pipelining",
+    "page": 61,
+    "question": "L’encarrilament (pipelining) evita la materialització de la taula del bucle extern quan utilitzem …",
+    "options": [
+      "… Row Nested Loops.",
+      "… Block Nested Loops.",
+      "Qualsevol dels dos",
+      "Cap d’aquests dos algorismes"
+    ],
+    "answer": 2,
+    "why": "Tanto RNL como BNL admiten recibir la entrada externa en flujo, por filas o por bloques. En ambos casos se evita guardar y releer esa tabla intermedia completa.",
+    "ref": "10 · p. 20"
+  },
+  {
+    "id": 425,
+    "chapter": 10,
+    "section": "10.5 Pipelining",
+    "page": 61,
+    "question": "Qui domina el cost d’execució de la consulta quan utilitzem la técnica d’encarrilament (pipelining)?",
+    "options": [
+      "El tamany de la memòria",
+      "El tamany de la taula més gran",
+      "El tamany de la taula més petita",
+      "Els camins d’accés de les taules"
+    ],
+    "answer": 3,
+    "why": "Al desaparecer las escrituras y relecturas intermedias, importa cómo se accede a cada tabla. Por ejemplo, cada fila que supera un filtro puede provocar otra búsqueda en la siguiente dimensión.",
+    "ref": "10 · pp. 20–21"
+  },
+  {
+    "id": 426,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 62,
+    "question": "¿Quin NO és un dels tres espais d’un SGBD?",
+    "options": [
+      "Físic",
+      "Virtual",
+      "Conceptual",
+      "Lògic"
+    ],
+    "answer": 2,
+    "why": "«Conceptual» pertenece a las etapas de diseño y a ANSI/SPARC. Para localizar objetos del SGBD, el tema distingue los espacios lógico, virtual y físico.",
+    "ref": "11 · pp. 6–7"
+  },
+  {
+    "id": 427,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 62,
+    "question": "¿Què NO hi ha a l’espai lògic d’un SGBD?",
+    "options": [
+      "Taules",
+      "Files",
+      "Vistes",
+      "Columnes"
+    ],
+    "answer": 2,
+    "why": "Una tabla lógica se descompone en filas y columnas. En esta clasificación, las vistas se sitúan en el espacio virtual, incluso las que no se materializan.",
+    "ref": "11 · p. 7"
+  },
+  {
+    "id": 428,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 62,
+    "question": "¿Què NO hi ha a l’espai virtual d’un SGBD?",
+    "options": [
+      "Particions",
+      "Índexs",
+      "Taules",
+      "Clusters",
+      "Vistes",
+      "Pàgines",
+      "Tablespaces"
+    ],
+    "answer": 2,
+    "why": "La tabla como relación pertenece al espacio lógico. Las páginas, las particiones y los índices son parte de la organización virtual que permite gestionarla.",
+    "ref": "11 · p. 7"
+  },
+  {
+    "id": 429,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 62,
+    "question": "¿Què NO hi ha a l’espai físic d’un SGBD?",
+    "options": [
+      "Índexs",
+      "Blocks",
+      "Extensions",
+      "Fitxers"
+    ],
+    "answer": 0,
+    "why": "Un índice es un objeto virtual. El espacio físico contiene los ficheros, las extensiones y los bloques que pueden alojar ese índice.",
+    "ref": "11 · pp. 7–8"
+  },
+  {
+    "id": 430,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 62,
+    "question": "Les extensions serveixen per a garantir que el sistema operatiu assigni espai físicament consecutiu al disc.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Una extensión agrupa bloques físicamente consecutivos en el modelo de la asignatura. Esa continuidad se exige dentro de la extensión, sin suponer que todo el fichero sea contiguo.",
+    "ref": "11 · p. 8"
+  },
+  {
+    "id": 431,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 62,
+    "question": "Un Tablespace pot tenir associats més d’un fitxer.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Un tablespace puede abarcar varios ficheros, incluso en dispositivos distintos. La restricción de pertenecer a un único fichero se aplica a cada extensión.",
+    "ref": "11 · pp. 8–9"
+  },
+  {
+    "id": 432,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 62,
+    "question": "Els Tablespaces faciliten disposar d’espai il·limitat a la base de dades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El tamaño es teóricamente ilimitado porque se pueden añadir ficheros en otros dispositivos. Cada dispositivo concreto sigue teniendo capacidad finita.",
+    "ref": "11 · p. 9"
+  },
+  {
+    "id": 433,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 63,
+    "question": "Cal definir un Tablespace per a cada usuari del sistema.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Se separan objetos según sus necesidades de almacenamiento y acceso. Varios usuarios pueden trabajar con objetos del mismo tablespace.",
+    "ref": "11 · pp. 9–10"
+  },
+  {
+    "id": 434,
+    "chapter": 11,
+    "section": "11.1 Tablespaces",
+    "page": 63,
+    "question": "Cal definir un Tablespace per a cada patró d’accés diferent al sistema.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La pauta de diseño del curso es separar patrones de acceso para ajustar propiedades físicas y reducir interferencias. Es un criterio de rendimiento, no una exigencia de la sintaxis SQL.",
+    "ref": "11 · pp. 9–10"
+  },
+  {
+    "id": 435,
+    "chapter": 11,
+    "section": "11.2 Parameters",
+    "page": 63,
+    "question": "Els paràmetres del SGBD serveixen per a configurar el comportament dels seus subsistemes (com ara el gestor de consultes, el planificador, o el gestor de dades).",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Un parámetro puede cambiar cómo se elige un plan, cuánta memoria se usa o cuándo se comprueban los bloqueos. Por ejemplo, work_mem regula recursos y deadlock_timeout afecta a la gestión de bloqueos.",
+    "ref": "11 · p. 12"
+  },
+  {
+    "id": 436,
+    "chapter": 11,
+    "section": "11.2 Parameters",
+    "page": 63,
+    "question": "El fillfactor és el percentatge màxim que pot tenir mai ple un bloc de la taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El fillfactor fija el objetivo de llenado inicial. Una actualización puede ocupar el hueco reservado y superar ese porcentaje en la página.",
+    "ref": "11 · pp. 13–15"
+  },
+  {
+    "id": 437,
+    "chapter": 11,
+    "section": "11.2 Parameters",
+    "page": 63,
+    "question": "Reduir el fillfactor sempre fa que les taules ocupin més espai.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Para el mismo volumen de datos, reservar más espacio libre deja menos filas por página y eleva el espacio estimado. La clave usa esa comparación de diseño, sin asumir que cambiar el parámetro reorganice al instante una tabla existente.",
+    "ref": "11 · pp. 14–15"
+  },
+  {
+    "id": 438,
+    "chapter": 11,
+    "section": "11.2 Parameters",
+    "page": 63,
+    "question": "Reduir el fillfactor fa que les modificacions de les dades sempre siguin més ràpides.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El hueco solo ayuda si cabe la nueva versión de la fila en esa página. Una vez agotado, desaparece esa ventaja y la tabla sigue ocupando más espacio.",
+    "ref": "11 · pp. 14–15"
+  },
+  {
+    "id": 439,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 63,
+    "question": "El nombre de repeticions de cada valor es irrellevant per a la utilitat d’un índex tipus arbre.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Con muchas repeticiones, buscar una clave devuelve muchas direcciones y acceder a las filas puede resultar caro. Un árbol suele rendir mejor cuando cada valor selecciona pocas filas.",
+    "ref": "11 · pp. 17, 29"
+  },
+  {
+    "id": 440,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 63,
+    "question": "Un cop s’ha creat un índex tipus bitmap, es poden continuar fent insercions a la taula, però NO de valors nous de l’atribut indexat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Un valor que aparece por primera vez amplía el dominio. El índice puede incorporarlo creando otro vector de bits, con su correspondiente coste.",
+    "ref": "11 · pp. 18–19"
+  },
+  {
+    "id": 441,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 63,
+    "question": "Fer una inserció a una taula que té un índex tipus bitmap NO incrementa la grandària de l’índex, tret que el valor de l’atribut corresponent NO existís abans a la taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Una fila nueva necesita una posición en cada vector, aunque reutilice un valor existente. Si además aparece un valor nuevo, hace falta otro vector completo.",
+    "ref": "11 · pp. 18–19"
+  },
+  {
+    "id": 442,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "Fer una modificació (UPDATE) a una taula que té un índex tipus bitmap NO incrementa la grandària de l’índex, tret que el nou valor assignat a l’atribut corresponent NO existís abans a la taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Al actualizar una fila ya hay una posición para ella. Entre dos valores existentes basta cambiar los bits de esa posición. Un valor hasta entonces ausente exige añadir un vector.",
+    "ref": "11 · pp. 18–19"
+  },
+  {
+    "id": 443,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "En el cas de l’índex bitmap, el factor de selecció indica el percentatge de blocs de la taula que caldrà accedir.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "SF mide la fracción de filas que cumplen el predicado. Con R filas independientes por bloque, la fracción esperada de bloques con algún acierto es 1 − (1 − SF)^R.",
+    "ref": "11 · pp. 20–21"
+  },
+  {
+    "id": 444,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "L’índex tipus bitmap és especialment útil en atributs UNIQUE.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Si cada fila tiene un valor distinto, hacen falta tantos vectores como filas. El bitmap pierde la ventaja de representar muchas repeticiones con pocos vectores.",
+    "ref": "11 · pp. 17–18, 22–23"
+  },
+  {
+    "id": 445,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "¿Quin tipus d’índex és millor en cas de consultes que involucrin múltiples valors d’un atribut amb repetits?",
+    "options": [
+      "Bitmap",
+      "Hash",
+      "Cluster",
+      "Arbre"
+    ],
+    "answer": 0,
+    "why": "Para varios valores repetidos puedes combinar sus vectores con OR y localizar de una vez los bloques relevantes. Así evitas visitar repetidamente el mismo bloque por direcciones distintas.",
+    "ref": "11 · pp. 21–22"
+  },
+  {
+    "id": 446,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "¿Quin tipus d’índex és millor en cas que l’atribut indexat tingui moltes repeticions?",
+    "options": [
+      "Cluster",
+      "Arbre",
+      "Bitmap",
+      "Hash"
+    ],
+    "answer": 2,
+    "why": "Muchas repeticiones implican pocos valores distintos en relación con el número de filas. El bitmap necesita pocos vectores y combina sus bits sin recorrer una larga lista de direcciones por valor.",
+    "ref": "11 · pp. 17–18, 22"
+  },
+  {
+    "id": 447,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "L’índex tipus bitmap millora el temps de resposta d’una consulta quan el factor de selecció és inferior al 50%.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Un SF del 10 % con 50 filas por bloque puede obligar a leer cerca del 99,5 % de los bloques, además del índice. Estar por debajo del 50 % de filas no garantiza ahorrar lecturas.",
+    "ref": "11 · pp. 20–22"
+  },
+  {
+    "id": 448,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "L’índex tipus bitmap incrementa el grau de concurrència del sistema.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Dos escrituras sobre filas distintas pueden modificar partes compartidas de los vectores. El tema advierte del mal rendimiento con inserciones, cambios y borrados concurrentes.",
+    "ref": "11 · pp. 19, 22"
+  },
+  {
+    "id": 449,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "L’índex tipus bitmap NO es pot utilitzar si l’atribut indexat conté valors null.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El bitmap puede representar los NULL con su propio vector. Para localizar las filas correspondientes basta consultar las posiciones marcadas.",
+    "ref": "11 · p. 22"
+  },
+  {
+    "id": 450,
+    "chapter": 11,
+    "section": "11.3 Bitmap Indexes",
+    "page": 64,
+    "question": "L’índex tipus bitmap facilita la comprovació d’unicitat en l’atribut corresponent.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "En Oracle, UNIQUE y BITMAP son alternativas en la creación del índice. Aunque los datos actuales sean únicos, el bitmap por sí solo no impone esa restricción.",
+    "ref": "11 · p. 23"
+  },
+  {
+    "id": 451,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 65,
+    "question": "¿Quin tipus d’usuari s’encarrega del tuning de la base de dades?",
+    "options": [
+      "Programador d’aplicacions",
+      "Dissenyador",
+      "Administrador",
+      "Tots els anteriors"
+    ],
+    "answer": 3,
+    "why": "El administrador configura recursos y parámetros, el diseñador decide estructuras mediante DDL y el programador escribe el DML. Los tres pueden cambiar el coste de la aplicación.",
+    "ref": "11 · p. 25"
+  },
+  {
+    "id": 452,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 65,
+    "question": "¿Què NO forma part de l’entrada del procés de millora del rendiment del sistema?",
+    "options": [
+      "Llista d’operacions de modificació, juntament amb les seves freqüències",
+      "Espai de disc disponible",
+      "Llista de restriccions d’integritat, juntament amb les probabilitats de ser violades",
+      "Objectiu de rendiment a assolir",
+      "Llista d’operacions de consulta, juntament amb les seves freqüències"
+    ],
+    "answer": 2,
+    "why": "El proceso recibe espacio disponible, consultas y modificaciones con sus frecuencias, y un objetivo de rendimiento. Las probabilidades de violar restricciones quedan fuera de esas entradas.",
+    "ref": "11 · p. 26"
+  },
+  {
+    "id": 453,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 65,
+    "question": "¿Què NO forma part de la sortida del procés de millora del rendiment del sistema?",
+    "options": [
+      "Conjunt d’índexs",
+      "Particionament de les taules",
+      "Conjunt de vistes materialitzades",
+      "Rescriptura de cada consulta (segons els criteris de l’optimització semàntica)",
+      "Normalització/Desnormalització de les taules"
+    ],
+    "answer": 3,
+    "why": "El proceso propone estructuras y cambios de organización como particiones, vistas materializadas o desnormalización. Reescribir semánticamente cada consulta corresponde a otra tarea del optimizador.",
+    "ref": "11 · p. 26"
+  },
+  {
+    "id": 454,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 65,
+    "question": "¿Quina dada de les que NO trobem al pla d’accés NO es rellevant per a fer tuning de l’execució de les consultes?",
+    "options": [
+      "Nombre de bloquejos",
+      "Nombre d’abraçades mortals (deadlocks)",
+      "Grandària del dietari (log)",
+      "Temps en les cues de bloquejos",
+      "Hits a la cache"
+    ],
+    "answer": 2,
+    "why": "Para explicar el tiempo de una consulta fuera del plan se estudian aciertos de caché, bloqueos, interbloqueos y esperas. El tamaño del log no figura entre esas métricas.",
+    "ref": "11 · p. 27"
+  },
+  {
+    "id": 455,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 65,
+    "question": "El nombre d’índexs que podem crear a una base de dades es lineal respecte al nombre de taules i atributs existents.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Con a atributos hay a·(a−1) índices ordenados posibles de dos columnas. Los índices compuestos ya rompen el crecimiento lineal, incluso para una sola tabla.",
+    "ref": "11 · p. 28"
+  },
+  {
+    "id": 456,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 65,
+    "question": "L’única limitació que tenim per a crear índexs és l’espai de disc disponible.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "También cuentan el tiempo disponible para mantener los índices y las incompatibilidades entre estructuras. Un candidato puede caber en disco y resultar inviable por las actualizaciones.",
+    "ref": "11 · pp. 26, 28"
+  },
+  {
+    "id": 457,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 65,
+    "question": "Un índex que NO sigui de tipus cluster mai empitjorarà l’estimació del temps d’execució d’una consulta.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En la estimación del curso, el optimizador puede ignorar un índice no agrupado y conservar el plan previo para la consulta. Mantener el índice durante una modificación sí puede añadir coste.",
+    "ref": "11 · p. 29"
+  },
+  {
+    "id": 458,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "És millor NO posar índexos a les taules petites.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Con pocos bloques, un barrido secuencial puede requerir menos accesos que recorrer el índice y luego leer la tabla. Es una heurística que conviene comprobar con la carga real.",
+    "ref": "11 · p. 29"
+  },
+  {
+    "id": 459,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "Pot ser que un índex NO millori el rendiment de cap operació DML concreta, però tot i així sigui bo crear-ho des del punt de vista del rendiment del sistema.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Según la heurística, el índice debe beneficiar al menos a una sentencia, incluidas las modificaciones. Si ninguna gana, ponderar las frecuencias tampoco crea un ahorro y aún hay que mantenerlo.",
+    "ref": "11 · pp. 28–29"
+  },
+  {
+    "id": 460,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "El predicat de les consultes es irrellevant per a triar el tipus d’índex d’una taula.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La igualdad permite considerar hash, mientras que un rango lo descarta y favorece un B+. El predicado determina qué caminos de acceso son útiles.",
+    "ref": "11 · pp. 29–30"
+  },
+  {
+    "id": 461,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "L’ordre dels atributs d’un índex multiatribut afecta a la seva utilitat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Un B+ sobre (departamento, edad) agrupa primero por departamento y ordena las edades dentro de cada grupo. Invertir las columnas cambia qué búsquedas pueden aprovechar ese orden.",
+    "ref": "11 · pp. 17, 30–31"
+  },
+  {
+    "id": 462,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "Una taula pot tenir com a màxim un índex tipus cluster.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Un índice cluster determina cómo se agrupan físicamente las filas de la tabla. Esa misma disposición solo puede seguir un criterio de agrupación a la vez, aunque admita otros índices auxiliares.",
+    "ref": "11 · pp. 17, 30"
+  },
+  {
+    "id": 463,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "Com més repeticions tingui un atribut, millor serà posar un índex tipus hash en comptes d’un arbre.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El hash localiza un valor por igualdad, pero muchas filas con la misma clave siguen concentradas en él. Las repeticiones pueden perjudicar al hash y al árbol, y favorecen considerar un bitmap.",
+    "ref": "11 · pp. 29–30"
+  },
+  {
+    "id": 464,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "Com més repeticions tingui un atribut, millor serà posar un índex tipus bitmap en comptes d’un arbre.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Con muchos duplicados, el bitmap reutiliza pocos vectores y el árbol puede devolver listas largas de direcciones. Es una ventaja orientativa que puede perderse con muchas escrituras concurrentes.",
+    "ref": "11 · pp. 22, 30"
+  },
+  {
+    "id": 465,
+    "chapter": 11,
+    "section": "11.4 Tuning",
+    "page": 66,
+    "question": "L’algorisme greedy de selecció d’índexs és bàsicament el mateix que el de selecció de vistes materialitzades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En ambos casos se filtran candidatos factibles, se mide la mejora sobre la configuración actual y se añade el de mayor beneficio. La siguiente vuelta vuelve a evaluar el ahorro marginal.",
+    "ref": "11 · p. 32"
+  },
+  {
+    "id": 466,
+    "chapter": 11,
+    "section": "11.5 Example of Index Selection",
+    "page": 66,
+    "question": "Quan utilitzem l’algorisme greedy, cal calcular el temps d’execució considerant també les estructures que NO hi càpiguen, perquè podem guanyar l’espai necessari per elles eliminant una altra estructura que haguem triat amb anterioritat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El greedy del tema conserva las elecciones anteriores. Cada vuelta descarta los candidatos que exceden el espacio o el tiempo de mantenimiento restantes, sin plantear intercambios.",
+    "ref": "11 · pp. 32, 35–36"
+  },
+  {
+    "id": 467,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "Pel que fa a l’aïllament, volem tenir només històries serials.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Una historia serial ejecuta transacciones una detrás de otra. Podemos solapar operaciones y, cuando se exige serializabilidad, obtener un resultado equivalente al de algún orden serial.",
+    "ref": "12 · pp. 6, 12–14"
+  },
+  {
+    "id": 468,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "El nivell d’aïllament read uncommitted només bloqueja escriptures.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En el modelo con bloqueos S/X de la diapositiva, READ UNCOMMITTED pide un bloqueo exclusivo para escribir y lo mantiene hasta el final. Las lecturas se hacen sin pedir bloqueo compartido.",
+    "ref": "12 · p. 7"
+  },
+  {
+    "id": 469,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "El nivell d’aïllament read committed manté tots els bloquejos fins al final de la transacció.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "READ COMMITTED libera el bloqueo compartido al terminar cada lectura. Los bloqueos exclusivos de escritura sí permanecen hasta el final de la transacción.",
+    "ref": "12 · p. 7"
+  },
+  {
+    "id": 470,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "El nivell d’aïllament repeatable read genera dos bloquejos per cada lectura.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Las dos fases de 2PL se refieren a adquirir y liberar bloqueos. Una lectura puede quedar protegida por un único bloqueo compartido conservado hasta el final.",
+    "ref": "12 · p. 7"
+  },
+  {
+    "id": 471,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "El nivell d’aïllament serializable sempre bloqueja tota la taula fins al final de la transacció.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La clave marca «cierto» para el modelo simplificado de bloqueo contra fantasmas. Hay un matiz que conviene contrastar con el profesor. La diapositiva admite bloquear tablas o índices, así que «siempre toda la tabla» es más fuerte que la teoría.",
+    "ref": "12 · p. 7"
+  },
+  {
+    "id": 472,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "Com més garanties d’aïllament tinguem, millor serà el rendiment del sistema.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Proteger más datos o retener los bloqueos durante más tiempo puede hacer que otras transacciones esperen. La aplicación debe determinar qué nivel de aislamiento necesita.",
+    "ref": "12 · pp. 8–9"
+  },
+  {
+    "id": 473,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "¿Quin dels següents conceptes NO afecta al temps d’execució de la transacció?",
+    "options": [
+      "Moment d’assignació del timestamp",
+      "Nombre de bloquejos",
+      "Moment d’alliberament dels bloquejos",
+      "Tipus de bloquejos"
+    ],
+    "answer": 0,
+    "why": "El modelo de rendimiento considera cuántos bloqueos se toman, de qué tipo son y cuánto duran. El instante en que se asigna la marca temporal queda fuera de esa lista.",
+    "ref": "12 · p. 8"
+  },
+  {
+    "id": 474,
+    "chapter": 12,
+    "section": "12.1 Isolation",
+    "page": 67,
+    "question": "¿Quina de les següents accions NO serveix per millorar el rendiment de les transaccions?",
+    "options": [
+      "Utilitzar les sentencies de DDL quan hi hagi pocs usuaris",
+      "Evitar (o endarrerir) l’accés a grànuls molt demandats",
+      "Trossejar les transaccions",
+      "Assignar el timestamp el més tard possible",
+      "Eliminar bloquejos innecessaris",
+      "Relaxar el nivell d’aïllament",
+      "Configurar l’interval de detecció de deadlock adequat"
+    ],
+    "answer": 3,
+    "why": "Retrasar el acceso a un dato muy disputado puede acortar el tiempo que permanece bloqueado. Retrasar la asignación del timestamp es una acción distinta y no figura entre las mejoras propuestas.",
+    "ref": "12 · p. 9"
+  },
+  {
+    "id": 475,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "El control de concurrència multi-versió fa que dues transaccions que s’executin concurrentment puguin llegir dades diferents.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Una transacción puede leer una instantánea anterior a un commit y otra, una posterior. Ambas pueden coincidir en el tiempo y ver versiones distintas de la misma fila.",
+    "ref": "12 · pp. 11–12"
+  },
+  {
+    "id": 476,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "Amb control de concurrència multi-versió, cada operació d’escriptura genera una nova versió del grànul.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Al escribir se crea una nueva versión del gránulo. La anterior puede seguir disponible para una transacción cuya instantánea aún la necesita.",
+    "ref": "12 · p. 11"
+  },
+  {
+    "id": 477,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "Amb control de concurrència multi-versió, l’usuari ha de decidir quina versió del grànul llegeix.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El SGBD determina qué versión es visible según la transacción y su instantánea. El usuario formula la lectura sin tener que escoger manualmente una versión.",
+    "ref": "12 · pp. 11–12"
+  },
+  {
+    "id": 478,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "Amb control de concurrència multi-versió, les operacions de lectura NO bloquegen mai res.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En el modelo MVCC del tema, leer una versión visible permite que los escritores sigan trabajando. Incluso SIREAD registra el lector para detectar conflictos sin hacer esperar al escritor.",
+    "ref": "12 · pp. 11, 14–15"
+  },
+  {
+    "id": 479,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "Amb control de concurrència multi-versió basat en bloquejos, només hi ha bloquejos entre escriptures.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La clave resume la ventaja de leer versiones sin frenar escrituras. Ojo con el alcance de «solo». La diapositiva 13 distingue las transacciones de solo lectura de las de lectura y escritura, que aplican 2PL estricto. Conviene contrastar ese matiz.",
+    "ref": "12 · pp. 11, 13"
+  },
+  {
+    "id": 480,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "Amb control de concurrència multi-versió, fer rollback d’una transacció és equivalent a eliminar les versions generades per la transacció.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Al abortar se descartan las versiones creadas por la transacción. Las versiones anteriores siguen disponibles, de modo que no hace falta reconstruir su contenido desde cero.",
+    "ref": "12 · p. 11"
+  },
+  {
+    "id": 481,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "El principal problema del control de concurrència multi-versió, és que hem d’esborrar les versions obsoletes dels grànuls per a mantenir la grandària de la base de dades dins d’uns límits.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Cada escritura puede dejar versiones que todavía necesita alguna instantánea. Si se conservan también las que ya nadie puede ver, el espacio consumido sigue creciendo.",
+    "ref": "12 · p. 11"
+  },
+  {
+    "id": 482,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "Fent vacuum, eliminem les versions obsoletes de les dades en el control de concurrència multi-versió.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El vacuum recupera espacio de las versiones obsoletas. Una versión antigua todavía visible para una transacción activa no se puede descartar solo por su edad.",
+    "ref": "12 · p. 11"
+  },
+  {
+    "id": 483,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "Amb control de concurrència snapshot isolation, només les escriptures bloquegen els grànuls.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "En el modelo de snapshot isolation se resuelven las escrituras incompatibles con la regla first committer wins. Atribuirle bloqueos de escritura como mecanismo de control lo confunde con la variante basada en bloqueos.",
+    "ref": "12 · pp. 12–13"
+  },
+  {
+    "id": 484,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 68,
+    "question": "El control de concurrència snapshot isolation pot fer que algunes transaccions abortin.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Si dos transacciones concurrentes modifican el mismo dato, la que confirma primero puede obligar a abortar a la otra. Que las lecturas usen instantáneas no elimina los conflictos de escritura.",
+    "ref": "12 · p. 12"
+  },
+  {
+    "id": 485,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "El control de concurrència snapshot isolation garanteix serializabilitat.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "En el ejemplo de los médicos, ambos ven dos personas de guardia y cada uno retira a una distinta. Pueden confirmar porque escriben filas diferentes y dejar cero médicos, algo imposible en un orden serial de esas operaciones.",
+    "ref": "12 · p. 12"
+  },
+  {
+    "id": 486,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "Amb un control de concurrència multi-versió basat en bloquejos, s’aplica un control de concurrència diferent depenent de si la transacció és read-only o read-write.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Las transacciones de solo lectura trabajan con una instantánea inicial. Las que también escriben usan 2PL estricto y publican sus copias privadas al confirmar.",
+    "ref": "12 · p. 13"
+  },
+  {
+    "id": 487,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "Amb un control de concurrència multi-versió basat en bloquejos, les transaccions read-only assignen un timestamp …",
+    "options": [
+      "… en intentar accedir un grànul bloquejat.",
+      "… en acabar la transacció.",
+      "… a l’inici de la transacció.",
+      "No n’assignen mai cap"
+    ],
+    "answer": 2,
+    "why": "La marca temporal de una transacción de solo lectura fija la instantánea que consultará. Por eso se asigna al comenzar, antes de leer los gránulos.",
+    "ref": "12 · p. 13"
+  },
+  {
+    "id": 488,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "Amb un control de concurrència multi-versió basat en bloquejos, les transaccions read-write assignen un timestamp …",
+    "options": [
+      "… en acabar la transacció.",
+      "… en intentar accedir un grànul bloquejat.",
+      "… a l’inici de la transacció.",
+      "… al fer la primera operació d’escriptura.",
+      "No n’assignen mai cap"
+    ],
+    "answer": 0,
+    "why": "En MVCC basado en bloqueos, las versiones privadas de una transacción que escribe se publican al hacer commit. Ese es el momento de asignarles su marca temporal.",
+    "ref": "12 · p. 13"
+  },
+  {
+    "id": 489,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "El control de concurrència snapshot isolation requereix bloquejos per a ser realment serialitzable.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "SSI registra conflictos y puede abortar una transacción para evitar una interferencia. Las marcas SIREAD proporcionan información sobre lectores sin obligar a esperar.",
+    "ref": "12 · pp. 14–15"
+  },
+  {
+    "id": 490,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "Per a comprovar que el control de concurrència snapshot isolation sigui serialitzable busquem dues arestes consecutives de tipus “RW” en el graf de precedències.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "El SSI del curso busca una cadena T1 → T2 → T3 con dos conflictos RW consecutivos. La transacción intermedia recibe una arista RW y origina otra, lo que señala una posible interferencia.",
+    "ref": "12 · pp. 14–16"
+  },
+  {
+    "id": 491,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "Per a comprovar que el control de concurrència snapshot isolation sigui serialitzable busquem cicles en el graf de precedències.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Un ciclo explica el problema de serializabilidad, pero este algoritmo evita buscar el ciclo completo. Vigila los pares consecutivos de conflictos RW y puede actuar aunque no se haya probado el ciclo.",
+    "ref": "12 · p. 14"
+  },
+  {
+    "id": 492,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 69,
+    "question": "El control de concurrència snapshot isolation serialitzable pot abortar alguna transacció de forma innecessària.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Dos conflictos RW consecutivos pueden formar un camino que nunca se cierra. Si SSI aborta por esa señal, evita un riesgo que quizá no habría producido ninguna anomalía.",
+    "ref": "12 · p. 14"
+  },
+  {
+    "id": 493,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 70,
+    "question": "Per comprovar que una història sigui serialitzable utilitzant el control de concurrència snapshot isolation, necessitem guardar la llista de transaccions que han modificat cada grànul.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Por gránulo se conservan las versiones y los lectores relevantes en SIREAD. El creador se consulta a través de la versión, sin mantener además una lista completa de transacciones modificadoras.",
+    "ref": "12 · pp. 15–16"
+  },
+  {
+    "id": 494,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 70,
+    "question": "Per comprovar que una història sigui serialitzable utilitzant el control de concurrència snapshot isolation, necessitem guardar per cada transacció …",
+    "options": [
+      "… el timestamp d’inici",
+      "… el timestamp de final",
+      "… tots dos timestamps",
+      "… cap dels dos timestamps"
+    ],
+    "answer": 2,
+    "why": "BoT fija el inicio de la transacción y EoT indica cuándo se confirmó, si llegó a hacerlo. Comparar ambos instantes permite detectar qué transacciones se solaparon.",
+    "ref": "12 · pp. 15–16"
+  },
+  {
+    "id": 495,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 70,
+    "question": "Per comprovar que una història sigui serialitzable utilitzant el control de concurrència snapshot isolation, necessitem guardar el timestamp de final cada transacció …",
+    "options": [
+      "… que fa commit.",
+      "… que fa rollback.",
+      "… que s’aborta.",
+      "… en qualsevol cas."
+    ],
+    "answer": 0,
+    "why": "EoT empieza sin valor y el pseudocódigo lo asigna solo al aceptar el commit. Un aborto no publica cambios que deban volverse visibles desde ese instante.",
+    "ref": "12 · pp. 15–16"
+  },
+  {
+    "id": 496,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 70,
+    "question": "Per comprovar que una història sigui serialitzable utilitzant el control de concurrència snapshot isolation, guardem el graf de precedències de les transaccions read-write.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El algoritmo mantiene listas de conflictos RW entrantes y salientes, además de versiones y lectores. Puede detectar el patrón peligroso sin almacenar el grafo completo de precedencias.",
+    "ref": "12 · pp. 14–15"
+  },
+  {
+    "id": 497,
+    "chapter": 12,
+    "section": "12.2 Multi-version Concurrency Control",
+    "page": 70,
+    "question": "Les transaccions read-only NO afecten la serialitzabilitat quan utilitzem control de concurrència snapshot isolation.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Una transacción de solo lectura puede leer un dato que otra escribe después y originar una arista RW. Que su final no publique cambios no impide que sus lecturas influyan en la serializabilidad.",
+    "ref": "12 · pp. 14, 17"
+  },
+  {
+    "id": 498,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 70,
+    "question": "¿Quina NO és una raó per a necessitar una reconstrucció?",
+    "options": [
+      "Incendi",
+      "Fallada del disc",
+      "Fallada elèctrica",
+      "Totes les anteriors ho són"
+    ],
+    "answer": 2,
+    "why": "Un corte eléctrico puede borrar los buffers volátiles y dejar intactos los discos. En ese caso basta restaurar con el log. La reconstrucción responde a una pérdida del soporte, como un disco destruido.",
+    "ref": "12 · pp. 21–23, 26"
+  },
+  {
+    "id": 499,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 70,
+    "question": "¿Quina de les quatre propietats ACID està relacionada principalment amb la restauració?",
+    "options": [
+      "Atomicitat",
+      "Consistència",
+      "aÏllament",
+      "Durabilitat"
+    ],
+    "answer": 0,
+    "why": "La restauración usa undo y redo para que no queden efectos parciales de una transacción. Esa garantía de «todo o nada» es la atomicidad.",
+    "ref": "12 · pp. 20, 23–24"
+  },
+  {
+    "id": 500,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 71,
+    "question": "¿Quina de les quatre propietats ACID està relacionada principalment amb la reconstrucció?",
+    "options": [
+      "Atomicitat",
+      "Consistència",
+      "aÏllament",
+      "Durabilitat"
+    ],
+    "answer": 3,
+    "why": "Tras perder el soporte, se recupera una copia y se rehacen con el log los cambios posteriores. El objetivo es que sobrevivan los efectos ya confirmados, que es la durabilidad.",
+    "ref": "12 · pp. 20, 23, 26"
+  },
+  {
+    "id": 501,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 71,
+    "question": "¿Què fa el gestor de la cache quan rep una petició de Fetch?",
+    "options": [
+      "Llegeix de la memòria i escriu al disc",
+      "Escriu tant al disc com a la memòria",
+      "Llegeix del disc i escriu a la memòria",
+      "Llegeix del disc i la memòria"
+    ],
+    "answer": 2,
+    "why": "Fetch trae una página del disco a los buffers de memoria para poder trabajar con ella. Recuerda la dirección disco → memoria.",
+    "ref": "12 · p. 22"
+  },
+  {
+    "id": 502,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 71,
+    "question": "¿Què fa el gestor de la cache quan rep una petició de Flush?",
+    "options": [
+      "Llegeix del disc i la memòria",
+      "Escriu tant al disc com a la memòria",
+      "Llegeix de la memòria i escriu al disc",
+      "Llegeix del disc i escriu a la memòria"
+    ],
+    "answer": 2,
+    "why": "Flush vuelca una página modificada desde los buffers al disco. El sentido memoria → disco es el inverso de fetch.",
+    "ref": "12 · pp. 22, 25"
+  },
+  {
+    "id": 503,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 71,
+    "question": "¿Què NO es guarda al dietari?",
+    "options": [
+      "Pla d’accés de la consulta",
+      "Identificador de l’objecte",
+      "Tipus d’operació",
+      "Valor nou del grànul modificat",
+      "Punter a l’operació anterior de la transacció",
+      "Punter a l’operació següent de la transacció",
+      "Valor vell del grànul modificat"
+    ],
+    "answer": 0,
+    "why": "El log conserva cómo deshacer y rehacer cambios mediante identificadores, valores y enlaces entre operaciones. El plan de acceso explica cómo ejecutar la consulta y no forma parte de esa traza.",
+    "ref": "12 · p. 24"
+  },
+  {
+    "id": 504,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 71,
+    "question": "¿Quan NO es fa un flush dels buffers del SGBD?",
+    "options": [
+      "Quan el dietari s’omple",
+      "Durant una operació de DDL",
+      "A intervals regulars",
+      "Quan el nombre de pàgines de memòria modificades supera un cert llindar",
+      "Durant un backup"
+    ],
+    "answer": 1,
+    "why": "Los disparadores descritos para el flush son el intervalo periódico, el umbral de páginas sucias, el log lleno y el backup. Ejecutar DDL no figura por sí mismo en esa lista.",
+    "ref": "12 · p. 25"
+  },
+  {
+    "id": 505,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 71,
+    "question": "El Write Ahead Log Protocol estableix que abans de confirmar qualsevol operació de DML, aquesta s’ha d’escriure al dietari (log).",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "La regla WAL exige que el registro del cambio llegue al disco antes que la página de datos modificada. El enunciado cambia ese orden entre escrituras por una condición sobre la confirmación de cada sentencia DML.",
+    "ref": "12 · p. 25"
+  },
+  {
+    "id": 506,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 72,
+    "question": "¿Com evita el SGBD que s’ompli el dietari (log)?",
+    "options": [
+      "Limitant el nombre d’escriptures al mínim indispensable",
+      "Esborrant-ho i creant-ho de nou a intervals regulars",
+      "Gestionant el fitxer com si fos cíclic",
+      "Dedicant-li un disc de forma exclusiva"
+    ],
+    "answer": 2,
+    "why": "El fichero se gestiona de forma circular. Se vuelve a utilizar espacio de entradas antiguas cuando la recuperación ya no las necesita, sin borrar y recrear periódicamente todo el log.",
+    "ref": "12 · pp. 25, 27"
+  },
+  {
+    "id": 507,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 72,
+    "question": "Si fem backups de forma regular, NO ens cal el dietari (log) per a reconstruir la base de dades.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Una copia refleja el estado de un instante. Para recuperar las modificaciones confirmadas entre esa copia y el fallo se necesitan las entradas posteriores del log.",
+    "ref": "12 · pp. 26–27"
+  },
+  {
+    "id": 508,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 72,
+    "question": "Just quan acabem de fer un backup, podem esborrant el dietari (log).",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La clave presupone un backup válido y completo. Se puede descartar el tramo anterior que la copia ya cubre. Las entradas posteriores a ese punto siguen siendo necesarias.",
+    "ref": "12 · pp. 26–27"
+  },
+  {
+    "id": 509,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 72,
+    "question": "Si configurem de forma adequada el dietari (log), NO ens cal fer backups.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "El procedimiento de reconstrucción empieza cargando un backup y después aplica los cambios del log. Configurar bien el log no proporciona por sí solo esa imagen de partida.",
+    "ref": "12 · pp. 26–27"
+  },
+  {
+    "id": 510,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 72,
+    "question": "Mentre s’executa un backup, el rendiment del sistema empitjora.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Crear la copia consume tiempo y recursos de almacenamiento que también necesita la carga normal. Durante el backup puede aumentar el tiempo de respuesta de las consultas.",
+    "ref": "12 · pp. 27–28"
+  },
+  {
+    "id": 511,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 72,
+    "question": "És important posar el dietari (log) en un disc dedicat exclusivament per a ell, perquè així evitem moviments innecessaris del capçal i afavorim la seva escriptura seqüencial.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En un disco mecánico dedicado, el cabezal no va alternando entre el log y las páginas de datos. Se favorece así la escritura secuencial y se separa el log de los fallos del disco de datos.",
+    "ref": "12 · p. 28"
+  },
+  {
+    "id": 512,
+    "chapter": 12,
+    "section": "12.3 Atomicity and Durability",
+    "page": 72,
+    "question": "Endarrerir els flush tan com sigui possible millora el rendiment del sistema.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Aplazar los volcados dentro de lo permitido facilita agrupar cambios y ahorrar escrituras durante el funcionamiento normal. La contrapartida es que puede quedar más trabajo al recuperarse de un fallo.",
+    "ref": "12 · pp. 25, 28"
+  },
+  {
+    "id": 513,
+    "chapter": 12,
+    "section": "12.4 Transaction Chopping",
+    "page": 72,
+    "question": "¿Quin NO és un problema provocat per que les transaccions read-write siguin innecessàriament llargues?",
+    "options": [
+      "La pròpia transacció és probable que es bloquegi",
+      "En cas de fallida, la transacció trigarà molt a recuperar-se",
+      "És més probable que el sistema falli durant la seva execució",
+      "Altres transaccions han d’esperar massa",
+      "Totes les anteriors ho són"
+    ],
+    "answer": 4,
+    "why": "Una transacción larga retiene recursos, hace esperar a otras y también tiene más ocasiones de quedar bloqueada. Además, aumenta su exposición a fallos durante la ejecución y el trabajo de recuperación. Las cuatro son desventajas.",
+    "ref": "12 · p. 30"
+  },
+  {
+    "id": 514,
+    "chapter": 12,
+    "section": "12.4 Transaction Chopping",
+    "page": 72,
+    "question": "Trossejar les transaccions read-write millora el rendiment del sistema.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Dividir una transacción larga permite liberar bloqueos antes y acortar el trabajo de recuperación por fragmento. Hay que comprobar que las demás transacciones puedan observar los estados intermedios sin alterar el resultado exigido.",
+    "ref": "12 · pp. 28, 30"
+  },
+  {
+    "id": 515,
+    "chapter": 12,
+    "section": "12.4 Transaction Chopping",
+    "page": 73,
+    "question": "El fet que trossejar una transacció afecti o no al seu aïllament depèn només d’ella mateixa i no de cap altra transacció que es pugui executar de forma concurrent.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Entre dos fragmentos otra transacción puede leer o cambiar un dato relevante. La seguridad del corte depende de qué otras operaciones puedan intercalarse y de si esa interferencia importa.",
+    "ref": "12 · p. 30"
+  },
+  {
+    "id": 516,
+    "chapter": 12,
+    "section": "12.4 Transaction Chopping",
+    "page": 73,
+    "question": "Les transaccions llargues són un problema tant pel control de concurrència, com per a la recuperació.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Mientras una transacción larga conserva bloqueos, otras pueden esperar. Si falla tras muchos cambios, también aumenta el trabajo necesario para recuperar un estado válido.",
+    "ref": "12 · p. 30"
+  },
+  {
+    "id": 517,
+    "chapter": 12,
+    "section": "12.4 Transaction Chopping",
+    "page": 73,
+    "question": "Si concatenem (chain) dues transaccions, NO s’alliberen els bloquejos de la primera fins que acaba la segona.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "COMMIT AND CHAIN y ROLLBACK AND CHAIN cierran la primera transacción y comienzan la siguiente. Los bloqueos de la primera terminan con ella, aunque se reutilicen otros recursos.",
+    "ref": "12 · pp. 7, 31"
+  },
+  {
+    "id": 518,
+    "chapter": 12,
+    "section": "12.4 Transaction Chopping",
+    "page": 73,
+    "question": "Si concatenem (chain) dues transaccions, NO s’alliberen els recursos (p.e., memoria) de la primera i aquests es reutilitzen en la segona, que manté la mateixa configuració (p.e., nivell d’aïllament).",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "Encadenar evita liberar y volver a solicitar recursos reutilizables, como memoria. La nueva transacción conserva la configuración anterior, incluido el nivel de aislamiento.",
+    "ref": "12 · p. 31"
+  },
+  {
+    "id": 519,
+    "chapter": 12,
+    "section": "12.5 Alternative Transaction Manager Architectures",
+    "page": 73,
+    "question": "Si totes les transaccions són prou curtes, NO cal paral·lelitzar les escriptures i podem substituir el control de concurrència per un sistema de cues.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "La arquitectura NewSQL de la diapositiva pone en cola transacciones muy cortas y ejecuta las escrituras en serie. Al evitar escrituras simultáneas puede prescindir de los bloqueos de ese modelo.",
+    "ref": "12 · p. 34"
+  },
+  {
+    "id": 520,
+    "chapter": 12,
+    "section": "12.5 Alternative Transaction Manager Architectures",
+    "page": 73,
+    "question": "Si tenim prou memòria com per a contenir tota la base de dades, podem fer directament allà totes les operacions i NO cal escriure mai al disc.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 1,
+    "why": "Aunque toda la base quepa en RAM, esa memoria es volátil. La arquitectura OLTP mostrada conserva un mecanismo de volcado a almacenamiento estable para que un fallo no borre lo confirmado.",
+    "ref": "12 · pp. 22, 35"
+  },
+  {
+    "id": 521,
+    "chapter": 12,
+    "section": "12.5 Alternative Transaction Manager Architectures",
+    "page": 73,
+    "question": "Si tenim un sistema que només fa lectures, podem prescindir tant dels mecanismes de control de concurrència com dels de recuperació.",
+    "options": [
+      "Cert",
+      "Fals"
+    ],
+    "answer": 0,
+    "why": "En el sistema estrictamente de solo lectura del ejemplo DW/OLAP no hay escrituras que interfieran ni cambios de transacciones que deshacer o rehacer. La simplificación del gestor no protege por sí sola frente a la pérdida física del soporte.",
+    "ref": "12 · pp. 9, 36"
+  }
+]

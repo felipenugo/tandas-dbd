@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f8fc">
+    <meta name="description" content="Tandas DBD de Felipe Núñez. Practica por temas, repasa fallos y prepara simulacros de Disseny de Bases de Dades.">
+    <title>Tandas · DBD</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+    <link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./src/style.css">
+    <link rel="preload" href="./data/questions.json" as="fetch" crossorigin>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <div id="app"><noscript>Activa JavaScript para practicar con Tandas.</noscript></div>
+    <input hidden type="file" id="import" name="archivo" aria-label="Importar historial de Tandas" accept=".json,application/json">
+    <template id="unavailable">
+      <main>
+        <h1>Tandas DBD</h1>
+        <p role="alert">No se han podido cargar las preguntas. Comprueba tu conexión e inténtalo de nuevo.</p>
+        <button type="button" class="primary">Reintentar</button>
+      </main>
+    </template>
+  </body>
+</html>
