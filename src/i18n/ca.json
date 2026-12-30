@@ -290,6 +290,19 @@
     "statusBlank": "En blanc",
     "statusMiss": "Error"
   },
+  "easter": {
+    "inspectAria": "Inspecciona la sobrecàrrega EXPLAIN ANALYZE",
+    "subtitle": "L'optimitzador estima 10/10 — dona-li un respir al disc.",
+    "commit": "COMMIT i segueix",
+    "committing": "COMMIT",
+    "committed": "Transacció confirmada · Estat llegendari actiu",
+    "share": "Comparteix",
+    "sharing": "Generant...",
+    "shared": "Imatge llesta",
+    "skipHint": "Prem per saltar",
+    "viewExplain": "Mostra EXPLAIN",
+    "backToCard": "Torna a la targeta"
+  },
   "footer": {
     "brand": "Tandas DBD · UPC FIB",
     "creditsSummary": "Fonts i crèdits",

@@ -96,7 +96,7 @@ test('storage validators and mergeImportPayload deduplicate and respect newer pi
   expect(merged.pins[String(q1.id)]?.on).toBe(false)
 })
 
-test('progress helpers compute SRS intervals, totals, queue priority and MVP loadStage', () => {
+test('progress helpers compute SRS intervals, totals, queue priority and overload loadStage', () => {
   const d0 = Date.UTC(2026, 11, 20, 12, 0, 0)
   const dayMs = 86400000
   const qA = bank[0]!
@@ -125,5 +125,11 @@ test('progress helpers compute SRS intervals, totals, queue priority and MVP loa
   expect(qList.length).toBe(5)
   expect(loadStage(29, 30)).toBe('normal')
   expect(loadStage(30, 30)).toBe('goal')
-  expect(loadStage(120, 30)).toBe('goal')
+  expect(loadStage(49, 30)).toBe('goal')
+  expect(loadStage(50, 30)).toBe('overload')
+  expect(loadStage(74, 30)).toBe('overload')
+  expect(loadStage(75, 30)).toBe('critical')
+  expect(loadStage(99, 30)).toBe('critical')
+  expect(loadStage(100, 30)).toBe('legend')
+  expect(loadStage(120, 30)).toBe('legend')
 })

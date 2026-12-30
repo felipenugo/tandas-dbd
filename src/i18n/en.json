@@ -290,6 +290,19 @@
     "statusBlank": "Blank",
     "statusMiss": "Wrong"
   },
+  "easter": {
+    "inspectAria": "Inspect EXPLAIN ANALYZE overload",
+    "subtitle": "The optimizer estimates 10/10 — give the disk a breather.",
+    "commit": "COMMIT and continue",
+    "committing": "COMMIT",
+    "committed": "Transaction committed · Legendary state active",
+    "share": "Share",
+    "sharing": "Generating...",
+    "shared": "Image ready",
+    "skipHint": "Click to skip",
+    "viewExplain": "View EXPLAIN",
+    "backToCard": "Back to card"
+  },
   "footer": {
     "brand": "Tandas DBD · UPC FIB",
     "creditsSummary": "Sources and credits",
