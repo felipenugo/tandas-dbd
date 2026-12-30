@@ -243,7 +243,8 @@ export function Footer({ extra = '' }: { extra?: string }) {
             </p>
             <p className="mt-0 mb-2.5">
               <strong>Explicaciones.</strong> Elaboradas con ayuda de IA a partir de las
-              diapositivas de Alberto Abelló Gamazo, temas 6 a 12. Pueden contener errores.
+              diapositivas de la asignatura, temas 6 a 12. Pueden contener errores y no han sido
+              revisadas por el profesorado.
             </p>
             <p className="mt-0 mb-2.5">
               Gracias a{' '}

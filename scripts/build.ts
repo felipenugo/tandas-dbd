@@ -46,7 +46,7 @@ async function buildPages(): Promise<void> {
     process.exit(1)
   }
 
-  for (const file of ['favicon.svg', 'manrope.woff2', 'OFL.txt']) {
+  for (const file of ['favicon.svg', 'manrope.woff2', 'OFL.txt', 'og-image.png']) {
     await cp(path.join(root, 'assets', file), path.join(distDir, 'assets', file))
   }
   await cp(path.join(root, 'data', 'questions.json'), path.join(distDir, 'data', 'questions.json'))

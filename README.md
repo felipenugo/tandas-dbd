@@ -50,7 +50,8 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |-- scripts/
 |   |-- build.ts
 |   |-- css.ts
-|   `-- dev.ts
+|   |-- dev.ts
+|   `-- og-image.html
 |-- src/
 |   |-- main.tsx
 |   |-- App.tsx
@@ -94,6 +95,7 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |-- assets/
 |   |-- favicon.svg
 |   |-- manrope.woff2
+|   |-- og-image.png          # link preview, rendered from scripts/og-image.html
 |   `-- OFL.txt
 |-- tests/
 |   |-- app.test.tsx
@@ -167,7 +169,7 @@ endorsed by FIB or UPC.
 
 The bank uses questions 251–521 and the answer key from the
 DBD course question booklet dated 11 July 2026. The explanations draw on
-lecture slides for chapters 6–12 by Alberto Abelló Gamazo.
+the DBD lecture slides for chapters 6–12.
 
 ## Credits
 
