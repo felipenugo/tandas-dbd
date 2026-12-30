@@ -169,7 +169,7 @@ endorsed by FIB or UPC.
 
 The bank uses questions 251–521 and the answer key from the
 DBD course question booklet dated 11 July 2026. The explanations draw on
-lecture slides for chapters 6–12 by Alberto Abelló Gamazo.
+the DBD lecture slides for chapters 6–12.
 
 ## Credits
 
