@@ -343,14 +343,6 @@ export function StatsView({
           </section>
         </div>
       </div>
-
-      <details className="mt-5 border-t border-line border-b-0 py-1.5">
-        <summary className="text-muted text-[0.94rem] min-h-[44px] py-[11px] scroll-my-[84px]">
-          {i18n.t('stats.methodSummary')}
-        </summary>
-        <p className="max-w-[78ch]">{i18n.t('stats.methodSource')}</p>
-        <p className="max-w-[78ch]">{i18n.t('stats.methodBody', { range })}</p>
-      </details>
     </>
   )
 }

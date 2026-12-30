@@ -239,16 +239,13 @@
     "goToExam": "Ir a Simulacro",
     "examHits": "{hits}/{total} aciertos",
     "syncTitle": "Pasar a otro dispositivo",
-    "syncBody": "Exporta e importa una copia JSON. Los intentos se combinan sin duplicados.",
+    "syncBody": "Exporta e importa una copia JSON.",
     "export": "Exportar",
     "import": "Importar",
     "syncNote": "La tanda en pausa no se incluye en la copia.",
     "exportStarted": "Descarga de la copia iniciada.",
     "importAdded": "Intentos añadidos: {count}.",
-    "importError": "No se ha podido leer esta copia. Usa un archivo exportado desde Tandas.",
-    "methodSummary": "Fuentes y método",
-    "methodSource": "TestQuestions.pdf · FIB, 11/07/2026 (original en catalán). Claves oficiales en pp. 75–76. Las traducciones y explicaciones son propias, elaboradas con IA a partir de las diapositivas de la asignatura y sin revisión del profesorado. Comprueba los matices con la teoría.",
-    "methodBody": "La meta y el acierto global cuentan las preguntas de los temas activos en tu configuración ({range}). Repetir una pregunta no suma otra a la meta diaria. Un error o blanco reinicia la secuencia. Tras un acierto se programa el siguiente repaso en 1, 3, 7 y después 14 días. Los intentos anticipados no adelantan el intervalo. Una pregunta se considera retenida tras tres aciertos espaciados mientras siga al día. Puedes cambiar el temario en cualquier momento sin perder tu historial."
+    "importError": "No se ha podido leer esta copia. Usa un archivo exportado desde Tandas."
   },
   "quiz": {
     "home": "Inicio",
