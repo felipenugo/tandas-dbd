@@ -23,7 +23,8 @@ export function HomeView({
   onCancelRun,
   onCustomize,
   onOpenSettings,
-  onOpenFilter
+  onOpenFilter,
+  onOpenEaster
 }: {
   pool: readonly Question[]
   activeChapters: readonly number[]
@@ -42,6 +43,7 @@ export function HomeView({
   onCustomize: (chapter?: number) => void
   onOpenSettings: () => void
   onOpenFilter: (filter: ReviewFilter) => void
+  onOpenEaster: () => void
 }) {
   const i18n = useI18n()
   const ids = [...daily]
@@ -77,7 +79,21 @@ export function HomeView({
               {count}
               <span className="text-[0.42em] text-[#bed0e6] font-medium"> / {goal}</span>
             </h1>
-            <StackSvg count={count} goal={goal} />
+            {stage === 'legend' ? (
+              <button
+                type="button"
+                className="stack-btn"
+                data-a="easter-egg"
+                aria-label={i18n.t('easter.inspectAria')}
+                title={i18n.t('easter.inspectAria')}
+                aria-haspopup="dialog"
+                onClick={onOpenEaster}
+              >
+                <StackSvg count={count} goal={goal} className="w-full max-w-none block" />
+              </button>
+            ) : (
+              <StackSvg count={count} goal={goal} />
+            )}
           </div>
           <div
             aria-hidden="true"
