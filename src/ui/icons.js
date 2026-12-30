@@ -1,0 +1,93 @@
+import { loadStage } from '../state/progress.js'
+
+export const paths = {
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  upload: 'M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5',
+  home: 'M3 11 12 3 21 11V21H15V14H9V21H3Z',
+  back: 'M15 6L9 12L15 18',
+  pin: 'M6 3H18V21L12 17 6 21Z',
+  score: 'M4 20V12M12 20V4M20 20V8',
+  book: 'M12 6C10 4 5 4 2 5V19C5 18 10 18 12 20C14 18 19 18 22 19V5C19 4 14 4 12 6V20',
+  close: 'M5 5L19 19M19 5L5 19',
+  yes: 'M4 12L9 17 20 6',
+  test: 'M7 5H4V22H20V5H17M9 2H15V7H9ZM8 12H16M8 16H13',
+  play: 'M7 4L20 12 7 20Z',
+  loop: 'M4 7A9 9 0 1 1 3 16M4 2V8H10'
+}
+
+export function ico(k, fill = false) {
+  return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+}
+
+export const sliders =
+  '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>'
+
+export const brandMark = `<svg class="brand-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 128 128"><defs><linearGradient id="br-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a3154"/><stop offset="100%" stop-color="#0d192b"/></linearGradient><linearGradient id="br-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e4f1ff"/><stop offset="100%" stop-color="#b4d4ff"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#br-bg)"/><g stroke="#0f203a" stroke-width="2.2" stroke-linejoin="round"><g transform="translate(0 90)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#4a70b5"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#4a70b5"/></g><g transform="translate(0 78.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#5f86ce"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#5f86ce"/></g><g transform="translate(0 67)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#739ae2"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#739ae2"/></g><g transform="translate(0 55.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#86adef"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#86adef"/></g><g transform="translate(0 44)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#a0c8ff"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#a0c8ff"/></g><g transform="translate(0 32.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#c6dfff"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="url(#br-top)"/></g></g><path d="M103 10l3.2 9.3 9.3 3.2-9.3 3.2-3.2 9.3-3.2-9.3-9.3-3.2 9.3-3.2zM16.5 52l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2z" fill="#ff9562"/><path d="M14 92C28 119 78 103 111 58C118 48 117 41 110 39" fill="none" stroke="#f5fbff" stroke-width="3.4" stroke-linecap="round"/><circle cx="99.6" cy="71.8" r="5" fill="#ff9562"/></svg>`
+
+export const button = (s, action, cl = '', attrs = '') =>
+  `<button type="button" class="${cl}" data-a="${action}" ${attrs}>${s}</button>`
+
+// La insignia identifica la lista vacía. El texto y la fecha se leen también sin el SVG.
+export function studyStamp(kind) {
+  const symbol = {
+    wrong: '<path d="M52 54l5 5 9-10" stroke-width="2.6" stroke-linecap="round"/>',
+    due: '<path d="M59 46v8l5 3" stroke-width="2.6" stroke-linecap="round"/>',
+    pins: '<path d="M54 47h10v15l-5-3-5 3z" stroke-width="2.4" stroke-linecap="round"/>',
+    all: '<path d="M56 47.5l9 6.5-9 6.5z" stroke-width="2.4" stroke-linecap="round"/>',
+    search:
+      '<circle cx="57.5" cy="52.5" r="5" stroke-width="2.4"/><path d="M61.4 56.4l4.1 4.1" stroke-width="2.6" stroke-linecap="round"/>'
+  }[kind]
+  return `<svg class="study-stamp" viewBox="0 0 84 78" aria-hidden="true" fill="none">
+    <g stroke="#142746" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M12 19v31a24 8 0 0 0 48 0V19" fill="#739ae2"/>
+      <path d="M12 19v20a24 8 0 0 0 48 0V19" fill="#86adef"/>
+      <path d="M12 19v10a24 8 0 0 0 48 0V19" fill="#a0c8ff"/>
+      <ellipse cx="36" cy="19" rx="24" ry="8" fill="#c6dfff"/>
+      <circle cx="59" cy="54" r="15" fill="#ff9562"/>
+      ${symbol}
+    </g>
+    <path d="M68 1l2.4 6.6L77 10l-6.6 2.4L68 19l-2.4-6.6L59 10l6.6-2.4zM7 46l1.5 4.5L13 52l-4.5 1.5L7 58l-1.5-4.5L1 52l4.5-1.5z" fill="#ff8753"/>
+  </svg>`
+}
+
+export function stack(count, goal = 30) {
+  const stage = loadStage(count, goal)
+  const step = Math.max(1, goal) / 6
+  const starPath = (cx, cy, r) => {
+    const k = +(r * 0.31).toFixed(1)
+    return `M${cx} ${cy - r}L${cx + k} ${cy - k}L${cx + r} ${cy}L${cx + k} ${cy + k}L${cx} ${cy + r}L${cx - k} ${cy + k}L${cx - r} ${cy}L${cx - k} ${cy - k}Z`
+  }
+  const palettes = {
+    normal: ['#4a70b5', '#5f86ce', '#739ae2', '#86adef', '#a0c8ff', '#c6dfff'],
+    goal: ['#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55']
+  }
+  const topCap = '#ffbf90'
+  const yBase = 92
+  const levels = palettes[stage]
+    .map((c, i) => {
+      const y = yBase - i * 12
+      const lit = stage === 'goal' || count >= Math.ceil((i + 1) * step)
+      const bodyFill = stage === 'normal' ? (lit ? '#ff8b55' : c) : c
+      const topFill = stage === 'normal' ? (lit ? topCap : c) : i === 5 ? topCap : c
+      const led2 = stage === 'goal' ? '#76e3bd' : lit ? '#fff' : '#142746'
+      return `<g transform="translate(0 ${y})"><path d="M34 0v9a38 11.5 0 0 0 76 0V0" fill="${bodyFill}" stroke="#142746" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="72" cy="0" rx="38" ry="11.5" fill="${topFill}" stroke="#142746" stroke-width="1.5"/><circle cx="95.5" cy="13.2" r="1.9" fill="#142746"/><circle cx="102.2" cy="10.8" r="1.9" fill="${led2}"/></g>`
+    })
+    .join('')
+
+  // Órbitas reales tipo Saturno: mitad trasera antes de los discos, mitad frontal después.
+  let orbitBack = ''
+  let orbitFront
+  const primaryBack = 'M136 74A64 22 0 0 0 8 74'
+  const primaryFront = 'M8 74A64 22 0 0 0 136 74'
+
+  if (stage === 'normal') {
+    orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4" stroke-linecap="round" opacity="0.38"/><path d="${primaryFront}" fill="none" stroke="#f1faf9" stroke-width="1.8" stroke-linecap="round"/><circle cx="116" cy="90" r="4.2" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
+  } else {
+    orbitBack = `<g transform="rotate(-28 72 74)"><path d="${primaryBack}" fill="none" stroke="#ffe5c4" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/></g>`
+    orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4.4" stroke-linecap="round" opacity="0.4"/><path d="${primaryFront}" fill="none" stroke="#ffe5c4" stroke-width="2.1" stroke-linecap="round"/><circle class="stack-node" cx="116" cy="90" r="4.3" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
+  }
+
+  const stars = `<path class="stack-spark" d="${starPath(120, 16, 9)}${starPath(17, 56, 6)}" fill="#ff9562"/>`
+
+  return `<svg class="stack stack--${stage}" aria-hidden="true" viewBox="0 0 144 124">${orbitBack}${levels}${orbitFront}${stars}</svg>`
+}

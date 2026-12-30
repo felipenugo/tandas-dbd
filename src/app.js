@@ -1,9 +1,57 @@
+import {
+  TOPICS,
+  SECTION_NAMES,
+  GUIDE_DEFAULTS,
+  sectionCode,
+  buildCatalog
+} from './catalog/topics.js'
+import {
+  SCOPE_KEY,
+  sameList,
+  chaptersForMode,
+  loadScope as loadStoredScope,
+  saveScope as saveStoredScope,
+  chapterRangeLabel,
+  compactRange,
+  scopeSummary as buildScopeSummary
+} from './state/scope.js'
+import {
+  DB_KEY,
+  validChoice,
+  validPlan,
+  loadDbFromStorage,
+  saveDbToStorage,
+  mergeImportPayload
+} from './state/storage.js'
+import {
+  computeProgress,
+  isDue,
+  isWrong,
+  isSeen,
+  totals as computeTotals,
+  buildQueue,
+  loadStage
+} from './state/progress.js'
+import { ico, sliders, brandMark, button, studyStamp, stack } from './ui/icons.js'
+import {
+  esc,
+  day,
+  shortDate,
+  id,
+  mix,
+  normalize,
+  countText,
+  percentageLabel,
+  pct,
+  letter
+} from './utils/format.js'
+
 export function startApp(data) {
   // Preferencias visuales
-  const themeKey = 'tandas.theme',
-    focusKey = 'tandas.focus'
-  let dark = window.matchMedia('(prefers-color-scheme: dark)').matches,
-    focusMode = false
+  const themeKey = 'tandas.theme'
+  const focusKey = 'tandas.focus'
+  let dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+  let focusMode = false
   try {
     const saved = localStorage.getItem(themeKey)
     if (saved) dark = saved === 'dark'
@@ -16,6 +64,7 @@ export function startApp(data) {
     document.querySelector('meta[name="theme-color"]').content = dark ? '#0c1422' : '#f6f8fc'
   }
   paintTheme()
+
   function themeButton(extra = '') {
     const name = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
     const symbol = dark
@@ -30,6 +79,7 @@ export function startApp(data) {
       'aria-label="' + name + '" title="' + name + '"'
     )
   }
+
   function focusButton() {
     const name = focusMode ? 'Salir del modo Focus' : 'Activar modo Focus sin distracciones'
     const svg = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M20 9V6a2 2 0 0 0-2-2h-3M4 15v3a2 2 0 0 0 2 2h3M20 15v3a2 2 0 0 1-2 2h-3"/><circle cx="12" cy="12" r="${focusMode ? 3.2 : 3.5}"${focusMode ? ' fill="currentColor"' : ''}/></svg>`
@@ -46,85 +96,16 @@ export function startApp(data) {
         '" aria-keyshortcuts="Z"'
     )
   }
-  // Banco y catálogo de temas (preparado para 0–12).
-  const Q = Object.fromEntries(data.map((q) => [q.id, q]))
-  const topics = {
-    0: 'Introducción',
-    1: 'Traducción relacional I',
-    2: 'Traducción relacional II',
-    3: 'Normalización',
-    4: 'DW y OLAP',
-    5: 'NoSQL',
-    6: 'Vistas materializadas',
-    7: 'Diseño físico',
-    8: 'Fases de optimización',
-    9: 'Selección, orden y proyección',
-    10: 'Costes de join',
-    11: 'Parámetros y tuning',
-    12: 'Transacciones'
-  }
-  const availableChapters = [...new Set(data.map((q) => q.chapter))].sort((a, b) => a - b)
-  const hasP1 = availableChapters.some((k) => k < 6)
-  const scopeKey = 'tandas.scope'
+
+  // Banco, catálogo de temas y filtro de temario
+  const { Q, availableChapters, hasP1, sections, chapterQuestions, chapters, searchIndex } =
+    buildCatalog(data)
   const qtyKey = 'tandas.qty'
-  const GUIDE_DEFAULTS = {
-    p1: [0, 1, 2, 3, 4, 5, 6],
-    p2: [7, 8, 9, 10, 11, 12]
-  }
-  const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i])
-  const validChapterList = (arr) =>
-    Array.isArray(arr)
-      ? [...new Set(arr.filter((n) => Number.isInteger(n) && n >= 0 && n <= 12))].sort(
-          (a, b) => a - b
-        )
-      : null
-  let scope = {
-    mode: 'all',
-    p1: GUIDE_DEFAULTS.p1.slice(),
-    p2: GUIDE_DEFAULTS.p2.slice(),
-    custom: availableChapters.slice()
-  }
-  function chaptersForMode(mode, s = scope) {
-    if (mode === 'all') return availableChapters.slice()
-    const picked = mode === 'p1' ? s.p1 : mode === 'p2' ? s.p2 : s.custom
-    return availableChapters.filter((k) => picked.includes(k))
-  }
-  function loadScope() {
-    scope = {
-      mode: 'all',
-      p1: GUIDE_DEFAULTS.p1.slice(),
-      p2: GUIDE_DEFAULTS.p2.slice(),
-      custom: availableChapters.slice()
-    }
-    try {
-      const rawScope = JSON.parse(localStorage.getItem(scopeKey))
-      if (rawScope && typeof rawScope === 'object' && !Array.isArray(rawScope)) {
-        const p1 = validChapterList(rawScope.p1)
-        const p2 = validChapterList(rawScope.p2)
-        const custom = validChapterList(rawScope.custom)
-        if (p1) scope.p1 = p1
-        if (p2) scope.p2 = p2
-        if (custom) scope.custom = custom
-        if (['all', 'p1', 'p2', 'custom'].includes(rawScope.mode)) {
-          const allowed = rawScope.mode !== 'p1' || hasP1
-          scope.mode =
-            allowed && chaptersForMode(rawScope.mode, scope).length ? rawScope.mode : 'all'
-        }
-      }
-    } catch {
-      /* storage unavailable */
-    }
-  }
-  loadScope()
-  function saveScope() {
-    try {
-      localStorage.setItem(scopeKey, JSON.stringify(scope))
-    } catch {
-      /* storage unavailable */
-    }
-  }
-  function activeChapters() {
-    const list = chaptersForMode(scope.mode)
+  let scope = loadStoredScope(availableChapters, hasP1)
+
+  const saveScope = () => saveStoredScope(scope)
+  const activeChapters = () => {
+    const list = chaptersForMode(scope.mode, scope, availableChapters)
     return list.length ? list : availableChapters.slice()
   }
   const activePool = () => {
@@ -132,49 +113,8 @@ export function startApp(data) {
     return data.filter((q) => set.has(q.chapter))
   }
   const dailyGoal = () => Math.min(30, activePool().length)
-  function chapterRangeLabel(list) {
-    if (!list.length) return 'sin temas'
-    if (list.length === 1) return `tema ${list[0]}`
-    const ranges = []
-    let start = list[0],
-      prev = list[0]
-    for (let i = 1; i <= list.length; i++) {
-      const cur = list[i]
-      if (cur === prev + 1) {
-        prev = cur
-      } else {
-        ranges.push(start === prev ? String(start) : `${start}–${prev}`)
-        start = prev = cur
-      }
-    }
-    return 'temas ' + ranges.join(', ')
-  }
-  function compactRange(list) {
-    return chapterRangeLabel(list).replace(/^temas?\s+/, '')
-  }
-  function scopeSummary() {
-    const list = activeChapters()
-    const names = {
-      all: 'Todo el temario',
-      p1: 'Parcial 1',
-      p2: 'Parcial 2',
-      custom: 'Personalizado'
-    }
-    const shorts = {
-      all: 'Todo',
-      p1: 'Parcial 1',
-      p2: 'Parcial 2',
-      custom: 'Personalizado'
-    }
-    return {
-      mode: scope.mode,
-      name: names[scope.mode],
-      short: shorts[scope.mode],
-      range: compactRange(list),
-      rangeText: chapterRangeLabel(list),
-      isPartial: scope.mode !== 'all'
-    }
-  }
+  const scopeSummary = () => buildScopeSummary(scope, activeChapters())
+
   function settingsButton() {
     const info = scopeSummary()
     const name = `Configuración de temario (${info.short} · ${info.range})`
@@ -188,104 +128,25 @@ export function startApp(data) {
       `aria-label="${name}" title="${name}" aria-haspopup="dialog"`
     )
   }
-  const key = 'tandas.dbd.2026.1',
-    root = document.getElementById('app')
-  const esc = (v) =>
-    String(v)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-  const day = (t) => {
-    const d = new Date(t)
-    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
-  }
-  const shortDate = (d) =>
-    new Date(d * 86400000).toLocaleDateString('es-ES', {
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'UTC'
-    })
-  const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
+
+  const root = document.getElementById('app')
   const db = { log: [], pins: {}, run: null }
-  let view = 'home',
-    current = day(Date.now()),
-    map = {},
-    daily = new Set(),
-    notice = '',
-    safe = true,
-    filter = 'wrong',
-    qty = 15
+  let view = 'home'
+  let current = day(Date.now())
+  let map = {}
+  let daily = new Set()
+  let notice = ''
+  let safe = true
+  let filter = 'wrong'
+  let qty = 15
   try {
     const savedQty = Number(sessionStorage.getItem(qtyKey))
     if ([10, 15, 20, 30].includes(savedQty)) qty = savedQty
   } catch {
     /* storage unavailable */
   }
-  // Los identificadores y los recuentos se derivan del banco cargado.
-  const sectionNames = {
-    6.4: 'Actualización de vistas',
-    6.5: 'Reescritura de consultas',
-    6.6: 'Selección de vistas materializadas',
-    6.7: 'Ejemplo de selección de vistas',
-    7.1: 'Tareas, criterios y dificultades',
-    7.2: 'Catálogo',
-    7.3: 'Estructuras de acceso',
-    7.4: 'Tamaño de las estructuras',
-    7.5: 'Costes de acceso',
-    7.6: 'Elección de índices',
-    8.1: 'Fases de optimización',
-    8.2: 'Optimización semántica',
-    8.3: 'Optimización sintáctica',
-    8.4: 'Reglas de equivalencia',
-    8.5: 'Optimización física',
-    9.1: 'Resultados intermedios',
-    9.2: 'Selección',
-    9.3: 'Ordenación',
-    9.4: 'Proyección',
-    10.1: 'Estructura agrupada',
-    10.2: 'Nested Loops',
-    10.3: 'Hash Join',
-    10.4: 'Sort-Match',
-    10.5: 'Pipelining',
-    11.1: 'Tablespaces',
-    11.2: 'Parámetros',
-    11.3: 'Índices de mapa de bits',
-    11.4: 'Tuning',
-    11.5: 'Ejemplo de selección de índices',
-    12.1: 'Aislamiento',
-    12.2: 'Control de concurrencia multiversión',
-    12.3: 'Atomicidad y durabilidad',
-    12.4: 'Transaction Chopping',
-    12.5: 'Arquitecturas alternativas del gestor de transacciones'
-  }
-  const sectionCode = (q) => q.section.split(' ')[0]
-  const sections = new Map()
-  for (const q of data) {
-    const code = sectionCode(q)
-    if (!sections.has(code))
-      sections.set(code, { code, chapter: q.chapter, title: q.section, count: 0 })
-    sections.get(code).count++
-  }
-  const chapterQuestions = new Map(
-    availableChapters.map((k) => [k, data.filter((q) => q.chapter === k)])
-  )
-  const chapters = availableChapters.map((k) => ({
-    k,
-    parts: [...sections.values()].filter((s) => s.chapter === k)
-  }))
-  function validPlan(p) {
-    return (
-      p &&
-      Array.isArray(p.codes) &&
-      p.codes.length > 0 &&
-      p.codes.length <= sections.size &&
-      new Set(p.codes).size === p.codes.length &&
-      p.codes.every((c) => sections.has(c)) &&
-      (p.size === 'all' || (Number.isInteger(p.size) && p.size >= 1 && p.size <= data.length))
-    )
-  }
-  // Personalización. El plan guarda los códigos y una cantidad exacta o "all".
+
+  // Personalización de tandas
   const sizes = [5, 10, 20, 'all']
   function readSize(value, total) {
     if (!total) return { amount: 0, invalid: false }
@@ -294,25 +155,24 @@ export function startApp(data) {
     return { amount: n, invalid: n < 1 || n > total }
   }
 
-  const sliders =
-    '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>'
   function chapterRow({ k, parts }) {
     return `<div class="pick-group">
-  <label class="whole"><input type="checkbox" data-whole="${k}" aria-label="Todo el tema ${k}. ${topics[k]}"></label>
+  <label class="whole"><input type="checkbox" data-whole="${k}" aria-label="Todo el tema ${k}. ${TOPICS[k]}"></label>
   <button type="button" class="unfold" aria-expanded="false" aria-controls="parts-${k}" data-open="${k}">
-   <span class="topic-num">${k}</span><span class="grow">${topics[k]}<small class='selection' hidden></small></span>
+   <span class="topic-num">${k}</span><span class="grow">${TOPICS[k]}<small class='selection' hidden></small></span>
    <span class="tally"></span>${ico('back')}
   </button>
   <div id="parts-${k}" class="parts" hidden>${parts
     .map(
       (s) => `<label>
    <input type="checkbox" value="${esc(s.code)}" data-part="${k}">
-   <span class="part-num">${esc(s.code)}</span><span class="grow" title="${esc(s.title)}">${esc(sectionNames[s.code] || s.title)}</span>
+   <span class="part-num">${esc(s.code)}</span><span class="grow" title="${esc(s.title)}">${esc(SECTION_NAMES[s.code] || s.title)}</span>
    <span class="part-n">${s.count}</span></label>`
     )
     .join('')}</div>
  </div>`
   }
+
   function builderMarkup(visibleChapters, p2Subset) {
     const showP2Btn = p2Subset.length > 0 && p2Subset.length < visibleChapters.length
     return `<div class="builder-head">
@@ -329,6 +189,7 @@ export function startApp(data) {
   ${button('Elige al menos un subtema', 'go', 'primary')}
  </div>`
   }
+
   function updateChapter(group) {
     const { boxes, whole, row } = group
     const checked = boxes.filter((el) => el.checked)
@@ -343,6 +204,7 @@ export function startApp(data) {
     selection.textContent = whole.indeterminate ? checked.map((el) => el.value).join(' · ') : ''
     return n
   }
+
   function revealGroup(list, group, show) {
     group.block.hidden = !show
     group.row.setAttribute('aria-expanded', String(show))
@@ -352,14 +214,16 @@ export function startApp(data) {
     if (bounds.bottom > area.bottom || bounds.top < area.top)
       list.scrollTop += bounds.top - area.top
   }
+
   function startPlan(dialog, plan, amount) {
     const codes = new Set(plan.codes)
     const pool = data.filter((q) => codes.has(sectionCode(q)))
     const name = pool.every((q) => q.chapter === pool[0].chapter)
-      ? topics[pool[0].chapter]
+      ? TOPICS[pool[0].chapter]
       : 'Tanda personalizada'
     begin({ pool, count: amount, label: name, plan }, dialog)
   }
+
   function customize(chapter, previous = db.plan) {
     const activeSet = new Set(activeChapters())
     if (chapter != null) activeSet.add(chapter)
@@ -369,10 +233,10 @@ export function startApp(data) {
     const p2Subset = visibleKeys.filter((k) => scope.p2.includes(k))
     const preset = chapter
       ? chapters.find((g) => g.k === chapter).parts.map((s) => s.code)
-      : validPlan(previous)
+      : validPlan(previous, sections, data.length)
         ? previous.codes.filter((c) => visibleCodes.has(c))
         : []
-    let size = !chapter && validPlan(previous) ? previous.size : 5
+    let size = !chapter && validPlan(previous, sections, data.length) ? previous.size : 5
     const dialog = document.createElement('dialog')
     dialog.className = 'builder'
     dialog.setAttribute('aria-labelledby', 'builder-title')
@@ -388,14 +252,14 @@ export function startApp(data) {
       block: find('#parts-' + k),
       boxes: inputs.filter((el) => Number(el.dataset.part) === k)
     }))
-    const entry = find('#custom-size'),
-      go = find('[data-a="go"]')
+    const entry = find('#custom-size')
+    const go = find('[data-a="go"]')
     const buttons = [...dialog.querySelectorAll('.amount button')]
     const list = find('.pick-scroll')
     const availability = find('#available')
-    const core = find('[data-a="core"]'),
-      all = find('[data-a="all"]'),
-      reset = find('[data-a="reset"]')
+    const core = find('[data-a="core"]')
+    const all = find('[data-a="all"]')
+    const reset = find('[data-a="reset"]')
     const visibleTotal = rows.reduce((sum, g) => sum + g.total, 0)
     const p2Set = new Set(p2Subset)
     for (const el of inputs) el.checked = preset.includes(el.value)
@@ -431,7 +295,7 @@ export function startApp(data) {
     }
     function updateSelection() {
       total = rows.reduce((sum, g) => sum + updateChapter(g), 0)
-      if (core)
+      if (core) {
         core.setAttribute(
           'aria-pressed',
           String(
@@ -440,13 +304,15 @@ export function startApp(data) {
             )
           )
         )
+      }
       all.setAttribute('aria-pressed', String(total === visibleTotal))
       reset.disabled = !total && !entry.value
       updateSize()
     }
     function selectBulk(action) {
-      for (const el of inputs)
+      for (const el of inputs) {
         el.checked = action === 'all' || (action === 'core' && p2Set.has(Number(el.dataset.part)))
+      }
       if (action === 'reset') {
         entry.value = ''
         size = 5
@@ -504,17 +370,18 @@ export function startApp(data) {
     dialog.addEventListener('close', () => dialog.remove(), { once: true })
     dialog.showModal()
     updateSelection()
-    if (chapter)
+    if (chapter) {
       revealGroup(
         list,
         rows.find((g) => g.k === chapter),
         true
       )
-    else {
+    } else {
       const partial = rows.filter((g) => g.whole.indeterminate)
       if (partial.length === 1) revealGroup(list, partial[0], true)
     }
   }
+
   // Configuración de temario (Todo / Parcial 1 / Parcial 2 / Personalizado)
   function openSettings() {
     const draft = {
@@ -530,7 +397,7 @@ export function startApp(data) {
     document.body.append(dialog)
 
     function modeMeta(mode) {
-      const avail = chaptersForMode(mode, draft)
+      const avail = chaptersForMode(mode, draft, availableChapters)
       const qCount = avail.reduce((sum, k) => sum + chapterQuestions.get(k).length, 0)
       if (mode === 'all') {
         return {
@@ -560,7 +427,7 @@ export function startApp(data) {
           (k) => `<label class="scope-item">
             <input type="checkbox" data-scope-ch="${k}" data-scope-target="${targetKey}" ${selected.has(k) ? 'checked' : ''}>
             <span class="topic-num">${String(k).padStart(2, '0')}</span>
-            <span class="grow">${esc(topics[k])}</span>
+            <span class="grow">${esc(TOPICS[k])}</span>
             <span class="part-n">${chapterQuestions.get(k).length}</span>
           </label>`
         )
@@ -581,7 +448,7 @@ export function startApp(data) {
         })
         .join('')
 
-      const avail = chaptersForMode(draft.mode, draft)
+      const avail = chaptersForMode(draft.mode, draft, availableChapters)
       const qCount = avail.reduce((sum, k) => sum + chapterQuestions.get(k).length, 0)
       let panel
       if (draft.mode === 'all') {
@@ -715,234 +582,46 @@ export function startApp(data) {
     dialog.showModal()
   }
 
-  // Persistencia. Las copias v1 solo contienen intentos y marcas.
-
-  const validTime = (t) => Number.isSafeInteger(t) && t > 0 && t <= Date.now() + 86400000
-  const validId = (s) => typeof s === 'string' && /^[a-z0-9]{5,32}$/.test(s)
-  const validChoice = (n, v) =>
-    Number.isInteger(n) && !!Q[n] && Number.isInteger(v) && v >= -1 && v < Q[n].options.length
-  const validEvent = (a) =>
-    a &&
-    validChoice(a.q, a.v) &&
-    validTime(a.t) &&
-    validId(a.run) &&
-    a.id === a.run + '-' + a.q &&
-    typeof a.exam === 'boolean'
-  const validPin = (k, p) =>
-    /^\d{3}$/.test(k) && Q[k] && p && typeof p.on === 'boolean' && validTime(p.t)
-  function validRun(r, complete = false) {
-    if (
-      !r ||
-      !validId(r.id) ||
-      !validTime(r.started) ||
-      typeof r.label !== 'string' ||
-      typeof r.exam !== 'boolean'
-    )
-      return false
-    if (!Array.isArray(r.list) || !Array.isArray(r.answers) || !Number.isInteger(r.i)) return false
-    const n = r.list.length
-    return (
-      n > 0 &&
-      n <= (r.exam ? 30 : data.length) &&
-      r.i >= 0 &&
-      r.i < n &&
-      new Set(r.list).size === n &&
-      r.list.every((k) => Number.isInteger(k) && Q[k]) &&
-      (r.chapter == null || (Number.isInteger(r.chapter) && !!topics[r.chapter])) &&
-      r.answers.length >= (complete ? n : r.i) &&
-      r.answers.length <= (r.exam ? n : r.i + 1) &&
-      r.answers.every((v, i) => validChoice(r.list[i], v))
-    )
-  }
-  function loadDbFromStorage() {
-    db.log = []
-    db.pins = {}
-    db.run = null
-    delete db.last
-    delete db.plan
-    let msg = ''
-    try {
-      const raw = JSON.parse(localStorage.getItem(key))
-      if (raw !== null) {
-        if (typeof raw !== 'object' || Array.isArray(raw)) throw Error()
-        const history = Array.isArray(raw.log) ? raw.log : []
-        const pins = Object.entries(raw.pins || {})
-        db.log = history.filter(validEvent)
-        db.pins = Object.fromEntries(pins.filter(([k, p]) => validPin(k, p)))
-        if (validPlan(raw.plan)) db.plan = raw.plan
-        if (validRun(raw.run)) db.run = raw.run
-        if (validRun(raw.last, true)) db.last = raw.last
-        if (
-          !Array.isArray(raw.log) ||
-          db.log.length !== history.length ||
-          Object.keys(db.pins).length !== pins.length ||
-          (raw.run && !db.run) ||
-          (raw.last && !db.last)
-        )
-          msg = 'Se ha recuperado el progreso válido. Algunos datos estaban dañados.'
-      }
-    } catch {
-      msg = 'No se ha podido leer el progreso local. Puedes importar una copia en Progreso.'
-    }
-    return msg
-  }
-  notice = loadDbFromStorage()
+  // Persistencia y progreso
+  notice = loadDbFromStorage(db, Q, sections, data.length)
   function save() {
-    try {
-      localStorage.setItem(key, JSON.stringify(db))
-      safe = true
-    } catch {
-      safe = false
-    }
+    safe = saveDbToStorage(db)
   }
-  // Recorrer el historial solo al cambiar de día, añadir intentos o importar.
-  // Durante una tanda, la corrección consulta la pregunta actual directamente.
-  let indexedLog = null,
-    indexedCount = 0,
-    indexedScopeKey = ''
+
+  let indexedLog = null
+  let indexedCount = 0
+  let indexedScopeKey = ''
   function refreshProgress() {
-    const scopeKeyNow = activeChapters().join(',')
+    const active = activeChapters()
+    const scopeKeyNow = active.join(',')
+    const today = day(Date.now())
     if (
       indexedLog === db.log &&
       indexedCount === db.log.length &&
       indexedScopeKey === scopeKeyNow &&
-      current === day(Date.now())
+      current === today
     )
       return
     indexedLog = db.log
     indexedCount = db.log.length
     indexedScopeKey = scopeKeyNow
-    const activeSet = new Set(activeChapters())
-    current = day(Date.now())
-    map = {}
-    daily = new Set()
-    for (const q of data)
-      map[q.id] = { n: 0, hits: 0, streak: 0, last: -1, due: 0, fail: false, first: null }
-    for (const a of db.log) {
-      const q = Q[a.q]
-      if (!q) continue
-      const s = map[a.q],
-        d = day(a.t),
-        ok = a.v === q.answer
-      if (activeSet.has(q.chapter) && d === current) daily.add(q.id)
-      if (!s.n) s.first = d
-      s.n++
-      s.hits += Number(ok)
-      s.fail = !ok
-      if (!ok) {
-        s.streak = 0
-        s.due = d + 1
-      } else if (d >= s.due && d !== s.last) {
-        s.streak++
-        s.due = d + [1, 3, 7, 14][Math.min(3, s.streak - 1)]
-      }
-      s.last = d
-      s.choice = a.v
-    }
+    const next = computeProgress(data, Q, db.log, active, today)
+    map = next.map
+    daily = next.daily
+    current = next.current
   }
-  const good = (q) => map[q.id].streak >= 3 && !due(q)
-  const due = (q) => map[q.id].n && map[q.id].due <= current
-  const wrong = (q) => map[q.id].fail
-  const seen = (q) => map[q.id].n > 0
+
+  const due = (q) => isDue(q, map, current)
+  const wrong = (q) => isWrong(q, map)
+  const seen = (q) => isSeen(q, map)
   const pin = (q) => db.pins[q.id]?.on
-  // Evitar que el redondeo anuncie un pleno antes del último acierto.
-  function percentageLabel(n, total) {
-    const value = Math.round((100 * n) / total)
-    if (value === 100 && n < total) return '&gt;99'
-    if (value === 0 && n > 0) return '&lt;1'
-    return value
-  }
-  const pct = (hits, attempts) => (attempts ? percentageLabel(hits, attempts) + ' %' : '—')
-  function mix(arr) {
-    const a = arr.slice()
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[a[i], a[j]] = [a[j], a[i]]
-    }
-    return a
-  }
-  function queue(pool, n) {
+  const totals = (pool) => computeTotals(pool, map, current)
+  const queue = (pool, n) => {
     refreshProgress()
-    const fresh = [...daily].filter((k) => map[k].first === current).length
-    const rank = (q) => {
-      const s = map[q.id]
-      if (s.last === current) return 9
-      if (!s.n && fresh < 15) return 0
-      if (due(q) && wrong(q)) return 1
-      if (due(q)) return 2
-      if (!s.n) return 3
-      return 4 + Math.min(s.streak, 4)
-    }
-    return mix(pool)
-      .sort((a, b) => rank(a) - rank(b) || map[a.id].due - map[b.id].due)
-      .slice(0, n)
+    return buildQueue(pool, n, map, daily, current)
   }
-  // Componentes compartidos
-  function loadStage(count, goal = 30) {
-    return count >= goal ? 'goal' : 'normal'
-  }
-  function stack(count, goal = 30) {
-    const stage = loadStage(count, goal)
-    const step = Math.max(1, goal) / 6
-    const starPath = (cx, cy, r) => {
-      const k = +(r * 0.31).toFixed(1)
-      return `M${cx} ${cy - r}L${cx + k} ${cy - k}L${cx + r} ${cy}L${cx + k} ${cy + k}L${cx} ${cy + r}L${cx - k} ${cy + k}L${cx - r} ${cy}L${cx - k} ${cy - k}Z`
-    }
-    const palettes = {
-      normal: ['#4a70b5', '#5f86ce', '#739ae2', '#86adef', '#a0c8ff', '#c6dfff'],
-      goal: ['#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55']
-    }
-    const topCap = '#ffbf90'
-    const yBase = 92
-    const levels = palettes[stage]
-      .map((c, i) => {
-        const y = yBase - i * 12,
-          lit = stage === 'goal' || count >= Math.ceil((i + 1) * step)
-        const bodyFill = stage === 'normal' ? (lit ? '#ff8b55' : c) : c
-        const topFill = stage === 'normal' ? (lit ? topCap : c) : i === 5 ? topCap : c
-        const led2 = stage === 'goal' ? '#76e3bd' : lit ? '#fff' : '#142746'
-        return `<g transform="translate(0 ${y})"><path d="M34 0v9a38 11.5 0 0 0 76 0V0" fill="${bodyFill}" stroke="#142746" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="72" cy="0" rx="38" ry="11.5" fill="${topFill}" stroke="#142746" stroke-width="1.5"/><circle cx="95.5" cy="13.2" r="1.9" fill="#142746"/><circle cx="102.2" cy="10.8" r="1.9" fill="${led2}"/></g>`
-      })
-      .join('')
 
-    // Órbitas reales tipo Saturno: mitad trasera antes de los discos, mitad frontal después.
-    let orbitBack = ''
-    let orbitFront
-    const primaryBack = 'M136 74A64 22 0 0 0 8 74'
-    const primaryFront = 'M8 74A64 22 0 0 0 136 74'
-
-    if (stage === 'normal') {
-      orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4" stroke-linecap="round" opacity="0.38"/><path d="${primaryFront}" fill="none" stroke="#f1faf9" stroke-width="1.8" stroke-linecap="round"/><circle cx="116" cy="90" r="4.2" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
-    } else {
-      orbitBack = `<g transform="rotate(-28 72 74)"><path d="${primaryBack}" fill="none" stroke="#ffe5c4" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/></g>`
-      orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4.4" stroke-linecap="round" opacity="0.4"/><path d="${primaryFront}" fill="none" stroke="#ffe5c4" stroke-width="2.1" stroke-linecap="round"/><circle class="stack-node" cx="116" cy="90" r="4.3" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
-    }
-
-    const stars = `<path class="stack-spark" d="${starPath(120, 16, 9)}${starPath(17, 56, 6)}" fill="#ff9562"/>`
-
-    return `<svg class="stack stack--${stage}" aria-hidden="true" viewBox="0 0 144 124">${orbitBack}${levels}${orbitFront}${stars}</svg>`
-  }
-  const countText = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
-  const paths = {
-    download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
-    upload: 'M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5',
-    home: 'M3 11 12 3 21 11V21H15V14H9V21H3Z',
-    back: 'M15 6L9 12L15 18',
-    pin: 'M6 3H18V21L12 17 6 21Z',
-    score: 'M4 20V12M12 20V4M20 20V8',
-    book: 'M12 6C10 4 5 4 2 5V19C5 18 10 18 12 20C14 18 19 18 22 19V5C19 4 14 4 12 6V20',
-    close: 'M5 5L19 19M19 5L5 19',
-    yes: 'M4 12L9 17 20 6',
-    test: 'M7 5H4V22H20V5H17M9 2H15V7H9ZM8 12H16M8 16H13',
-    play: 'M7 4L20 12 7 20Z',
-    loop: 'M4 7A9 9 0 1 1 3 16M4 2V8H10'
-  }
-  function ico(k, fill = false) {
-    return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
-  }
-  const brandMark = `<svg class="brand-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 128 128"><defs><linearGradient id="br-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a3154"/><stop offset="100%" stop-color="#0d192b"/></linearGradient><linearGradient id="br-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e4f1ff"/><stop offset="100%" stop-color="#b4d4ff"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#br-bg)"/><g stroke="#0f203a" stroke-width="2.2" stroke-linejoin="round"><g transform="translate(0 90)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#4a70b5"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#4a70b5"/></g><g transform="translate(0 78.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#5f86ce"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#5f86ce"/></g><g transform="translate(0 67)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#739ae2"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#739ae2"/></g><g transform="translate(0 55.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#86adef"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#86adef"/></g><g transform="translate(0 44)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#a0c8ff"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#a0c8ff"/></g><g transform="translate(0 32.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#c6dfff"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="url(#br-top)"/></g></g><path d="M103 10l3.2 9.3 9.3 3.2-9.3 3.2-3.2 9.3-3.2-9.3-9.3-3.2 9.3-3.2zM16.5 52l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2z" fill="#ff9562"/><path d="M14 92C28 119 78 103 111 58C118 48 117 41 110 39" fill="none" stroke="#f5fbff" stroke-width="3.4" stroke-linecap="round"/><circle cx="99.6" cy="71.8" r="5" fill="#ff9562"/></svg>`
-  const button = (s, action, cl = '', attrs = '') =>
-    `<button type="button" class="${cl}" data-a="${action}" ${attrs}>${s}</button>`
+  // Componentes de navegación
   const title = () =>
     button(
       `${brandMark} Tandas <span>DBD</span>`,
@@ -968,6 +647,7 @@ export function startApp(data) {
         )
       )
       .join('')}</nav>`
+
   // Todas las entradas a una tanda pasan por la misma comprobación de pausa.
   function canReplaceRun() {
     return (
@@ -999,6 +679,7 @@ export function startApp(data) {
     save()
     render()
   }
+
   // Inicio
   function scopePill() {
     const info = scopeSummary()
@@ -1016,10 +697,10 @@ export function startApp(data) {
       `<div class="subhead"><h2>Temas y subtemas</h2>${info.isPartial ? scopePill() : '<span>Vistas / total</span>'}</div>` +
       active
         .map((k) => {
-          const all = chapterQuestions.get(k),
-            v = all.filter(seen).length
+          const all = chapterQuestions.get(k)
+          const v = all.filter(seen).length
           return button(
-            `<span class="code">${String(k).padStart(2, '0')}</span><span class="grow">${topics[k]}<span class="track"><i style="width:${(100 * v) / all.length}%"></i></span></span><span class="num">${v} / ${all.length}</span>`,
+            `<span class="code">${String(k).padStart(2, '0')}</span><span class="grow">${TOPICS[k]}<span class="track"><i style="width:${(100 * v) / all.length}%"></i></span></span><span class="num">${v} / ${all.length}</span>`,
             'chapter:' + k,
             'line',
             'aria-haspopup="dialog" aria-description="Preguntas vistas de este tema. Personalizar tanda."'
@@ -1029,14 +710,14 @@ export function startApp(data) {
     )
   }
   function summary() {
-    const pool = activePool(),
-      active = activeChapters(),
-      goal = dailyGoal(),
-      ids = [...daily],
-      count = ids.length,
-      h = ids.filter((k) => !map[k].fail).length,
-      left = pool.filter((q) => !seen(q)).length,
-      stage = loadStage(count, goal)
+    const pool = activePool()
+    const active = activeChapters()
+    const goal = dailyGoal()
+    const ids = [...daily]
+    const count = ids.length
+    const h = ids.filter((k) => !map[k].fail).length
+    const left = pool.filter((q) => !seen(q)).length
+    const stage = loadStage(count, goal)
     const groupsCount = Math.ceil(goal / 5)
     const dots = Array.from({ length: groupsCount }, (_, i) => {
       const cells = Math.min(5, goal - i * 5)
@@ -1057,32 +738,19 @@ export function startApp(data) {
  <div class="quick">${button(ico('loop') + `<span>Para hoy<small>${countText(pool.filter(due).length, 'repaso')}</small></span>`, 'filter:due')}${button(ico('pin') + `<span>Guardadas<small>${countText(pool.filter(pin).length, 'pregunta')}</small></span>`, 'filter:pins')}</div>
  <div class="note"><h2>${pool.length - left} de ${pool.length} vistas</h2><p>${left ? '15 nuevas al día; después fallos y repasos pendientes.' : 'Temario recorrido. Consigue dos simulacros perfectos y justifica cada duda.'}</p></div></section><section>${topicList()}</section></div>`
   }
+
   // Repaso y búsqueda
   const groups = { wrong: 'Fallos', due: 'Pendientes', pins: 'Guardadas', all: 'Historial' }
   const reviewFilters = { wrong, due, pins: pin, all: seen }
   const itemsOf = (f) => activePool().filter(reviewFilters[f])
   let query = ''
-  const normalize = (s) =>
-    s
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim()
-  const catalog = data.map((q) => [
-    q,
-    normalize(
-      [topics[q.chapter], sectionNames[sectionCode(q)], q.section, q.question, ...q.options].join(
-        ' '
-      )
-    )
-  ])
   function items() {
     const term = normalize(query)
     if (!term) return itemsOf(filter)
     const number = term.match(/^#?\s*(\d{3})$/)
     if (number) return Q[number[1]] ? [Q[number[1]]] : []
     const words = term.split(/\s+/)
-    return catalog.filter(([, text]) => words.every((w) => text.includes(w))).map(([q]) => q)
+    return searchIndex.filter(([, text]) => words.every((w) => text.includes(w))).map(([q]) => q)
   }
   function reviews() {
     return `<h1>Repaso</h1>
@@ -1090,28 +758,6 @@ export function startApp(data) {
  <input id="find" type="search" autocomplete="off" aria-label="Buscar en todo el banco por número, tema, subtema o texto" placeholder="Número, tema o subtema" value="${esc(query)}">
  ${button(ico('close'), 'clear', 'icon', 'aria-label="Borrar búsqueda"')}</div>
  <div id="review-list">${reviewList()}</div>`
-  }
-  // La insignia identifica la lista vacía. El texto y la fecha se leen también sin el SVG.
-  function studyStamp(kind) {
-    const symbol = {
-      wrong: '<path d="M52 54l5 5 9-10" stroke-width="2.6" stroke-linecap="round"/>',
-      due: '<path d="M59 46v8l5 3" stroke-width="2.6" stroke-linecap="round"/>',
-      pins: '<path d="M54 47h10v15l-5-3-5 3z" stroke-width="2.4" stroke-linecap="round"/>',
-      all: '<path d="M56 47.5l9 6.5-9 6.5z" stroke-width="2.4" stroke-linecap="round"/>',
-      search:
-        '<circle cx="57.5" cy="52.5" r="5" stroke-width="2.4"/><path d="M61.4 56.4l4.1 4.1" stroke-width="2.6" stroke-linecap="round"/>'
-    }[kind]
-    return `<svg class="study-stamp" viewBox="0 0 84 78" aria-hidden="true" fill="none">
-      <g stroke="#142746" stroke-width="1.8" stroke-linejoin="round">
-        <path d="M12 19v31a24 8 0 0 0 48 0V19" fill="#739ae2"/>
-        <path d="M12 19v20a24 8 0 0 0 48 0V19" fill="#86adef"/>
-        <path d="M12 19v10a24 8 0 0 0 48 0V19" fill="#a0c8ff"/>
-        <ellipse cx="36" cy="19" rx="24" ry="8" fill="#c6dfff"/>
-        <circle cx="59" cy="54" r="15" fill="#ff9562"/>
-        ${symbol}
-      </g>
-      <path d="M68 1l2.4 6.6L77 10l-6.6 2.4L68 19l-2.4-6.6L59 10l6.6-2.4zM7 46l1.5 4.5L13 52l-4.5 1.5L7 58l-1.5-4.5L1 52l4.5-1.5z" fill="#ff8753"/>
-    </svg>`
   }
   function emptyReview() {
     if (query.trim()) {
@@ -1124,7 +770,7 @@ export function startApp(data) {
       filter === 'due' && seenInScope.length
         ? Math.min(...seenInScope.map((q) => map[q.id].due))
         : 0
-    const [title, detail] = {
+    const [heading, detail] = {
       wrong: ['Sin fallos pendientes', 'Errores y blancos aparecen aquí hasta que los aciertes.'],
       due: [
         'Todo al día',
@@ -1136,11 +782,11 @@ export function startApp(data) {
       all: ['Historial vacío', 'Aquí verás tus respuestas y explicaciones recientes.']
     }[filter]
     const start = db.run ? '' : button('Empezar 5 preguntas', 'daily', 'light')
-    return `<section class="review-empty">${studyStamp(filter)}<h2>${title}</h2><p>${detail}</p>${start}</section>`
+    return `<section class="review-empty">${studyStamp(filter)}<h2>${heading}</h2><p>${detail}</p>${start}</section>`
   }
   function reviewList() {
-    const searching = !!query.trim(),
-      qs = items()
+    const searching = !!query.trim()
+    const qs = items()
     if (!searching) qs.sort((a, b) => map[b.id].last - map[a.id].last)
     const info = searching
       ? `<p role="status">${countText(qs.length, 'resultado')} en todo el banco</p>`
@@ -1162,8 +808,8 @@ export function startApp(data) {
       qs
         .map((q) => {
           const v = map[q.id].choice
-          const section = searching ? ' · ' + esc(sectionNames[sectionCode(q)] || q.section) : ''
-          return `<details data-q="${q.id}"><summary><small>#${q.id} · ${topics[q.chapter]}${section}${pin(q) ? ' · Guardada' : ''}</small><span lang="ca">${esc(q.question)}</span></summary>
+          const section = searching ? ' · ' + esc(SECTION_NAMES[sectionCode(q)] || q.section) : ''
+          return `<details data-q="${q.id}"><summary><small>#${q.id} · ${TOPICS[q.chapter]}${section}${pin(q) ? ' · Guardada' : ''}</small><span lang="ca">${esc(q.question)}</span></summary>
   ${seen(q) ? solution(q, v, true) : '<p>Sin responder</p>'}
   <div class="review-actions">${button(seen(q) ? 'Reintentar' : 'Practicar', 'single:' + q.id, 'light')}${button(ico('pin', pin(q)) + (pin(q) ? 'Quitar marca' : 'Guardar'), 'mark:' + q.id, 'light')}</div></details>`
         })
@@ -1178,6 +824,7 @@ export function startApp(data) {
   root.addEventListener('input', (e) => {
     if (e.target.id === 'find') updateSearch(e.target.value)
   })
+
   // Simulacro y progreso
   function mockOptions(poolLength) {
     const base = [10, 15, 20, 30]
@@ -1185,35 +832,20 @@ export function startApp(data) {
     return base
   }
   function examPage() {
-    const pool = activePool(),
-      active = activeChapters(),
-      opts = mockOptions(pool.length)
+    const pool = activePool()
+    const active = activeChapters()
+    const opts = mockOptions(pool.length)
     const valid = opts.filter((n) => n <= pool.length)
     if (!valid.includes(qty)) qty = valid[valid.length - 1] || pool.length
     return `<h1>Simulacro</h1><p>Mezcla aleatoria (${chapterRangeLabel(active)}). Corrección al terminar.</p><div class="segments">${opts.map((n) => button(n, 'qty:' + n, qty === n ? 'on' : '', `aria-pressed="${qty === n}"${n > pool.length ? ' disabled' : ''}`)).join('')}</div>
  ${button(`Empezar ${qty} preguntas`, 'mock', 'primary')}<div class="note"><h2>Objetivo 10/10</h2>Nota sobre 10 contando aciertos, con blancos aparte y sin penalización.</div>`
   }
-  // El resumen y el desglose comparten el temario activo.
-  function totals(pool) {
-    let viewed = 0,
-      retained = 0,
-      attempts = 0,
-      hits = 0
-    for (const q of pool) {
-      const entry = map[q.id]
-      if (seen(q)) viewed++
-      if (good(q)) retained++
-      attempts += entry.n
-      hits += entry.hits
-    }
-    return { viewed, retained, hits, attempts, total: pool.length }
-  }
 
   function progressOverview() {
-    const pool = activePool(),
-      active = activeChapters(),
-      range = chapterRangeLabel(active),
-      { viewed, total, retained, hits, attempts } = totals(pool)
+    const pool = activePool()
+    const active = activeChapters()
+    const range = chapterRangeLabel(active)
+    const { viewed, total, retained, hits, attempts } = totals(pool)
     const remaining = total - viewed
     const ratio = (100 * viewed) / total
     const percent = percentageLabel(viewed, total)
@@ -1246,7 +878,7 @@ export function startApp(data) {
 
   function topicProgress(k) {
     const { viewed, total, hits, attempts, retained } = totals(chapterQuestions.get(k))
-    const label = topics[k]
+    const label = TOPICS[k]
     const open = button(
       `<span class="topic-index">${String(k).padStart(2, '0')}</span><span>${label}</span>`,
       'chapter:' + k,
@@ -1271,8 +903,9 @@ export function startApp(data) {
       exam.total++
       exam.hits += Number(v === Q[q].answer)
     }
-    if (!exams.size)
+    if (!exams.size) {
       return `<p>Tus 5 últimos simulacros aparecerán aquí.</p>${button(ico('test') + 'Ir a Simulacro', 'nav:exam', 'light exam-shortcut')}`
+    }
     const rows = [...exams.values()]
       .slice(-5)
       .reverse()
@@ -1312,8 +945,8 @@ export function startApp(data) {
     </div>
  <details><summary>Fuentes y método</summary><p>TestQuestions.pdf · FIB, 11/07/2026. Claves oficiales en pp. 75–76. Las explicaciones en castellano son propias, elaboradas con IA a partir de las transparencias numeradas. Comprueba los matices con la teoría.</p><p>La meta y el acierto global cuentan las preguntas de los temas activos en tu configuración (${chapterRangeLabel(active)}). Repetir una pregunta no suma otra a la meta diaria. Un error o blanco reinicia la secuencia. Tras un acierto se programa el siguiente repaso en 1, 3, 7 y después 14 días. Los intentos anticipados no adelantan el intervalo. Una pregunta se considera retenida tras tres aciertos espaciados mientras siga al día. Puedes cambiar el temario en cualquier momento sin perder tu historial.</p></details>`
   }
+
   // Pregunta, respuestas y corrección
-  const letter = (n) => (n < 0 ? 'En blanco' : String.fromCharCode(65 + n))
   const source = (q) =>
     `<small>Clave oficial · TestQuestions.pdf · p. ${q.id <= 352 ? 75 : 76}</small>`
   const reason = (q) =>
@@ -1335,10 +968,10 @@ export function startApp(data) {
     )
   }
   function question() {
-    const r = db.run,
-      q = Q[r.list[r.i]],
-      v = r.answers[r.i],
-      done = v !== undefined && !r.exam
+    const r = db.run
+    const q = Q[r.list[r.i]]
+    const v = r.answers[r.i]
+    const done = v !== undefined && !r.exam
     const back = button(
       ico('back') + 'Inicio',
       'pause',
@@ -1389,8 +1022,8 @@ export function startApp(data) {
     const ok = v === q.answer
     const options = q.options
       .map((o, j) => {
-        const right = j === q.answer,
-          chosen = j === v
+        const right = j === q.answer
+        const chosen = j === v
         const label = right
           ? chosen
             ? 'Tu respuesta · Correcta'
@@ -1412,19 +1045,19 @@ export function startApp(data) {
   function recap() {
     const r = db.last
     if (!r) return summary()
-    const n = r.list.length,
-      missed = misses(r).length,
-      ok = n - missed,
-      blank = r.answers.filter((v) => v === -1).length
+    const n = r.list.length
+    const missed = misses(r).length
+    const ok = n - missed
+    const blank = r.answers.filter((v) => v === -1).length
     const score = ((10 * ok) / n).toLocaleString('es-ES', { maximumFractionDigits: 2 })
     const prioritizeRetry = missed > 0 && (r.exam || r.label === 'Repaso de fallos' || missed > ok)
     const nextClass = prioritizeRetry ? 'light' : 'primary'
     const next = r.exam
       ? button('Otro simulacro (' + n + ')', 'mock:' + n, nextClass)
-      : validPlan(r.plan)
+      : validPlan(r.plan, sections, data.length)
         ? button('Otra tanda a medida', 'edit-plan', nextClass, 'aria-haspopup="dialog"')
         : r.chapter
-          ? button('Otra tanda de ' + topics[r.chapter], 'chapter:' + r.chapter, nextClass)
+          ? button('Otra tanda de ' + TOPICS[r.chapter], 'chapter:' + r.chapter, nextClass)
           : button('Otra tanda de 5', 'daily', nextClass)
     const retry =
       blank === 0
@@ -1453,13 +1086,14 @@ export function startApp(data) {
   function log(r, q, v) {
     db.log.push({ id: r.id + '-' + q, q, v, t: Date.now(), run: r.id, exam: r.exam })
   }
+
   // Navegación y eventos
   function render(keep = false, direction = '') {
     clearQuestionLink()
     if (view !== 'quiz' || !db.run) refreshProgress()
-    const y = scrollY,
-      quiz = view === 'quiz' && !!db.run,
-      r = db.run
+    const y = scrollY
+    const quiz = view === 'quiz' && !!db.run
+    const r = db.run
     if (view === 'quiz' && !r) view = 'home'
     const action = keep && document.activeElement?.dataset.a
     const opened = keep
@@ -1475,21 +1109,24 @@ export function startApp(data) {
         : `${headerHtml}<main class="${view === 'home' ? 'wide' : view === 'stats' ? 'progress' : ''}">
  ${r && view !== 'home' ? `<div class="resume"><div><b>${esc(r.label)} en pausa</b><small>Pregunta ${r.i + 1} de ${r.list.length}</small></div>${button('Continuar', 'resume', 'resume-go')}${button(ico('close'), 'cancel', 'icon', 'aria-label="Cerrar tanda"')}</div>` : ''}
  ${{ home: summary, errors: reviews, stats: stats, exam: examPage, result: recap }[view]()}</main>${footer()}`)
-    if (opened.length)
+    if (opened.length) {
       opened.forEach((q) => root.querySelector(`details[data-q="${q}"]`)?.setAttribute('open', ''))
+    }
     const mainNode = root.querySelector('main,.quiz')
     mainNode.id = 'contenido'
     mainNode.tabIndex = -1
-    if (!quiz || !focusMode)
+    if (!quiz || !focusMode) {
       root.insertAdjacentHTML(
         'afterbegin',
         '<a class="skip" href="#contenido">Saltar al contenido</a>'
       )
+    }
     if (direction) mainNode.classList.add(direction)
-    if (action)
-      [...root.querySelectorAll('button[data-a]')]
+    if (action) {
+      ;[...root.querySelectorAll('button[data-a]')]
         .find((el) => el.dataset.a === action && el.offsetWidth)
         ?.focus({ preventScroll: true })
+    }
     if (!keep || document.activeElement === document.body) mainNode.focus({ preventScroll: true })
     notice = ''
     window.scrollTo(0, keep ? y : 0)
@@ -1546,7 +1183,6 @@ export function startApp(data) {
     } catch {
       /* storage unavailable */
     }
-    // render conserva la acción enfocada. El atajo Z nunca debe robarle Enter a Siguiente.
     render(true)
     if (scrollY)
       window.scrollBy(0, root.querySelector('.quiz h1').getBoundingClientRect().top - top)
@@ -1578,7 +1214,6 @@ export function startApp(data) {
       return
     }
     if (view === 'errors' && filter === 'pins' && !query.trim() && !pin(Q[k])) {
-      // Si desaparece la fila, continuar en su vecina, o en Guardadas si era la última.
       const row = btn.closest('details')
       const neighbor = row.nextElementSibling?.dataset.q || row.previousElementSibling?.dataset.q
       render(true)
@@ -1591,13 +1226,12 @@ export function startApp(data) {
     }
     if (view === 'errors' || !safe) return render(true)
     btn.textContent = pin(Q[k]) ? 'Quitar marca' : 'Guardar para repasar'
-    return
   }
   function answer(k, focusNext = true) {
     const r = db.run
     if (!r) return
     const q = r.list[r.i]
-    if (!validChoice(q, k) || (!r.exam && r.answers[r.i] != null)) return
+    if (!validChoice(q, k, Q) || (!r.exam && r.answers[r.i] != null)) return
     r.answers[r.i] = k
     if (!r.exam) log(r, q, k)
     save()
@@ -1605,14 +1239,12 @@ export function startApp(data) {
     if (focusNext) root.querySelector('[data-a="next"]')?.focus({ preventScroll: true })
     const f = document.getElementById('feedback')
     if (f) {
-      // Mostrar la corrección y el bloque Por qué por encima del pie fijo.
       const rect = f.getBoundingClientRect()
       const available = innerHeight - root.querySelector('.foot').offsetHeight
       const offset = Math.min(rect.top - 16, rect.bottom - available + 16)
       if (offset > 0) window.scrollBy(0, Math.ceil(offset))
       f.classList.add('revealed')
     } else root.querySelector('.options .picked')?.classList.add('changed')
-    return
   }
   function move(step) {
     const r = db.run
@@ -1645,6 +1277,7 @@ export function startApp(data) {
     setTimeout(() => URL.revokeObjectURL(url), 2000)
     showTransferStatus('Descarga de la copia iniciada.')
   }
+
   const actions = {
     theme: (_, btn) => toggleTheme(btn),
     focus: toggleFocus,
@@ -1708,6 +1341,7 @@ export function startApp(data) {
     export: exportProgress,
     import: () => document.getElementById('import').click()
   }
+
   root.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-a]')
     if (!btn || btn.disabled) return
@@ -1721,29 +1355,10 @@ export function startApp(data) {
     try {
       if (file.size > 5e6) throw Error()
       const obj = JSON.parse(await file.text())
-      if (
-        obj.version !== 1 ||
-        !Array.isArray(obj.log) ||
-        !obj.pins ||
-        Array.isArray(obj.pins) ||
-        typeof obj.pins !== 'object'
-      )
-        throw Error()
-
-      const events = new Map(db.log.map((a) => [a.id, a]))
-      for (const a of obj.log) {
-        if (!validEvent(a)) throw Error()
-        if (!events.has(a.id))
-          events.set(a.id, { id: a.id, q: a.q, t: a.t, v: a.v, run: a.run, exam: a.exam })
-      }
-      const pins = { ...db.pins }
-      for (const [k, item] of Object.entries(obj.pins)) {
-        if (!validPin(k, item)) throw Error()
-        if (!pins[k] || pins[k].t < item.t) pins[k] = { on: item.on, t: item.t }
-      }
-      notice = `Intentos añadidos: ${events.size - db.log.length}.`
-      db.pins = pins
-      db.log = [...events.values()].sort((a, b) => a.t - b.t)
+      const merged = mergeImportPayload(obj, db, Q)
+      notice = `Intentos añadidos: ${merged.added}.`
+      db.pins = merged.pins
+      db.log = merged.log
       save()
     } catch {
       notice = 'No se ha podido leer esta copia. Usa un archivo exportado desde Tandas.'
@@ -1754,6 +1369,7 @@ export function startApp(data) {
     render(true)
     showTransferStatus(message)
   }
+
   function shortcut(pressed, target) {
     if (/^[a-g]$/.test(pressed)) return 'answer:' + (pressed.charCodeAt(0) - 97)
     if (/^[0-7]$/.test(pressed)) return 'answer:' + (Number(pressed) - 1)
@@ -1779,9 +1395,11 @@ export function startApp(data) {
       !document.hidden &&
       current !== day(Date.now()) &&
       !document.querySelector('.builder[open]')
-    )
+    ) {
       render(true)
+    }
   })
+
   // El enlace abre Repaso con la pregunta cerrada. Solo Practicar puede iniciar una tanda.
   function linkedQuestion() {
     const number = location.hash.match(/^#q=(\d{3})$/)?.[1]
@@ -1790,7 +1408,6 @@ export function startApp(data) {
   function clearQuestionLink() {
     const number = linkedQuestion()
     if (!number || (view === 'errors' && query === number)) return
-    // Al recargar tras salir de Repaso no se vuelve a una búsqueda antigua.
     try {
       history.replaceState(history.state, '', location.href.split('#')[0])
     } catch {
@@ -1833,17 +1450,18 @@ export function startApp(data) {
     }
     return false
   }
+
   window.addEventListener('storage', (e) => {
-    if (e.key === null || e.key === key) {
-      loadDbFromStorage()
+    if (e.key === null || e.key === DB_KEY) {
+      loadDbFromStorage(db, Q, sections, data.length)
       indexedLog = null
       if (view === 'quiz' && !db.run) view = 'home'
       if (view === 'result' && !db.last) view = 'home'
       render(true)
       return
     }
-    if (e.key === scopeKey) {
-      loadScope()
+    if (e.key === SCOPE_KEY) {
+      scope = loadStoredScope(availableChapters, hasP1)
       indexedScopeKey = ''
       if (!document.querySelector('.settings-dialog[open]')) render(true)
       return
