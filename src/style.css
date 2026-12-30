@@ -2603,7 +2603,7 @@ html:has(.builder[open]) {
   }
 }
 
-/* Botón de configuración en cabecera, pill de temario y retry secundario */
+/* Botón de configuración en cabecera, pill de temario, retry secundario, sobrecarga y easter egg */
 .id-tools {
   display: flex;
   align-items: center;
@@ -2684,6 +2684,144 @@ html:has(.builder[open]) {
   .result-actions .secondary-retry:hover:not(:disabled) {
     background: var(--blue-hover);
     color: var(--blue);
+  }
+}
+
+/* Estados de sobrecarga (>30) y Easter Egg (100+) — fondo plano, toda la riqueza en el SVG */
+.hero.legend {
+  border: 1.5px solid #ff9d6e66;
+}
+.stack-btn {
+  width: 32%;
+  max-width: 145px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 16px;
+  background: none;
+  flex-shrink: 1;
+}
+.stack-btn .stack {
+  width: 100%;
+  max-width: none;
+  display: block;
+}
+@media (hover: hover) {
+  .hero .stack-btn:hover:not(:disabled) {
+    background: #ffffff14;
+    transform: translateY(-1px) scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stack--overload .stack-spark {
+    animation: spark-pulse 2.4s ease-in-out infinite;
+  }
+  .stack--critical .stack-spark,
+  .stack--critical .stack-node {
+    animation: spark-pulse 1.5s ease-in-out infinite;
+  }
+  .stack--legend .stack-spark,
+  .stack--legend .stack-node {
+    animation: spark-pulse 1.3s ease-in-out infinite;
+  }
+  .stack--legend .stack-spark:nth-of-type(2) {
+    animation-delay: 0.35s;
+  }
+  .stack--legend .stack-spark:nth-of-type(3) {
+    animation-delay: 0.7s;
+  }
+  .stack--legend .stack-spark:nth-of-type(4) {
+    animation-delay: 1.05s;
+  }
+  .stack--legend .stack-flow {
+    animation: orbit-flow 3.2s linear infinite;
+  }
+  .stack--legend .stack-flow-rev {
+    animation: orbit-flow-rev 2.6s linear infinite;
+  }
+  .stack--legend .stack-outer-flow {
+    animation: orbit-outer-flow 7s linear infinite;
+  }
+  .stack--legend .stack-led {
+    animation: led-pulse 1.4s ease-in-out infinite alternate;
+  }
+  .stack--legend .stack-eq-flow {
+    animation: eq-flow 3.8s linear infinite;
+  }
+  .stack--legend .stack-ripple {
+    animation: ripple-pulse 1.9s ease-in-out infinite;
+    transform-origin: 72px 0px;
+  }
+  .stack--legend .stack-brackets {
+    animation: bracket-pulse 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes spark-pulse {
+    0%,
+    100% {
+      opacity: 0.72;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes orbit-flow {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -158;
+    }
+  }
+  @keyframes orbit-flow-rev {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: 144;
+    }
+  }
+  @keyframes orbit-outer-flow {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -66;
+    }
+  }
+  @keyframes eq-flow {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -44;
+    }
+  }
+  @keyframes ripple-pulse {
+    0%,
+    100% {
+      opacity: 0.52;
+      transform: scale(0.92);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+  @keyframes bracket-pulse {
+    from {
+      opacity: 0.42;
+    }
+    to {
+      opacity: 0.96;
+    }
+  }
+  @keyframes led-pulse {
+    from {
+      opacity: 0.65;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
@@ -2852,6 +2990,52 @@ html:has(.builder[open]) {
   font-weight: 680;
 }
 
+/* Diálogo Easter Egg EXPLAIN ANALYZE */
+.easter-dialog[open] {
+  height: fit-content;
+  max-height: min(92dvh, 660px);
+}
+.easter-dialog .builder-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.easter-body {
+  padding: 10px var(--gutter) 18px;
+  overflow-y: auto;
+}
+.easter-art {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: #12233f;
+  border: 1px solid #2b4468;
+}
+.easter-art .stack {
+  width: 148px;
+  max-width: 100%;
+}
+.explain-plan {
+  margin: 0 0 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #0d192b;
+  color: #c8e1ff;
+  border: 1px solid #2b4468;
+  font:
+    500 0.82rem/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-x: auto;
+}
+.easter-body p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
 @media (max-width: 480px) {
   .scope-grid,
   .scope-grid.cols-3 {
@@ -2862,12 +3046,14 @@ html:has(.builder[open]) {
   }
 }
 @media (max-width: 600px) and (min-height: 521px) {
-  .settings-dialog[open] {
+  .settings-dialog[open],
+  .easter-dialog[open] {
     border-radius: 22px 22px 0 0;
   }
 }
 @media (max-width: 780px) {
-  .settings-dialog[open] {
+  .settings-dialog[open],
+  .easter-dialog[open] {
     height: fit-content;
     max-height: 92dvh;
   }

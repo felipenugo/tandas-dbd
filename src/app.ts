@@ -24,6 +24,7 @@ import {
 import { button, ico } from './ui/icons.ts'
 import { day, esc, id, mix, normalize } from './utils/format.ts'
 import { openBuilderDialog } from './views/builder.ts'
+import { maybeTriggerEasterEgg as triggerEasterEgg, openEasterEggDialog } from './views/easter.ts'
 import { renderExamPage } from './views/exam.ts'
 import { renderHome } from './views/home.ts'
 import { renderMarker, renderQuestion } from './views/quiz.ts'
@@ -322,6 +323,16 @@ export function startApp(data: readonly Question[]): void {
     })
   }
 
+  function openEasterEgg(): void {
+    refreshProgress()
+    openEasterEggDialog({ daily, map, goal: dailyGoal(), currentDay: current })
+  }
+
+  function maybeTriggerEasterEgg(): void {
+    refreshProgress()
+    triggerEasterEgg({ daily, map, goal: dailyGoal(), currentDay: current })
+  }
+
   const misses = (r: QuizRun): Question[] =>
     r.list
       .filter((n, i) => Q[n]?.answer !== r.answers[i])
@@ -347,6 +358,7 @@ export function startApp(data: readonly Question[]): void {
     syncHash(true)
     save()
     render()
+    maybeTriggerEasterEgg()
   }
 
   function render(keep = false, direction = ''): void {
@@ -597,6 +609,7 @@ export function startApp(data: readonly Question[]): void {
     },
     daily: () => begin({ pool: activePool(), label: 'Tanda rápida' }),
     settings: openSettings,
+    'easter-egg': openEasterEgg,
     customize: () => customize(),
     chapter: (value) => customize(Number(value)),
     'edit-plan': () => customize(null, db.last?.plan),
@@ -650,6 +663,7 @@ export function startApp(data: readonly Question[]): void {
     },
     pause() {
       navigate('home')
+      maybeTriggerEasterEgg()
     },
     resume: () => navigate('quiz'),
     cancel() {

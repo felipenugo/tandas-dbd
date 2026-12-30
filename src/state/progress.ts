@@ -114,5 +114,9 @@ export function buildQueue(
 }
 
 export function loadStage(count: number, goal = 30): LoadStage {
-  return count >= goal ? 'goal' : 'normal'
+  if (count >= 100) return 'legend'
+  if (count >= 75) return 'critical'
+  if (count >= 50) return 'overload'
+  if (count >= goal) return 'goal'
+  return 'normal'
 }

@@ -436,7 +436,7 @@ function makeFakeEnv({
   }
 }
 
-test('Home renders Topic 6 normally (no Extra) and MVP has no overload/easter egg at 105 answers', () => {
+test('Home renders Topic 6 normally (no Extra) and triggers Turbo 100+ EXPLAIN ANALYZE easter egg', () => {
   const now = Date.UTC(2026, 11, 30, 12, 0, 0)
   const log: Attempt[] = bank.slice(0, 105).map((q, i) => ({
     id: `run01-${q.id}`,
@@ -456,11 +456,31 @@ test('Home renders Topic 6 normally (no Extra) and MVP has no overload/easter eg
     expect(html.includes('Vistas materializadas')).toBe(true)
     expect(html.includes('Extra')).toBe(false)
     expect(html.includes('105<span> / 30</span>')).toBe(true)
-    expect(html.includes('stack--goal')).toBe(true)
-    expect(html.includes('stack--overload')).toBe(false)
-    expect(html.includes('stack--critical')).toBe(false)
-    expect(html.includes('stack--legend')).toBe(false)
-    expect(html.includes('easter-egg')).toBe(false)
+    expect(html.includes('stack--legend')).toBe(true)
+    expect(html.includes('data-a="easter-egg"')).toBe(true)
+    expect(env.dialogs.length).toBe(0)
+
+    // Clicking the Turbo 100+ SVG opens EXPLAIN (ANALYZE, BUFFERS) dialog
+    env.clickAction('easter-egg')
+    expect(env.dialogs.length).toBe(1)
+    const dialog = env.dialogs[0]!
+    expect(dialog.open).toBe(true)
+    expect(dialog.innerHTML.includes('EXPLAIN (ANALYZE, BUFFERS)')).toBe(true)
+    expect(dialog.innerHTML.includes('actual rows=105')).toBe(true)
+    expect(dialog.innerHTML.includes('COMMIT y seguir')).toBe(true)
+    dialog.close()
+    expect(env.dialogs.length).toBe(0)
+
+    // Auto-trigger on pause sets tandas.easter.day once per day
+    env.clickAction('daily')
+    env.clickAction('pause')
+    expect(env.dialogs.length).toBe(1)
+    expect(env.localStorage.getItem('tandas.easter.day')).not.toBeNull()
+    env.dialogs[0]!.close()
+
+    // Second pause same day does NOT reopen automatically
+    env.clickAction('resume')
+    env.clickAction('pause')
     expect(env.dialogs.length).toBe(0)
   } finally {
     env.restore()

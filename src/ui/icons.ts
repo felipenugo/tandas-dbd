@@ -1,5 +1,5 @@
 import { loadStage } from '../state/progress.ts'
-import type { IconKey, StampKind } from '../types.ts'
+import type { IconKey, LoadStage, StampKind } from '../types.ts'
 
 export const paths: Record<IconKey, string> = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
@@ -58,20 +58,46 @@ export function stack(count: number, goal = 30): string {
     const k = +(r * 0.31).toFixed(1)
     return `M${cx} ${cy - r}L${cx + k} ${cy - k}L${cx + r} ${cy}L${cx + k} ${cy + k}L${cx} ${cy + r}L${cx - k} ${cy + k}L${cx - r} ${cy}L${cx - k} ${cy - k}Z`
   }
-  const palettes = {
+  const palettes: Record<LoadStage, readonly string[]> = {
     normal: ['#4a70b5', '#5f86ce', '#739ae2', '#86adef', '#a0c8ff', '#c6dfff'],
-    goal: ['#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55']
+    goal: ['#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55'],
+    overload: ['#c84b28', '#dd6030', '#ef7839', '#ff9244', '#ffae54', '#ffc766'],
+    critical: ['#b4263b', '#cc3b3a', '#e35538', '#f57338', '#ff963f', '#ffbc4d'],
+    legend: ['#8c1430', '#b82238', '#dc3d34', '#f56333', '#ff8c38', '#ffb642']
   }
-  const topCap = '#ffbf90'
+  const topCaps: Record<LoadStage, string> = {
+    normal: '#ffbf90',
+    goal: '#ffbf90',
+    overload: '#ffe294',
+    critical: '#ffe07d',
+    legend: '#ffd257'
+  }
   const yBase = 92
   const levels = palettes[stage]
     .map((c, i) => {
       const y = yBase - i * 12
-      const lit = stage === 'goal' || count >= Math.ceil((i + 1) * step)
+      const lit = stage !== 'normal' || count >= Math.ceil((i + 1) * step)
       const bodyFill = stage === 'normal' ? (lit ? '#ff8b55' : c) : c
-      const topFill = stage === 'normal' ? (lit ? topCap : c) : i === 5 ? topCap : c
-      const led2 = stage === 'goal' ? '#76e3bd' : lit ? '#fff' : '#142746'
-      return `<g transform="translate(0 ${y})"><path d="M34 0v9a38 11.5 0 0 0 76 0V0" fill="${bodyFill}" stroke="#142746" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="72" cy="0" rx="38" ry="11.5" fill="${topFill}" stroke="#142746" stroke-width="1.5"/><circle cx="95.5" cy="13.2" r="1.9" fill="#142746"/><circle cx="102.2" cy="10.8" r="1.9" fill="${led2}"/></g>`
+      const topFill = stage === 'normal' ? (lit ? topCaps.normal : c) : i === 5 ? topCaps[stage] : c
+      const coreRing =
+        stage === 'legend' && i === 5
+          ? '<ellipse class="stack-ripple" cx="72" cy="0" rx="22" ry="6" fill="none" stroke="#fff0a6" stroke-width="1.6" opacity="0.9"/>'
+          : ''
+      const led1 = stage === 'legend' ? '#ffe885' : '#142746'
+      const led2 =
+        stage === 'legend'
+          ? '#fff4b8'
+          : stage === 'critical'
+            ? '#fff4cc'
+            : stage === 'goal'
+              ? '#76e3bd'
+              : stage === 'overload'
+                ? '#fff'
+                : lit
+                  ? '#fff'
+                  : '#142746'
+      const ledClass = stage === 'legend' ? ' class="stack-led"' : ''
+      return `<g transform="translate(0 ${y})"><path d="M34 0v9a38 11.5 0 0 0 76 0V0" fill="${bodyFill}" stroke="#142746" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="72" cy="0" rx="38" ry="11.5" fill="${topFill}" stroke="#142746" stroke-width="1.5"/>${coreRing}<circle${ledClass} cx="95.5" cy="13.2" r="1.9" fill="${led1}"/><circle${ledClass} cx="102.2" cy="10.8" r="1.9" fill="${led2}"/></g>`
     })
     .join('')
 
@@ -80,15 +106,36 @@ export function stack(count: number, goal = 30): string {
   let orbitFront: string
   const primaryBack = 'M136 74A64 22 0 0 0 8 74'
   const primaryFront = 'M8 74A64 22 0 0 0 136 74'
+  const counterBack = 'M134 68A62 19 0 0 0 10 68'
+  const counterFront = 'M10 68A62 19 0 0 0 134 68'
+  const eqBack = 'M137 69A65 14 0 0 0 7 69'
+  const eqFront = 'M7 69A65 14 0 0 0 137 69'
 
   if (stage === 'normal') {
     orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4" stroke-linecap="round" opacity="0.38"/><path d="${primaryFront}" fill="none" stroke="#f1faf9" stroke-width="1.8" stroke-linecap="round"/><circle cx="116" cy="90" r="4.2" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
-  } else {
+  } else if (stage === 'goal') {
     orbitBack = `<g transform="rotate(-28 72 74)"><path d="${primaryBack}" fill="none" stroke="#ffe5c4" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/></g>`
     orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4.4" stroke-linecap="round" opacity="0.4"/><path d="${primaryFront}" fill="none" stroke="#ffe5c4" stroke-width="2.1" stroke-linecap="round"/><circle class="stack-node" cx="116" cy="90" r="4.3" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
+  } else if (stage === 'overload') {
+    orbitBack = `<g transform="rotate(24 72 68)"><path d="${counterBack}" fill="none" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.42"/></g><g transform="rotate(-28 72 74)"><path d="${primaryBack}" fill="none" stroke="#ffe294" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/></g>`
+    orbitFront = `<g transform="rotate(24 72 68)"><path d="${counterFront}" fill="none" stroke="#0e1d35" stroke-width="3.6" stroke-dasharray="7 5" opacity="0.35"/><path d="${counterFront}" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-dasharray="7 5"/><circle class="stack-node" cx="32" cy="82.5" r="3.2" fill="#ffd166" stroke="#142746" stroke-width="1"/></g><g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4.6" stroke-linecap="round" opacity="0.42"/><path d="${primaryFront}" fill="none" stroke="#ffe294" stroke-width="2.2" stroke-linecap="round"/><circle class="stack-node" cx="116" cy="90" r="4.4" fill="#ff9562" stroke="#142746" stroke-width="1.1"/><circle class="stack-node" cx="28" cy="90" r="3.2" fill="#ffe294" stroke="#142746" stroke-width="1"/></g>`
+  } else if (stage === 'critical') {
+    orbitBack = `<g transform="rotate(24 72 68)"><ellipse cx="72" cy="68" rx="66" ry="22" fill="none" stroke="#ffe38a" stroke-width="1.2" stroke-dasharray="4 7" opacity="0.38"/><path d="${counterBack}" fill="none" stroke="#e04f39" stroke-width="2.4" stroke-linecap="round" opacity="0.48"/></g><g transform="rotate(-28 72 74)"><path d="${primaryBack}" fill="none" stroke="#ff963f" stroke-width="2.6" stroke-linecap="round" opacity="0.48"/></g>`
+    orbitFront = `<g transform="rotate(24 72 68)"><path d="${counterFront}" fill="none" stroke="#0e1d35" stroke-width="5" stroke-linecap="round" opacity="0.42"/><path d="${counterFront}" fill="none" stroke="#e04f39" stroke-width="3.4" stroke-linecap="round"/><path d="${counterFront}" fill="none" stroke="#ffe38a" stroke-width="1.6" stroke-linecap="round"/><circle class="stack-node" cx="32" cy="82.5" r="3.8" fill="#ffe38a" stroke="#142746" stroke-width="1.1"/></g><g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="5.2" stroke-linecap="round" opacity="0.42"/><path d="${primaryFront}" fill="none" stroke="#e04f39" stroke-width="3.6" stroke-linecap="round"/><path d="${primaryFront}" fill="none" stroke="#ffe8a8" stroke-width="1.7" stroke-linecap="round"/><circle class="stack-node" cx="116" cy="90" r="4.5" fill="#fff0a6" stroke="#142746" stroke-width="1.1"/><circle class="stack-node" cx="28" cy="90" r="3.4" fill="#ff963f" stroke="#142746" stroke-width="1"/></g>`
+  } else {
+    // Turbo (100+): paleta cálida volcánica (sin tapa blanca), 3 anillos fluidos + brackets cinéticos exteriores.
+    orbitBack = `<g class="stack-brackets" fill="none" stroke-linecap="round"><path d="M12 42Q4 62 12 82" stroke="#ffb642" stroke-width="2"/><path d="M7 48Q1 62 7 76" stroke="#ff8c38" stroke-width="1.35" opacity="0.7"/><path d="M132 42Q140 62 132 82" stroke="#ffb642" stroke-width="2"/><path d="M137 48Q143 62 137 76" stroke="#ff8c38" stroke-width="1.35" opacity="0.7"/></g><g transform="rotate(-4 72 69)"><path d="${eqBack}" fill="none" stroke="#ffd257" stroke-width="1.7" stroke-dasharray="6 5" opacity="0.56"/></g><g transform="rotate(24 72 68)"><path d="${counterBack}" fill="none" stroke="#dc3d34" stroke-width="2.6" stroke-linecap="round" opacity="0.54"/></g><g transform="rotate(-28 72 74)"><path d="${primaryBack}" fill="none" stroke="#ff8c38" stroke-width="2.8" stroke-linecap="round" opacity="0.56"/></g>`
+    orbitFront = `<g transform="rotate(-4 72 69)"><path d="${eqFront}" fill="none" stroke="#0e1d35" stroke-width="3.6" stroke-dasharray="6 5" opacity="0.4"/><path class="stack-eq-flow" d="${eqFront}" fill="none" stroke="#ffe885" stroke-width="1.8" stroke-dasharray="6 5"/><circle class="stack-node" cx="126" cy="76.8" r="3.4" fill="#ffe885" stroke="#142746" stroke-width="1"/></g><g transform="rotate(24 72 68)"><path d="${counterFront}" fill="none" stroke="#0e1d35" stroke-width="5.2" stroke-linecap="round" opacity="0.44"/><path d="${counterFront}" fill="none" stroke="#dc3d34" stroke-width="3.5" stroke-linecap="round"/><path d="${counterFront}" fill="none" stroke="#ffd257" stroke-width="1.6" stroke-linecap="round"/><path class="stack-flow-rev" d="${counterFront}" fill="none" stroke="#fff4cc" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="14 130"/><circle class="stack-node" cx="32" cy="82.5" r="4" fill="#ffd257" stroke="#142746" stroke-width="1.1"/></g><g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="5.6" stroke-linecap="round" opacity="0.46"/><path d="${primaryFront}" fill="none" stroke="#f56333" stroke-width="3.8" stroke-linecap="round"/><path d="${primaryFront}" fill="none" stroke="#ffe885" stroke-width="1.8" stroke-linecap="round"/><path class="stack-flow" d="${primaryFront}" fill="none" stroke="#fff8de" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18 140"/><circle class="stack-node" cx="116" cy="90" r="4.6" fill="#ffe885" stroke="#142746" stroke-width="1.1"/><circle class="stack-node" cx="28" cy="90" r="3.6" fill="#ff8c38" stroke="#142746" stroke-width="1"/></g>`
   }
 
-  const stars = `<path class="stack-spark" d="${starPath(120, 16, 9)}${starPath(17, 56, 6)}" fill="#ff9562"/>`
+  let stars = `<path class="stack-spark" d="${starPath(120, 16, 9)}${starPath(17, 56, 6)}" fill="#ff9562"/>`
+  if (stage === 'overload') {
+    stars = `<path class="stack-spark" d="${starPath(120, 15, 9)}" fill="#ffd166"/><path class="stack-spark" d="${starPath(17, 56, 6)}${starPath(24, 24, 4.5)}" fill="#ff9562"/>`
+  } else if (stage === 'critical') {
+    stars = `<path class="stack-spark" d="${starPath(121, 15, 9.5)}" fill="#ffe066"/><path class="stack-spark" d="${starPath(22, 23, 5.5)}" fill="#ff9562"/><path class="stack-spark" d="${starPath(15, 68, 5.5)}" fill="#ffd166"/>`
+  } else if (stage === 'legend') {
+    stars = `<path class="stack-spark" d="${starPath(122, 15, 9.5)}" fill="#ffe066"/><path class="stack-spark" d="${starPath(21, 21, 5.8)}" fill="#ff963f"/><path class="stack-spark" d="${starPath(18, 86, 5)}" fill="#fff4cc"/><path class="stack-spark" d="${starPath(126, 92, 4.6)}" fill="#ffb642"/>`
+  }
 
   return `<svg class="stack stack--${stage}" aria-hidden="true" viewBox="0 0 144 124">${orbitBack}${levels}${orbitFront}${stars}</svg>`
 }

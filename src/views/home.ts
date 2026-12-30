@@ -44,6 +44,15 @@ export function renderHome(ctx: HomeViewContext): string {
   const h = ids.filter((k) => !getEntry(ctx.map, k).fail).length
   const left = ctx.pool.filter((q) => !ctx.isSeen(q)).length
   const stage = loadStage(count, ctx.goal)
+  const stackNode =
+    stage === 'legend'
+      ? button(
+          stack(count, ctx.goal),
+          'easter-egg',
+          'stack-btn',
+          'aria-label="Inspeccionar sobrecarga EXPLAIN ANALYZE" title="Inspeccionar sobrecarga EXPLAIN ANALYZE" aria-haspopup="dialog"'
+        )
+      : stack(count, ctx.goal)
   const groupsCount = Math.ceil(ctx.goal / 5)
   const dots = Array.from({ length: groupsCount }, (_, i) => {
     const cells = Math.min(5, ctx.goal - i * 5)
@@ -56,7 +65,7 @@ export function renderHome(ctx: HomeViewContext): string {
     ? `Meta diaria · ${chapterRangeLabel(ctx.activeChapters)}.`
     : `${countText(h, 'correcta')} · ${count - h} por corregir`
   return `<div class="grid"><section><div class="hero${stage !== 'normal' ? ' ' + stage : ''}"><div class="subhead"><b>Objetivo de hoy</b><time>${new Date().toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}</time></div>
- <div class="meter"><h1>${count}<span> / ${ctx.goal}</span></h1>${stack(count, ctx.goal)}</div><div aria-hidden="true" class="dots">${dots}</div>
+ <div class="meter"><h1>${count}<span> / ${ctx.goal}</span></h1>${stackNode}</div><div aria-hidden="true" class="dots">${dots}</div>
  <p>${statusLine}</p>
  ${button(ico('play', true) + (ctx.run ? `Continuar ${esc(ctx.run.label.toLowerCase())} (${ctx.run.i + 1}/${ctx.run.list.length})` : count >= ctx.goal ? 'Practicar 5 más' : 'Empezar 5 preguntas'), ctx.run ? 'resume' : 'daily', 'primary')}
  ${button(sliders + 'Personalizar tanda', 'customize', 'customize', 'aria-haspopup="dialog"')}

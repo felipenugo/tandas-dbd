@@ -122,7 +122,7 @@ export interface Totals {
   total: number
 }
 
-export type LoadStage = 'normal' | 'goal'
+export type LoadStage = 'normal' | 'goal' | 'overload' | 'critical' | 'legend'
 
 export type IconKey =
   | 'download'
