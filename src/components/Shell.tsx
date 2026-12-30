@@ -50,7 +50,7 @@ export function FocusButton({ focusMode, onToggle }: { focusMode: boolean; onTog
   )
 }
 
-export function SettingsButton({ info, onOpen }: { info: ScopeSummary; onOpen: () => void }) {
+function SettingsButton({ info, onOpen }: { info: ScopeSummary; onOpen: () => void }) {
   const name = `Configuración de temario (${info.short} · ${info.range})`
   return (
     <button

@@ -11,6 +11,7 @@ export function QuizView({
   dark,
   focusMode,
   direction,
+  focusNextSignal,
   isPinned,
   mainRef,
   onPause,
@@ -26,19 +27,19 @@ export function QuizView({
   dark: boolean
   focusMode: boolean
   direction: string
+  focusNextSignal: number
   isPinned: (q: Question) => boolean
   mainRef: React.RefObject<HTMLElement | null>
   onPause: () => void
   onToggleFocus: () => void
   onToggleTheme: () => void
   onTogglePin: (qid: number) => void
-  onAnswer: (choice: number, focusNext: boolean) => void
+  onAnswer: (choice: number, fromKeyboard: boolean) => void
   onPrev: () => void
   onNext: () => void
 }) {
   const feedbackRef = useRef<HTMLDivElement>(null)
   const nextBtnRef = useRef<HTMLButtonElement>(null)
-  const lastAnswerFocusRef = useRef<boolean>(false)
   const prevDoneRef = useRef<boolean>(false)
 
   const qid = run.list[run.i]
@@ -49,7 +50,7 @@ export function QuizView({
 
   useEffect(() => {
     if (done && !prevDoneRef.current) {
-      if (lastAnswerFocusRef.current) {
+      if (focusNextSignal > 0) {
         nextBtnRef.current?.focus({ preventScroll: true })
       }
       const f = feedbackRef.current
@@ -63,7 +64,7 @@ export function QuizView({
       }
     }
     prevDoneRef.current = done
-  }, [done, mainRef, run.i])
+  }, [done, focusNextSignal, mainRef, run.i])
 
   if (!q) return null
 
@@ -82,7 +83,6 @@ export function QuizView({
             aria-label="Inicio"
             title="Volver al inicio y guardar la tanda (Esc)"
             aria-keyshortcuts="Escape"
-            data-a="pause"
             onClick={onPause}
           >
             <Icon name="back" />
@@ -152,14 +152,11 @@ export function QuizView({
               key={i}
               type="button"
               className={cls}
-              data-a={`answer:${i}`}
+              data-option={i}
               disabled={done}
               aria-pressed={done ? undefined : v === i}
               aria-keyshortcuts={done ? undefined : `${letter(i)} ${i + 1}`}
-              onClick={(e) => {
-                lastAnswerFocusRef.current = e.detail === 0
-                onAnswer(i, e.detail === 0)
-              }}
+              onClick={(e) => onAnswer(i, e.detail === 0)}
             >
               <span>{letter(i)}</span>
               <b lang="ca">{o}</b>
@@ -182,13 +179,7 @@ export function QuizView({
 
       <div className="foot">
         {run.exam && run.i > 0 && (
-          <button
-            type="button"
-            className="light"
-            aria-keyshortcuts="ArrowLeft"
-            data-a="prev"
-            onClick={onPrev}
-          >
+          <button type="button" className="light" aria-keyshortcuts="ArrowLeft" onClick={onPrev}>
             Anterior
           </button>
         )}
@@ -196,14 +187,10 @@ export function QuizView({
           <button
             type="button"
             className={v === -1 ? 'picked light' : 'light'}
-            data-a="answer:-1"
             title="Dejar en blanco (tecla 0)"
             aria-keyshortcuts="0"
             aria-pressed={v === -1}
-            onClick={(e) => {
-              lastAnswerFocusRef.current = e.detail === 0
-              onAnswer(-1, e.detail === 0)
-            }}
+            onClick={(e) => onAnswer(-1, e.detail === 0)}
           >
             {v === -1 ? 'En blanco' : 'Dejar en blanco'}
           </button>
@@ -213,7 +200,6 @@ export function QuizView({
             ref={nextBtnRef}
             type="button"
             className="primary"
-            data-a="next"
             aria-keyshortcuts="ArrowRight Enter"
             disabled={v == null}
             aria-describedby={done ? 'verdict' : undefined}

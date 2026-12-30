@@ -1,0 +1,275 @@
+@layer components {
+  .grid-home {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--home-gap);
+  }
+  .hero {
+    background: var(--hero-bg);
+    color: white;
+    padding: clamp(24px, 3vw, 34px);
+    border-radius: 24px;
+  }
+  .hero time,
+  .hero p {
+    color: #dbe5f6;
+  }
+  .meter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 9px 0 15px;
+  }
+  .meter h1 {
+    font-size: clamp(3.35rem, 6.6vw, 5.3rem);
+    margin: 0;
+    line-height: 1.07;
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: -0.04em;
+  }
+  .meter h1 span {
+    font-size: 0.42em;
+    color: #bed0e6;
+    font-weight: 500;
+  }
+  .stack {
+    width: 32%;
+    max-width: 145px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .dots {
+    display: flex;
+    gap: clamp(6px, 1vw, 12px);
+    margin-bottom: 14px;
+  }
+  .dots span {
+    flex: 1;
+    display: flex;
+    gap: 3px;
+  }
+  .dots i {
+    flex: 1;
+    background: #415474;
+    height: 25px;
+    border-radius: 3px;
+  }
+  .dots i.ok {
+    background: #49c496;
+  }
+  .dots i.miss {
+    background: #e3657d;
+  }
+  .hero .primary {
+    margin-top: 20px;
+    font-weight: 780;
+    min-height: 56px;
+  }
+  .hero .customize {
+    width: 100%;
+    margin-top: 10px;
+    border: 1px solid #536985;
+    color: #f2f6ff;
+    font-size: 0.95rem;
+  }
+  @media (hover: hover) {
+    .hero .customize:hover:not(:disabled) {
+      background: #2c4364;
+      color: white;
+    }
+  }
+  .hero-sub {
+    margin-top: 8px;
+    text-align: center;
+  }
+  .ghost {
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #b8cbe6;
+  }
+  @media (hover: hover) {
+    .hero .ghost:hover {
+      background: #ffffff1a;
+      color: #fff;
+    }
+  }
+  .quick {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 0;
+  }
+  .quick button {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    text-align: left;
+    gap: 12px;
+    padding: 14px;
+    line-height: 1.5;
+  }
+  .quick svg {
+    color: var(--blue);
+  }
+  .quick small {
+    margin-top: 2px;
+  }
+  .note {
+    margin: 28px 0 0;
+    max-width: 55ch;
+    color: var(--muted);
+  }
+  .note h2 {
+    color: var(--ink);
+  }
+  .line {
+    font-weight: 740;
+    display: flex;
+    gap: 14px;
+    padding: 16px 10px;
+    margin-inline: -10px;
+    width: calc(100% + 20px);
+    border-bottom: 1px solid var(--line);
+    border-radius: 12px;
+    text-align: left;
+    line-height: 1.32;
+  }
+  .code {
+    font-size: 0.89rem;
+    font-weight: 650;
+    color: var(--blue);
+    background: var(--blue-soft);
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+    flex-shrink: 0;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .num {
+    text-align: right;
+    min-width: 54px;
+  }
+  .track {
+    display: block;
+    background: var(--surface-2);
+    margin-top: 8px;
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+  }
+  .track i {
+    display: block;
+    background: var(--blue);
+    height: 100%;
+  }
+
+  @media (min-width: 781px) and (max-height: 840px) {
+    .hero {
+      padding-block: 24px;
+    }
+    .hero .primary {
+      margin-top: 8px;
+    }
+    .hero .meter {
+      margin-block: 6px 12px;
+    }
+    .hero .dots {
+      margin-bottom: 10px;
+    }
+    .wide .quick button {
+      padding-block: 10px;
+    }
+    .wide .note {
+      margin-top: 19px;
+    }
+  }
+  @media (max-width: 780px) {
+    .grid-home {
+      display: block;
+    }
+    .grid-home > section + section {
+      margin-top: 26px;
+    }
+    .hero {
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .meter h1 {
+      margin: 0;
+    }
+    .hero .primary {
+      margin-top: 12px;
+    }
+    .dots i {
+      height: 21px;
+    }
+    .hero p {
+      font-size: 0.94rem;
+    }
+    .quick {
+      gap: 9px;
+    }
+    .quick button {
+      padding: 12px 6px;
+      gap: 8px;
+    }
+    .note {
+      margin-top: 24px;
+    }
+    .note h2 {
+      margin: 0 0 3px;
+    }
+    .note p {
+      margin: 0;
+    }
+    .line {
+      margin-inline: 0;
+      width: 100%;
+      padding-inline: 2px;
+      border-radius: 0;
+    }
+  }
+  @media (max-width: 450px) {
+    .hero .primary {
+      font-size: 1rem;
+    }
+    .meter {
+      margin: 10px 0 14px;
+    }
+    .meter h1 {
+      font-size: clamp(2.6rem, 14vw, 4.1rem);
+    }
+    .hero time {
+      font-size: 0.84rem;
+    }
+    .quick button {
+      font-size: 0.93rem;
+    }
+    .quick small {
+      font-size: 0.84rem;
+    }
+    .grid-home .note p {
+      font-size: 0.95rem;
+    }
+  }
+  @media (max-width: 365px) {
+    .hero {
+      padding: 17px;
+    }
+    .quick svg {
+      display: none;
+    }
+    .dots span {
+      gap: 2px;
+    }
+  }
+}

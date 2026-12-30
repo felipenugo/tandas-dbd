@@ -172,3 +172,68 @@
     }
   }
 }
+
+@layer components {
+  .skip {
+    position: absolute;
+    top: -100px;
+    left: 8px;
+    z-index: 3;
+    padding: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .skip:focus {
+    top: 12px;
+  }
+
+  .primary {
+    min-height: 54px;
+    background: var(--orange);
+    color: var(--orange-ink);
+    font-size: 1.05rem;
+    font-weight: 760;
+    width: 100%;
+  }
+  .primary:focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 2px;
+  }
+  [data-theme='dark'] .primary:focus-visible {
+    outline-color: #ffffff;
+  }
+  button:disabled.primary {
+    opacity: 0.42;
+  }
+  .light {
+    background: var(--surface-2);
+  }
+  .icon {
+    width: 46px;
+    padding: 0;
+  }
+  .selected {
+    color: var(--blue);
+  }
+
+  @media (hover: hover) {
+    button:where(:not(.picked)):hover:not(:disabled) {
+      background: var(--surface-3);
+      color: var(--ink);
+    }
+    .primary:hover:not(:disabled) {
+      background: var(--orange-hover);
+      color: var(--orange-ink);
+    }
+    [data-theme='dark'] button:hover:not(:disabled):not(.primary):not(.picked) {
+      background: #304968;
+      color: #fff;
+    }
+    [data-theme='dark'] :is(.hero, .foot, .builder, .result-actions) .primary:not(:disabled):hover {
+      background: #ffa87c;
+      color: #152139;
+    }
+  }
+}

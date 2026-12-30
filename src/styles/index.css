@@ -3,4 +3,9 @@
 
 @import './tokens.css';
 @import './base.css';
-@import './components.css';
+@import './shell.css';
+@import './home.css';
+@import './quiz.css';
+@import './review.css';
+@import './stats.css';
+@import './dialogs.css';

@@ -60,17 +60,27 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |   |-- index.css
 |   |   |-- tokens.css
 |   |   |-- base.css
-|   |   `-- components.css
+|   |   |-- shell.css
+|   |   |-- home.css
+|   |   |-- quiz.css
+|   |   |-- review.css
+|   |   |-- stats.css
+|   |   `-- dialogs.css
 |   |-- catalog/
 |   |   `-- topics.ts
+|   |-- hooks/
+|   |   `-- useQuizShortcuts.ts
 |   |-- state/
+|   |   |-- prefs.ts
 |   |   |-- progress.ts
+|   |   |-- routing.ts
 |   |   |-- scope.ts
 |   |   `-- storage.ts
 |   |-- components/
 |   |   |-- BuilderDialog.tsx
 |   |   |-- DevTools.tsx      # dev-only (__TANDAS_DEV__), tree-shaken in prod
 |   |   |-- Icons.tsx
+|   |   |-- ModalDialog.tsx
 |   |   |-- SettingsDialog.tsx
 |   |   |-- Shell.tsx
 |   |   `-- SolutionBlock.tsx

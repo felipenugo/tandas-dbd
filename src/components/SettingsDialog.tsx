@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { GUIDE_DEFAULTS, TOPICS } from '../catalog/topics.ts'
 import { chapterRangeLabel, chaptersForMode, compactRange, sameList } from '../state/scope.ts'
 import type { Question, ScopeConfig, ScopeMode } from '../types.ts'
 import { countText } from '../utils/format.ts'
-import { Icon } from './Icons.tsx'
+import { ModalDialog } from './ModalDialog.tsx'
 
 export function SettingsDialog({
   scope,
@@ -30,18 +30,6 @@ export function SettingsDialog({
   }))
   const [editingDefault, setEditingDefault] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (!dialog.open) dialog.showModal()
-    const handleClose = () => onClose()
-    dialog.addEventListener('close', handleClose)
-    return () => {
-      dialog.removeEventListener('close', handleClose)
-      if (dialog.open) dialog.close()
-    }
-  }, [onClose])
 
   const modes: ScopeMode[] = hasP1 ? ['all', 'p1', 'p2', 'custom'] : ['all', 'p2', 'custom']
   const avail = chaptersForMode(draft.mode, draft, availableChapters)
@@ -121,35 +109,13 @@ export function SettingsDialog({
   const allCustomSelected = availableChapters.every((k) => draft.custom.includes(k))
 
   return (
-    <dialog
-      ref={dialogRef}
+    <ModalDialog
+      title="Configuración de temario"
+      titleId="settings-title"
       className="builder settings-dialog"
-      aria-labelledby="settings-title"
-      onClick={(e) => {
-        if (e.target !== dialogRef.current) return
-        const bounds = dialogRef.current.getBoundingClientRect()
-        if (
-          e.clientX < bounds.left ||
-          e.clientX > bounds.right ||
-          e.clientY < bounds.top ||
-          e.clientY > bounds.bottom
-        ) {
-          dialogRef.current.close()
-        }
-      }}
+      dialogRef={dialogRef}
+      onClose={onClose}
     >
-      <div className="builder-head">
-        <h2 id="settings-title">Configuración de temario</h2>
-        <button
-          type="button"
-          className="icon"
-          aria-label="Cerrar"
-          autoFocus
-          onClick={() => dialogRef.current?.close()}
-        >
-          <Icon name="close" />
-        </button>
-      </div>
       <div className="pick-scroll settings-scroll">
         <div
           className={`scope-grid${modes.length === 3 ? ' cols-3' : ''}`}
@@ -282,6 +248,6 @@ export function SettingsDialog({
           Aplicar temario
         </button>
       </div>
-    </dialog>
+    </ModalDialog>
   )
 }

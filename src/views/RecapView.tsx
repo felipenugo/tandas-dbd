@@ -6,6 +6,64 @@ import { validPlan } from '../state/storage.ts'
 import type { Question, QuizPlan, QuizRun, SectionInfo } from '../types.ts'
 import { countText, day, letter, shortDate } from '../utils/format.ts'
 
+function RecapCard({
+  question,
+  answer,
+  pinned,
+  onTogglePin
+}: {
+  question: Question
+  answer: number
+  pinned: boolean
+  onTogglePin: (qid: number) => void
+}) {
+  const hit = answer === question.answer
+  const [isOpen, setIsOpen] = useState(!hit)
+
+  return (
+    <details
+      data-q={question.id}
+      className={hit ? 'solved' : undefined}
+      open={isOpen}
+      onToggle={(e) => setIsOpen(e.currentTarget.open)}
+    >
+      <summary>
+        <small className={hit ? 'hit' : 'miss'}>
+          #{question.id} · {hit ? 'Acierto' : answer === -1 ? 'En blanco' : 'Error'} · p.{' '}
+          {question.page}
+        </small>
+        <span lang="ca">{question.question}</span>
+      </summary>
+      {question.options.map((o, j) => {
+        const right = j === question.answer
+        const chosen = j === answer
+        const label = right
+          ? chosen
+            ? 'Tu respuesta · Correcta'
+            : 'Correcta'
+          : chosen
+            ? 'Tu respuesta'
+            : ''
+        return (
+          <p key={j} className={`recap-choice ${right ? 'hit' : chosen ? 'miss' : ''}`}>
+            <b>{letter(j)}.</b>
+            <span>
+              {label && <small>{label}</small>}
+              <span lang="ca">{o}</span>
+            </span>
+            {right ? <Icon name="yes" /> : chosen ? <Icon name="close" /> : null}
+          </p>
+        )
+      })}
+      <SourceLine question={question} />
+      <ReasonBlock question={question} />
+      <button type="button" className="light" onClick={() => onTogglePin(question.id)}>
+        {pinned ? 'Quitar marca' : 'Guardar para repasar'}
+      </button>
+    </details>
+  )
+}
+
 export function RecapView({
   run,
   Q,
@@ -143,43 +201,14 @@ export function RecapView({
         const q = Q[k]
         const ans = run.answers[i]
         if (!q || ans === undefined) return null
-        const hit = ans === q.answer
-        const pinned = isPinned(q)
         return (
-          <details key={q.id} data-q={q.id} className={hit ? 'solved' : undefined} open={!hit}>
-            <summary>
-              <small className={hit ? 'hit' : 'miss'}>
-                #{q.id} · {hit ? 'Acierto' : ans === -1 ? 'En blanco' : 'Error'} · p. {q.page}
-              </small>
-              <span lang="ca">{q.question}</span>
-            </summary>
-            {q.options.map((o, j) => {
-              const right = j === q.answer
-              const chosen = j === ans
-              const label = right
-                ? chosen
-                  ? 'Tu respuesta · Correcta'
-                  : 'Correcta'
-                : chosen
-                  ? 'Tu respuesta'
-                  : ''
-              return (
-                <p key={j} className={`recap-choice ${right ? 'hit' : chosen ? 'miss' : ''}`}>
-                  <b>{letter(j)}.</b>
-                  <span>
-                    {label && <small>{label}</small>}
-                    <span lang="ca">{o}</span>
-                  </span>
-                  {right ? <Icon name="yes" /> : chosen ? <Icon name="close" /> : null}
-                </p>
-              )
-            })}
-            <SourceLine question={q} />
-            <ReasonBlock question={q} />
-            <button type="button" className="light" onClick={() => onTogglePin(q.id)}>
-              {pinned ? 'Quitar marca' : 'Guardar para repasar'}
-            </button>
-          </details>
+          <RecapCard
+            key={q.id}
+            question={q}
+            answer={ans}
+            pinned={isPinned(q)}
+            onTogglePin={onTogglePin}
+          />
         )
       })}
     </section>

@@ -329,12 +329,20 @@ export function DevTools({
     onApplyDb({ log: [], pins: {}, run: null }, 'home')
   }
 
+  const devBtnCls =
+    'min-h-9 px-2.5 py-1.5 text-[0.8rem] font-semibold rounded-[9px] border border-line bg-surface-2 text-ink hover:bg-surface-3 disabled:opacity-45'
+  const devRangeCls = 'w-full h-7 my-0.5 accent-blue cursor-pointer bg-transparent'
+
   return (
     <>
       <button
         ref={fabRef}
         type="button"
-        className="dev-fab"
+        className={`dev-fab fixed right-3.5 bottom-[84px] z-50 w-[46px] h-[46px] min-h-[46px] p-0 rounded-full border-[1.5px] shadow-[0_8px_22px_rgba(12,20,34,0.18)] ${
+          open
+            ? 'bg-orange text-[#152139] border-[#d9693b] hover:bg-[#ffa87c]'
+            : 'bg-ink text-white border-[#2b4468] dark:bg-[#233f69] dark:text-[#e8f1ff] dark:border-[#4f78bd] hover:bg-blue'
+        }`}
         aria-label="Herramientas de desarrollador"
         title="Herramientas de desarrollador (TANDAS_DEV=1)"
         aria-expanded={open}
@@ -345,7 +353,7 @@ export function DevTools({
 
       {open && (
         <aside
-          className="dev-panel"
+          className="fixed right-3.5 bottom-[140px] z-50 w-[min(332px,calc(100vw-24px))] max-h-[calc(100dvh-170px)] overflow-y-auto [scrollbar-width:thin] rounded-2xl border border-line bg-surface dark:bg-[#121f32] dark:border-[#35475e] text-ink shadow-[0_18px_44px_rgba(6,24,50,0.22)] dark:shadow-[0_20px_48px_rgba(0,0,0,0.4)] p-3.5 text-[0.875rem]"
           aria-label="Panel de desarrollador"
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
@@ -364,7 +372,7 @@ export function DevTools({
             </div>
             <button
               type="button"
-              className="!min-h-9 !w-9 !p-0"
+              className="min-h-9 w-9 p-0 rounded-[9px] border border-line bg-surface-2 text-ink hover:bg-surface-3"
               aria-label="Cerrar panel"
               onClick={() => setOpen(false)}
             >
@@ -384,6 +392,7 @@ export function DevTools({
             <input
               id="dev-count"
               type="range"
+              className={devRangeCls}
               min={0}
               max={maxSlider}
               step={1}
@@ -396,6 +405,7 @@ export function DevTools({
                 <button
                   key={n}
                   type="button"
+                  className={devBtnCls}
                   onClick={() => {
                     pendingRef.current = null
                     applyWithBackup(makeDailyDb(activePool, n, acc), 'home')
@@ -415,6 +425,7 @@ export function DevTools({
             <input
               id="dev-acc"
               type="range"
+              className={devRangeCls}
               min={0}
               max={100}
               step={1}
@@ -442,24 +453,28 @@ export function DevTools({
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makeRecapDb(activePool, db, 5, 5, false), 'result')}
               >
                 5/5
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makeRecapDb(activePool, db, 5, 4, false), 'result')}
               >
                 4/5
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makeRecapDb(activePool, db, 5, 2, false), 'result')}
               >
                 2/5
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makeRecapDb(activePool, db, 15, 12, true), 'result')}
               >
                 Sim 12/15
@@ -474,24 +489,28 @@ export function DevTools({
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup({ log: [], pins: {}, run: null }, 'home')}
               >
                 Vacío (0)
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makePausedDb(activePool, db), 'errors')}
               >
                 En pausa
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makeRichReviewDb(activePool), 'stats')}
               >
                 Repaso lleno
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() =>
                   applyWithBackup(
                     makeDailyDb(allQuestions, Math.max(0, allQuestions.length - 1), 92),
@@ -503,12 +522,14 @@ export function DevTools({
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makeFullProgressDb(activePool), 'stats')}
               >
                 Progreso 100%
               </button>
               <button
                 type="button"
+                className={devBtnCls}
                 onClick={() => applyWithBackup(makePausedDb(activePool, db), 'quiz')}
               >
                 Ver Quiz
@@ -519,13 +540,17 @@ export function DevTools({
           <div className="flex gap-2 pt-3">
             <button
               type="button"
-              className="flex-1"
+              className={`${devBtnCls} flex-1`}
               disabled={!backupExists}
               onClick={handleRestore}
             >
               Restaurar mis datos
             </button>
-            <button type="button" className="!text-red" onClick={handleClear}>
+            <button
+              type="button"
+              className="min-h-9 px-2.5 py-1.5 text-[0.8rem] font-semibold rounded-[9px] border border-line bg-surface-2 text-red hover:bg-red-bg"
+              onClick={handleClear}
+            >
               Limpiar todo
             </button>
           </div>

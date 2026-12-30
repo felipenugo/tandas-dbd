@@ -268,7 +268,7 @@ test('Hash routing switches views and quiz keeps lang="ca" on question/options &
 
   const qHeading = container.querySelector('.quiz h1')
   expect(qHeading?.getAttribute('lang')).toBe('ca')
-  const firstOpt = container.querySelector('[data-a="answer:0"]')!
+  const firstOpt = container.querySelector('[data-option="0"]')!
   expect(firstOpt.querySelector('b')?.getAttribute('lang')).toBe('ca')
 
   fireEvent.click(firstOpt)
@@ -280,4 +280,70 @@ test('Hash routing switches views and quiz keeps lang="ca" on question/options &
   expect(container.querySelector('.quiz.focused')).not.toBeNull()
   expect(container.querySelector('.quiz-top')).toBeNull()
   expect(container.querySelector('.quiz-foot')).toBeNull()
+})
+
+test('Quiz keyboard shortcuts: Z toggles Focus mode and Escape pauses back to Hoy', () => {
+  const { container, getByText } = render(<App questions={bank} />)
+  fireEvent.click(getByText('Empezar 5 preguntas'))
+  expect(container.querySelector('.quiz.focused')).toBeNull()
+
+  fireEvent.keyDown(document, { key: 'z' })
+  expect(container.querySelector('.quiz.focused')).not.toBeNull()
+
+  fireEvent.keyDown(document, { key: 'Z' })
+  expect(container.querySelector('.quiz.focused')).toBeNull()
+
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(container.textContent).toContain('Objetivo de hoy')
+  expect(container.textContent).toContain('Continuar tanda rápida')
+})
+
+test('RecapView preserves manual <details> open/closed state across pin and filter toggles', () => {
+  const now = Date.now()
+  const qs = bank.slice(0, 2)
+  const q0 = qs[0]!
+  const q1 = qs[1]!
+  const run = {
+    id: 'recap1',
+    list: [q0.id, q1.id],
+    i: 1,
+    label: 'Tanda rápida',
+    exam: false,
+    answers: [q0.answer, (q1.answer + 1) % q1.options.length],
+    started: now - 5000
+  }
+  happyWindow.location.hash = '#resultado'
+  happyWindow.localStorage.setItem(
+    'tandas.dbd.2026.1',
+    JSON.stringify({ log: [], pins: {}, run: null, last: run })
+  )
+
+  const { container } = render(<App questions={bank} />)
+  const solvedCard = container.querySelector(`details[data-q="${q0.id}"]`) as HTMLDetailsElement
+  const missedCard = container.querySelector(`details[data-q="${q1.id}"]`) as HTMLDetailsElement
+  expect(solvedCard.open).toBe(false)
+  expect(missedCard.open).toBe(true)
+
+  // Manually open solved card and pin the missed card; solved card must stay open
+  act(() => {
+    solvedCard.open = true
+    fireEvent(solvedCard, new happyWindow.Event('toggle') as unknown as Event)
+  })
+  const pinBtn = missedCard.querySelector('button.light')!
+  fireEvent.click(pinBtn)
+
+  expect(solvedCard.open).toBe(true)
+  expect(missedCard.open).toBe(true)
+  expect(pinBtn.textContent).toBe('Quitar marca')
+
+  // Manually close missed card; toggle "Solo fallos y blancos" and back; missed stays closed
+  act(() => {
+    missedCard.open = false
+    fireEvent(missedCard, new happyWindow.Event('toggle') as unknown as Event)
+  })
+  const filterBtn = container.querySelector('.toggle-errors')!
+  fireEvent.click(filterBtn)
+  fireEvent.click(filterBtn)
+  expect(missedCard.open).toBe(false)
+  expect(solvedCard.open).toBe(true)
 })

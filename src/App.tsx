@@ -5,6 +5,17 @@ import type { BuilderStartOptions } from './components/BuilderDialog.tsx'
 import { DevTools } from './components/DevTools.tsx'
 import { SettingsDialog } from './components/SettingsDialog.tsx'
 import { Footer, Header, PausedBanner } from './components/Shell.tsx'
+import { useQuizShortcuts } from './hooks/useQuizShortcuts.ts'
+import {
+  exportProgressFile,
+  readInitialDark,
+  readInitialFocus,
+  readInitialQty,
+  saveFocus,
+  saveQty,
+  saveTheme,
+  THEME_KEY
+} from './state/prefs.ts'
 import {
   buildQueue,
   computeProgress,
@@ -13,6 +24,7 @@ import {
   isWrong,
   totals as computeTotals
 } from './state/progress.ts'
+import { clearStaleQuestionLink, parseHashRoute, syncHash } from './state/routing.ts'
 import {
   chaptersForMode,
   loadScope as loadStoredScope,
@@ -44,23 +56,6 @@ import { RecapView } from './views/RecapView.tsx'
 import { ReviewView } from './views/ReviewView.tsx'
 import { StatsView } from './views/StatsView.tsx'
 
-const THEME_KEY = 'tandas.theme'
-const FOCUS_KEY = 'tandas.focus'
-const QTY_KEY = 'tandas.qty'
-
-const FILTER_SLUGS: Record<ReviewFilter, string> = {
-  wrong: 'fallos',
-  due: 'pendientes',
-  pins: 'guardadas',
-  all: 'historial'
-}
-const SLUG_FILTERS: Record<string, ReviewFilter> = {
-  fallos: 'wrong',
-  pendientes: 'due',
-  guardadas: 'pins',
-  historial: 'all'
-}
-
 interface BeginOptions {
   pool: readonly Question[]
   count?: number
@@ -71,73 +66,9 @@ interface BeginOptions {
   chapter?: number | null
 }
 
-function getRouteHash(view: ViewName, filter: ReviewFilter): string {
-  if (view === 'errors') return `#repaso/${FILTER_SLUGS[filter]}`
-  if (view === 'exam') return '#simulacro'
-  if (view === 'stats') return '#progreso'
-  if (view === 'result') return '#resultado'
-  return '#hoy'
-}
-
-function syncHash(view: ViewName, filter: ReviewFilter, replace = false): void {
-  if (view === 'quiz') return
-  const next = getRouteHash(view, filter)
-  if (location.hash === next) return
-  try {
-    const url = location.href.split('#')[0] + next
-    if (replace) history.replaceState(history.state, '', url)
-    else history.pushState(history.state, '', url)
-  } catch {
-    /* history unavailable */
-  }
-}
-
-function readInitialDark(): boolean {
-  try {
-    const saved = localStorage.getItem(THEME_KEY)
-    if (saved) return saved === 'dark'
-  } catch {
-    /* storage unavailable */
-  }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
-}
-
-function readInitialFocus(): boolean {
-  try {
-    return localStorage.getItem(FOCUS_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function readInitialQty(): number {
-  try {
-    const savedQty = Number(sessionStorage.getItem(QTY_KEY))
-    if ([10, 15, 20, 30].includes(savedQty)) return savedQty
-  } catch {
-    /* storage unavailable */
-  }
-  return 15
-}
-
-function shortcutAction(pressed: string, target: EventTarget | null): string | undefined {
-  if (/^[a-g]$/.test(pressed)) return 'answer:' + (pressed.charCodeAt(0) - 97)
-  if (/^[0-7]$/.test(pressed)) return 'answer:' + (Number(pressed) - 1)
-  if (pressed === 'enter' && !(target instanceof Element && target.closest('button,summary,a'))) {
-    return 'next'
-  }
-  const keys: Record<string, string> = {
-    escape: 'pause',
-    z: 'focus',
-    arrowleft: 'prev',
-    arrowright: 'next'
-  }
-  return keys[pressed]
-}
-
 export function App({ questions }: { questions: readonly Question[] }) {
-  const catalog = useMemo(() => buildCatalog(questions), [questions])
-  const { Q, availableChapters, hasP1, sections, chapterQuestions, chapters, searchIndex } = catalog
+  const { Q, availableChapters, hasP1, sections, chapterQuestions, chapters, searchIndex } =
+    useMemo(() => buildCatalog(questions), [questions])
 
   const [dark, setDark] = useState<boolean>(readInitialDark)
   const [focusMode, setFocusMode] = useState<boolean>(readInitialFocus)
@@ -160,6 +91,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
   const [filter, setFilter] = useState<ReviewFilter>('wrong')
   const [query, setQuery] = useState<string>('')
   const [direction, setDirection] = useState<string>('')
+  const [focusNextSignal, setFocusNextSignal] = useState<number>(0)
 
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false)
   const [builderState, setBuilderState] = useState<{
@@ -184,11 +116,10 @@ export function App({ questions }: { questions: readonly Question[] }) {
   const goal = Math.min(30, activePool.length)
   const info = useMemo(() => buildScopeSummary(scope, activeChapters), [scope, activeChapters])
 
-  const progress = useMemo(
+  const { map, daily } = useMemo(
     () => computeProgress(questions, Q, db.log, activeChapters, currentDay),
     [questions, Q, db.log, activeChapters, currentDay]
   )
-  const { map, daily } = progress
 
   const due = useCallback((q: Question) => isDue(q, map, currentDay), [map, currentDay])
   const wrong = useCallback((q: Question) => isWrong(q, map), [map])
@@ -221,7 +152,6 @@ export function App({ questions }: { questions: readonly Question[] }) {
     return searchIndex.filter(([, text]) => words.every((w) => text.includes(w))).map(([q]) => q)
   }, [query, filter, itemsOf, Q, searchIndex])
 
-  // Sync theme to document root & meta tag
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
@@ -234,48 +164,19 @@ export function App({ questions }: { questions: readonly Question[] }) {
     setSafe(saveDbToStorage(nextDb))
   }, [])
 
-  const applyHashRoute = useCallback((): boolean => {
-    const number = location.hash.match(/^#q=(\d{3})$/)?.[1]
-    if (number && Q[Number(number)]) {
-      setBuilderState(null)
-      setSettingsOpen(false)
-      setQuery(number)
-      setView('errors')
-      setDirection('')
-      return true
+  const applyHashRoute = useCallback(() => {
+    const parsed = parseHashRoute(location.hash, Q, Boolean(dbRef.current.last))
+    if (!parsed) return
+    if (parsed.view === 'errors') {
+      if (parsed.query) {
+        setBuilderState(null)
+        setSettingsOpen(false)
+      }
+      if (parsed.filter) setFilter(parsed.filter)
+      setQuery(parsed.query)
     }
-    const raw = location.hash.toLowerCase()
-    if (!raw || raw === '#' || raw === '#hoy') {
-      setView('home')
-      setDirection('')
-      return false
-    }
-    const repasoMatch = raw.match(/^#repaso(?:\/([a-z]+))?$/)
-    if (repasoMatch) {
-      const slug = repasoMatch[1]
-      const mapped = slug ? SLUG_FILTERS[slug] : undefined
-      if (mapped) setFilter(mapped)
-      setQuery('')
-      setView('errors')
-      setDirection('')
-      return true
-    }
-    if (raw === '#simulacro') {
-      setView('exam')
-      setDirection('')
-      return true
-    }
-    if (raw === '#progreso') {
-      setView('stats')
-      setDirection('')
-      return true
-    }
-    if (raw === '#resultado') {
-      setView(dbRef.current.last ? 'result' : 'home')
-      setDirection('')
-      return true
-    }
-    return false
+    setView(parsed.view)
+    setDirection('')
   }, [Q])
 
   useEffect(() => {
@@ -284,18 +185,10 @@ export function App({ questions }: { questions: readonly Question[] }) {
     return () => window.removeEventListener('hashchange', applyHashRoute)
   }, [applyHashRoute])
 
-  // Clear #q=NNN when leaving that review search
   useEffect(() => {
-    const number = location.hash.match(/^#q=(\d{3})$/)?.[1]
-    if (!number || (view === 'errors' && query === number)) return
-    try {
-      history.replaceState(history.state, '', location.href.split('#')[0])
-    } catch {
-      /* history unavailable */
-    }
+    clearStaleQuestionLink(view, query)
   }, [view, query])
 
-  // Cross-tab storage sync
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === null || e.key === DB_KEY) {
@@ -318,7 +211,6 @@ export function App({ questions }: { questions: readonly Question[] }) {
     return () => window.removeEventListener('storage', onStorage)
   }, [Q, sections, questions.length, availableChapters, hasP1])
 
-  // Midnight refresh
   useEffect(() => {
     const onVisibility = () => {
       if (!document.hidden) {
@@ -330,29 +222,6 @@ export function App({ questions }: { questions: readonly Question[] }) {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [currentDay])
 
-  // Global keyboard shortcuts during quiz
-  useEffect(() => {
-    if (view !== 'quiz') return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
-      if (settingsOpen || builderState) return
-      if (e.repeat) {
-        if (e.key === 'Enter') e.preventDefault()
-        return
-      }
-      const action = shortcutAction(e.key.toLowerCase(), e.target)
-      if (!action) return
-      const el = mainRef.current?.querySelector<HTMLButtonElement>(`[data-a="${action}"]`)
-      if (el && !el.disabled) {
-        e.preventDefault()
-        el.click()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [view, settingsOpen, builderState])
-
-  // Import file listener wired to hidden #import input in index.html
   useEffect(() => {
     const importEl = document.getElementById('import')
     if (!(importEl instanceof HTMLInputElement)) return
@@ -366,8 +235,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
           if (file.size > 5e6) throw Error('File too large')
           const obj: unknown = JSON.parse(await file.text())
           const merged = mergeImportPayload(obj, dbRef.current, Q)
-          const nextDb: StoredDb = { ...dbRef.current, pins: merged.pins, log: merged.log }
-          commitDb(nextDb)
+          commitDb({ ...dbRef.current, pins: merged.pins, log: merged.log })
           setTransferStatus(`Intentos añadidos: ${merged.added}.`)
         } catch {
           setTransferStatus(
@@ -381,176 +249,165 @@ export function App({ questions }: { questions: readonly Question[] }) {
     return () => importEl.removeEventListener('change', onChange)
   }, [Q, commitDb])
 
-  function navigate(dest: ViewName, push = true): void {
-    if (dest !== 'errors') setQuery('')
-    if (dest !== 'stats') setTransferStatus('')
-    setNotice('')
-    setDirection('')
-    setView(dest)
-    if (push && dest !== 'quiz') syncHash(dest, filter)
-    window.scrollTo(0, 0)
-  }
+  const navigate = useCallback(
+    (dest: ViewName, push = true) => {
+      if (dest !== 'errors') setQuery('')
+      if (dest !== 'stats') setTransferStatus('')
+      setNotice('')
+      setDirection('')
+      setView(dest)
+      if (push && dest !== 'quiz') syncHash(dest, filter)
+      window.scrollTo(0, 0)
+    },
+    [filter]
+  )
 
-  function toggleTheme(): void {
-    const next = !dark
-    setDark(next)
-    try {
-      localStorage.setItem(THEME_KEY, next ? 'dark' : 'light')
-    } catch {
-      /* storage unavailable */
-    }
-  }
+  const toggleTheme = useCallback(() => {
+    setDark((prev) => {
+      const next = !prev
+      saveTheme(next)
+      return next
+    })
+  }, [])
 
-  function toggleFocus(): void {
+  const toggleFocus = useCallback(() => {
     const h1 = mainRef.current?.querySelector<HTMLElement>('h1')
     const top = h1?.getBoundingClientRect().top ?? 0
     const prevY = window.scrollY
-    const next = !focusMode
-    setFocusMode(next)
-    try {
-      localStorage.setItem(FOCUS_KEY, next ? '1' : '0')
-    } catch {
-      /* storage unavailable */
-    }
+    setFocusMode((prev) => {
+      const next = !prev
+      saveFocus(next)
+      return next
+    })
     requestAnimationFrame(() => {
       const nextH1 = mainRef.current?.querySelector<HTMLElement>('h1')
       if (prevY && nextH1) window.scrollBy(0, nextH1.getBoundingClientRect().top - top)
     })
-  }
+  }, [])
 
-  function begin({
-    pool,
-    count = 5,
-    label = 'Repaso',
-    exam = false,
-    random = false,
-    plan = null,
-    chapter = null
-  }: BeginOptions): void {
-    if (!pool.length) return
-    if (
-      dbRef.current.run &&
-      !confirm('Hay una tanda en pausa. ¿Sustituirla? Se conservarán los intentos corregidos.')
-    ) {
-      return
-    }
-    const chosen =
-      exam || random ? mix(pool).slice(0, count) : buildQueue(pool, count, map, daily, currentDay)
-    const run: QuizRun = {
-      list: chosen.map((q) => q.id),
-      i: 0,
-      label,
-      exam,
-      answers: [],
-      started: Date.now(),
-      id: id()
-    }
-    if (chapter != null) run.chapter = chapter
-    const nextDb: StoredDb = { ...dbRef.current, run }
-    if (plan) {
-      nextDb.plan = plan
-      run.plan = plan
-    }
-    commitDb(nextDb)
-    setDirection('')
-    setNotice('')
-    setView('quiz')
-    window.scrollTo(0, 0)
-  }
-
-  function handleAnswer(choice: number): void {
-    const r = dbRef.current.run
-    if (!r) return
-    const qid = r.list[r.i]
-    if (qid === undefined || !validChoice(qid, choice, Q) || (!r.exam && r.answers[r.i] != null)) {
-      return
-    }
-    const nextAnswers = r.answers.slice()
-    nextAnswers[r.i] = choice
-    const nextRun: QuizRun = { ...r, answers: nextAnswers }
-    const nextLog = r.exam
-      ? dbRef.current.log
-      : [
-          ...dbRef.current.log,
-          { id: `${r.id}-${qid}`, q: qid, v: choice, t: Date.now(), run: r.id, exam: r.exam }
-        ]
-    commitDb({ ...dbRef.current, run: nextRun, log: nextLog })
-  }
-
-  function handleMove(step: -1 | 1): void {
-    const r = dbRef.current.run
-    if (!r) return
-    if (step === -1 && (!r.exam || r.i === 0)) return
-    if (step === 1) {
-      if (r.answers[r.i] == null) return
-      if (r.i === r.list.length - 1) {
-        const nextLog = r.exam
-          ? [
-              ...dbRef.current.log,
-              ...r.list
-                .map((q, i) => {
-                  const ans = r.answers[i]
-                  if (ans === undefined) return null
-                  return { id: `${r.id}-${q}`, q, v: ans, t: Date.now(), run: r.id, exam: true }
-                })
-                .filter((a): a is NonNullable<typeof a> => a !== null)
-            ]
-          : dbRef.current.log
-        commitDb({ ...dbRef.current, log: nextLog, last: r, run: null })
-        setDirection('')
-        setView('result')
-        syncHash('result', filter, true)
-        window.scrollTo(0, 0)
+  const begin = useCallback(
+    ({
+      pool,
+      count = 5,
+      label = 'Repaso',
+      exam = false,
+      random = false,
+      plan = null,
+      chapter = null
+    }: BeginOptions) => {
+      if (!pool.length) return
+      if (
+        dbRef.current.run &&
+        !confirm('Hay una tanda en pausa. ¿Sustituirla? Se conservarán los intentos corregidos.')
+      ) {
         return
       }
-    }
-    commitDb({ ...dbRef.current, run: { ...r, i: r.i + step } })
-    setDirection(step === 1 ? 'forward' : 'backward')
-    window.scrollTo(0, 0)
-  }
+      const chosen =
+        exam || random ? mix(pool).slice(0, count) : buildQueue(pool, count, map, daily, currentDay)
+      const run: QuizRun = {
+        list: chosen.map((q) => q.id),
+        i: 0,
+        label,
+        exam,
+        answers: [],
+        started: Date.now(),
+        id: id()
+      }
+      if (chapter != null) run.chapter = chapter
+      const nextDb: StoredDb = { ...dbRef.current, run }
+      if (plan) {
+        nextDb.plan = plan
+        run.plan = plan
+      }
+      commitDb(nextDb)
+      setDirection('')
+      setNotice('')
+      setFocusNextSignal(0)
+      setView('quiz')
+      window.scrollTo(0, 0)
+    },
+    [commitDb, map, daily, currentDay]
+  )
 
-  function handleTogglePin(qid: number): void {
-    const q = Q[qid]
-    if (!q) return
-    const nextPins = {
-      ...dbRef.current.pins,
-      [String(qid)]: { on: !dbRef.current.pins[String(qid)]?.on, t: Date.now() }
-    }
-    commitDb({ ...dbRef.current, pins: nextPins })
-  }
+  const handleAnswer = useCallback(
+    (choice: number, fromKeyboard: boolean) => {
+      const r = dbRef.current.run
+      if (!r) return
+      const qid = r.list[r.i]
+      if (
+        qid === undefined ||
+        !validChoice(qid, choice, Q) ||
+        (!r.exam && r.answers[r.i] != null)
+      ) {
+        return
+      }
+      const nextAnswers = r.answers.slice()
+      nextAnswers[r.i] = choice
+      const nextLog = r.exam
+        ? dbRef.current.log
+        : [
+            ...dbRef.current.log,
+            { id: `${r.id}-${qid}`, q: qid, v: choice, t: Date.now(), run: r.id, exam: r.exam }
+          ]
+      setFocusNextSignal((prev) => (fromKeyboard ? prev + 1 : 0))
+      commitDb({ ...dbRef.current, run: { ...r, answers: nextAnswers }, log: nextLog })
+    },
+    [Q, commitDb]
+  )
 
-  function handleCancelRun(): void {
+  const handleMove = useCallback(
+    (step: -1 | 1) => {
+      const r = dbRef.current.run
+      if (!r) return
+      if (step === -1 && (!r.exam || r.i === 0)) return
+      if (step === 1) {
+        if (r.answers[r.i] == null) return
+        if (r.i === r.list.length - 1) {
+          const nextLog = r.exam
+            ? [
+                ...dbRef.current.log,
+                ...r.list
+                  .map((q, i) => {
+                    const ans = r.answers[i]
+                    if (ans === undefined) return null
+                    return { id: `${r.id}-${q}`, q, v: ans, t: Date.now(), run: r.id, exam: true }
+                  })
+                  .filter((a): a is NonNullable<typeof a> => a !== null)
+              ]
+            : dbRef.current.log
+          commitDb({ ...dbRef.current, log: nextLog, last: r, run: null })
+          setDirection('')
+          setFocusNextSignal(0)
+          setView('result')
+          syncHash('result', filter, true)
+          window.scrollTo(0, 0)
+          return
+        }
+      }
+      setFocusNextSignal(0)
+      commitDb({ ...dbRef.current, run: { ...r, i: r.i + step } })
+      setDirection(step === 1 ? 'forward' : 'backward')
+      window.scrollTo(0, 0)
+    },
+    [commitDb, filter]
+  )
+
+  const handleTogglePin = useCallback(
+    (qid: number) => {
+      if (!Q[qid]) return
+      const nextPins = {
+        ...dbRef.current.pins,
+        [String(qid)]: { on: !dbRef.current.pins[String(qid)]?.on, t: Date.now() }
+      }
+      commitDb({ ...dbRef.current, pins: nextPins })
+    },
+    [Q, commitDb]
+  )
+
+  const handleCancelRun = useCallback(() => {
     if (!confirm('¿Cerrar la tanda? Se conservan las respuestas ya corregidas.')) return
     commitDb({ ...dbRef.current, run: null })
-  }
-
-  function handleSelectQty(n: number): void {
-    setQty(n)
-    try {
-      sessionStorage.setItem(QTY_KEY, String(n))
-    } catch {
-      /* storage unavailable */
-    }
-  }
-
-  function handleExport(): void {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ version: 1, log: dbRef.current.log, pins: dbRef.current.pins })], {
-        type: 'application/json'
-      })
-    )
-    const el = document.createElement('a')
-    el.href = url
-    el.download = `tandas-dbd-${Date.now()}.json`
-    el.click()
-    setTimeout(() => URL.revokeObjectURL(url), 2000)
-    setTransferStatus('Descarga de la copia iniciada.')
-  }
-
-  const isQuiz = view === 'quiz' && Boolean(db.run)
-  const effectiveView: ViewName = view === 'quiz' && !db.run ? 'home' : view
-  const noticeMsg =
-    (!safe ? 'El navegador no permite guardar el progreso. Exporta tus intentos. ' : '') + notice
+  }, [commitDb])
 
   const handleDevApply = useCallback(
     (nextDb: StoredDb, targetView?: ViewName) => {
@@ -563,6 +420,28 @@ export function App({ questions }: { questions: readonly Question[] }) {
     },
     [commitDb, filter]
   )
+
+  const isQuiz = view === 'quiz' && Boolean(db.run)
+  const effectiveView: ViewName = view === 'quiz' && !db.run ? 'home' : view
+  const currentQ = db.run ? Q[db.run.list[db.run.i] ?? -1] : undefined
+  const currentAnswer = db.run ? db.run.answers[db.run.i] : undefined
+  const quizDone = Boolean(db.run && !db.run.exam && currentAnswer !== undefined)
+
+  useQuizShortcuts({
+    active: isQuiz && !settingsOpen && !builderState,
+    optionCount: currentQ?.options.length ?? 0,
+    done: quizDone,
+    canPrev: Boolean(db.run?.exam && db.run.i > 0),
+    canAdvance: Boolean((quizDone || db.run?.exam) && currentAnswer !== undefined),
+    onAnswer: handleAnswer,
+    onToggleFocus: toggleFocus,
+    onPause: () => navigate('home'),
+    onPrev: () => handleMove(-1),
+    onNext: () => handleMove(1)
+  })
+
+  const noticeMsg =
+    (!safe ? 'El navegador no permite guardar el progreso. Exporta tus intentos. ' : '') + notice
 
   return (
     <>
@@ -596,6 +475,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
             dark={dark}
             focusMode={focusMode}
             direction={direction}
+            focusNextSignal={focusNextSignal}
             isPinned={pinned}
             mainRef={mainRef}
             onPause={() => navigate('home')}
@@ -696,7 +576,10 @@ export function App({ questions }: { questions: readonly Question[] }) {
                 poolLength={activePool.length}
                 activeChapters={activeChapters}
                 qty={qty}
-                onSelectQty={handleSelectQty}
+                onSelectQty={(n) => {
+                  setQty(n)
+                  saveQty(n)
+                }}
                 onStartMock={(count) => {
                   const clamped = Math.min(count || qty, activePool.length)
                   setQty(clamped)
@@ -720,7 +603,10 @@ export function App({ questions }: { questions: readonly Question[] }) {
                 onOpenLast={() => navigate('result')}
                 onOpenChapter={(ch) => setBuilderState({ chapter: ch, previous: db.plan })}
                 onGoExam={() => navigate('exam')}
-                onExport={handleExport}
+                onExport={() => {
+                  exportProgressFile(dbRef.current.log, dbRef.current.pins)
+                  setTransferStatus('Descarga de la copia iniciada.')
+                }}
                 onImport={() => document.getElementById('import')?.click()}
               />
             )}

@@ -5,13 +5,11 @@ import { validPlan } from '../state/storage.ts'
 import type { ChapterGroup, Question, QuizPlan, ScopeConfig, SectionInfo } from '../types.ts'
 import { countText } from '../utils/format.ts'
 import { Icon } from './Icons.tsx'
+import { ModalDialog } from './ModalDialog.tsx'
 
 const SIZES: ReadonlyArray<number | 'all'> = [5, 10, 20, 'all']
 
-export function readSize(
-  value: string | number,
-  total: number
-): { amount: number; invalid: boolean } {
+function readSize(value: string | number, total: number): { amount: number; invalid: boolean } {
   if (!total) return { amount: 0, invalid: false }
   if (value === 'all') return { amount: total, invalid: false }
   const s = String(value)
@@ -130,18 +128,6 @@ export function BuilderDialog({
   const dialogRef = useRef<HTMLDialogElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (!dialog.open) dialog.showModal()
-    const handleClose = () => onClose()
-    dialog.addEventListener('close', handleClose)
-    return () => {
-      dialog.removeEventListener('close', handleClose)
-      if (dialog.open) dialog.close()
-    }
-  }, [onClose])
-
   const totalSelected = useMemo(() => {
     let sum = 0
     for (const code of selectedCodes) {
@@ -251,35 +237,12 @@ export function BuilderDialog({
     : countText(totalSelected, 'disponible')
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="builder"
-      aria-labelledby="builder-title"
-      onClick={(e) => {
-        if (e.target !== dialogRef.current) return
-        const bounds = dialogRef.current.getBoundingClientRect()
-        if (
-          e.clientX < bounds.left ||
-          e.clientX > bounds.right ||
-          e.clientY < bounds.top ||
-          e.clientY > bounds.bottom
-        ) {
-          dialogRef.current.close()
-        }
-      }}
+    <ModalDialog
+      title="Personalizar tanda"
+      titleId="builder-title"
+      dialogRef={dialogRef}
+      onClose={onClose}
     >
-      <div className="builder-head">
-        <h2 id="builder-title">Personalizar tanda</h2>
-        <button
-          type="button"
-          className="icon"
-          aria-label="Cerrar"
-          autoFocus
-          onClick={() => dialogRef.current?.close()}
-        >
-          <Icon name="close" />
-        </button>
-      </div>
       <div className="bulk">
         {showP2Btn && (
           <button
@@ -430,6 +393,6 @@ export function BuilderDialog({
               : `Empezar ${countText(amount, 'pregunta')}`}
         </button>
       </div>
-    </dialog>
+    </ModalDialog>
   )
 }

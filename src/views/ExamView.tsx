@@ -1,6 +1,6 @@
 import { chapterRangeLabel } from '../state/scope.ts'
 
-export function mockOptions(poolLength: number): number[] {
+function mockOptions(poolLength: number): number[] {
   const base = [10, 15, 20, 30]
   if (poolLength < 10) return [poolLength]
   return base

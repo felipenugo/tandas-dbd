@@ -11,11 +11,10 @@ import type {
 
 export const DB_KEY = 'tandas.dbd.2026.1'
 
-export const validTime = (t: unknown): t is number =>
+const validTime = (t: unknown): t is number =>
   typeof t === 'number' && Number.isSafeInteger(t) && t > 0 && t <= Date.now() + 86400000
 
-export const validId = (s: unknown): s is string =>
-  typeof s === 'string' && /^[a-z0-9]{5,32}$/.test(s)
+const validId = (s: unknown): s is string => typeof s === 'string' && /^[a-z0-9]{5,32}$/.test(s)
 
 export function validChoice(n: unknown, v: unknown, Q: Record<number, Question>): v is number {
   if (typeof n !== 'number' || !Number.isInteger(n)) return false
@@ -66,7 +65,7 @@ export function validPlan(
   )
 }
 
-export function validRun(
+function validRun(
   r: unknown,
   Q: Record<number, Question>,
   totalQuestions: number,
