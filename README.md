@@ -176,8 +176,9 @@ plus the downloadable standalone HTML artifact whenever `main` is updated.
 ## Development
 
 [Felipe Núñez Gómez](https://github.com/felipenugo) defined the study
-workflow, guided the interface design and reviewed the application through
-successive iterations. OpenAI Codex wrote the application code.
+workflow and the interface, and reviewed the application through
+successive iterations. The application code was written with LLM coding
+agents under his direction.
 
 This is an independent student project. It is not affiliated with or
 endorsed by FIB or UPC.
