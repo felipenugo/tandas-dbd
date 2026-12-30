@@ -1,6 +1,7 @@
-import { loadStage } from '../state/progress.js'
+import { loadStage } from '../state/progress.ts'
+import type { IconKey, StampKind } from '../types.ts'
 
-export const paths = {
+export const paths: Record<IconKey, string> = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   upload: 'M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5',
   home: 'M3 11 12 3 21 11V21H15V14H9V21H3Z',
@@ -15,7 +16,7 @@ export const paths = {
   loop: 'M4 7A9 9 0 1 1 3 16M4 2V8H10'
 }
 
-export function ico(k, fill = false) {
+export function ico(k: IconKey, fill = false): string {
   return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
 }
 
@@ -24,19 +25,19 @@ export const sliders =
 
 export const brandMark = `<svg class="brand-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 128 128"><defs><linearGradient id="br-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a3154"/><stop offset="100%" stop-color="#0d192b"/></linearGradient><linearGradient id="br-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e4f1ff"/><stop offset="100%" stop-color="#b4d4ff"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#br-bg)"/><g stroke="#0f203a" stroke-width="2.2" stroke-linejoin="round"><g transform="translate(0 90)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#4a70b5"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#4a70b5"/></g><g transform="translate(0 78.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#5f86ce"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#5f86ce"/></g><g transform="translate(0 67)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#739ae2"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#739ae2"/></g><g transform="translate(0 55.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#86adef"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#86adef"/></g><g transform="translate(0 44)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#a0c8ff"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="#a0c8ff"/></g><g transform="translate(0 32.5)"><path d="M29 0v9.5a35 10.5 0 0 0 70 0V0" fill="#c6dfff"/><ellipse cx="64" cy="0" rx="35" ry="10.5" fill="url(#br-top)"/></g></g><path d="M103 10l3.2 9.3 9.3 3.2-9.3 3.2-3.2 9.3-3.2-9.3-9.3-3.2 9.3-3.2zM16.5 52l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2z" fill="#ff9562"/><path d="M14 92C28 119 78 103 111 58C118 48 117 41 110 39" fill="none" stroke="#f5fbff" stroke-width="3.4" stroke-linecap="round"/><circle cx="99.6" cy="71.8" r="5" fill="#ff9562"/></svg>`
 
-export const button = (s, action, cl = '', attrs = '') =>
+export const button = (s: string | number, action: string, cl = '', attrs = ''): string =>
   `<button type="button" class="${cl}" data-a="${action}" ${attrs}>${s}</button>`
 
 // La insignia identifica la lista vacía. El texto y la fecha se leen también sin el SVG.
-export function studyStamp(kind) {
-  const symbol = {
+export function studyStamp(kind: StampKind): string {
+  const symbols: Record<StampKind, string> = {
     wrong: '<path d="M52 54l5 5 9-10" stroke-width="2.6" stroke-linecap="round"/>',
     due: '<path d="M59 46v8l5 3" stroke-width="2.6" stroke-linecap="round"/>',
     pins: '<path d="M54 47h10v15l-5-3-5 3z" stroke-width="2.4" stroke-linecap="round"/>',
     all: '<path d="M56 47.5l9 6.5-9 6.5z" stroke-width="2.4" stroke-linecap="round"/>',
     search:
       '<circle cx="57.5" cy="52.5" r="5" stroke-width="2.4"/><path d="M61.4 56.4l4.1 4.1" stroke-width="2.6" stroke-linecap="round"/>'
-  }[kind]
+  }
   return `<svg class="study-stamp" viewBox="0 0 84 78" aria-hidden="true" fill="none">
     <g stroke="#142746" stroke-width="1.8" stroke-linejoin="round">
       <path d="M12 19v31a24 8 0 0 0 48 0V19" fill="#739ae2"/>
@@ -44,16 +45,16 @@ export function studyStamp(kind) {
       <path d="M12 19v10a24 8 0 0 0 48 0V19" fill="#a0c8ff"/>
       <ellipse cx="36" cy="19" rx="24" ry="8" fill="#c6dfff"/>
       <circle cx="59" cy="54" r="15" fill="#ff9562"/>
-      ${symbol}
+      ${symbols[kind]}
     </g>
     <path d="M68 1l2.4 6.6L77 10l-6.6 2.4L68 19l-2.4-6.6L59 10l6.6-2.4zM7 46l1.5 4.5L13 52l-4.5 1.5L7 58l-1.5-4.5L1 52l4.5-1.5z" fill="#ff8753"/>
   </svg>`
 }
 
-export function stack(count, goal = 30) {
+export function stack(count: number, goal = 30): string {
   const stage = loadStage(count, goal)
   const step = Math.max(1, goal) / 6
-  const starPath = (cx, cy, r) => {
+  const starPath = (cx: number, cy: number, r: number): string => {
     const k = +(r * 0.31).toFixed(1)
     return `M${cx} ${cy - r}L${cx + k} ${cy - k}L${cx + r} ${cy}L${cx + k} ${cy + k}L${cx} ${cy + r}L${cx - k} ${cy + k}L${cx - r} ${cy}L${cx - k} ${cy - k}Z`
   }
@@ -76,7 +77,7 @@ export function stack(count, goal = 30) {
 
   // Órbitas reales tipo Saturno: mitad trasera antes de los discos, mitad frontal después.
   let orbitBack = ''
-  let orbitFront
+  let orbitFront: string
   const primaryBack = 'M136 74A64 22 0 0 0 8 74'
   const primaryFront = 'M8 74A64 22 0 0 0 136 74'
 

@@ -1,6 +1,7 @@
-import { normalize } from '../utils/format.js'
+import type { CatalogIndex, ChapterGroup, Question, SectionInfo } from '../types.ts'
+import { normalize } from '../utils/format.ts'
 
-export const TOPICS = {
+export const TOPICS: Record<number, string> = {
   0: 'Introducción',
   1: 'Traducción relacional I',
   2: 'Traducción relacional II',
@@ -16,7 +17,7 @@ export const TOPICS = {
   12: 'Transacciones'
 }
 
-export const SECTION_NAMES = {
+export const SECTION_NAMES: Record<string, string> = {
   6.4: 'Actualización de vistas',
   6.5: 'Reescritura de consultas',
   6.6: 'Selección de vistas materializadas',
@@ -53,38 +54,44 @@ export const SECTION_NAMES = {
   12.5: 'Arquitecturas alternativas del gestor de transacciones'
 }
 
-export const GUIDE_DEFAULTS = {
+export const GUIDE_DEFAULTS: { p1: number[]; p2: number[] } = {
   p1: [0, 1, 2, 3, 4, 5, 6],
   p2: [7, 8, 9, 10, 11, 12]
 }
 
-export const sectionCode = (q) => q.section.split(' ')[0]
+export const sectionCode = (q: Question): string => q.section.split(' ')[0] ?? q.section
 
-export function buildCatalog(data) {
-  const Q = Object.fromEntries(data.map((q) => [q.id, q]))
+export function buildCatalog(data: readonly Question[]): CatalogIndex {
+  const Q: Record<number, Question> = Object.fromEntries(data.map((q) => [q.id, q]))
   const availableChapters = [...new Set(data.map((q) => q.chapter))].sort((a, b) => a - b)
   const hasP1 = availableChapters.some((k) => k < 6)
-  const sections = new Map()
+  const sections = new Map<string, SectionInfo>()
   for (const q of data) {
     const code = sectionCode(q)
-    if (!sections.has(code)) {
-      sections.set(code, { code, chapter: q.chapter, title: q.section, count: 0 })
+    const existing = sections.get(code)
+    if (!existing) {
+      sections.set(code, { code, chapter: q.chapter, title: q.section, count: 1 })
+    } else {
+      existing.count++
     }
-    sections.get(code).count++
   }
-  const chapterQuestions = new Map(
+  const chapterQuestions = new Map<number, Question[]>(
     availableChapters.map((k) => [k, data.filter((q) => q.chapter === k)])
   )
-  const chapters = availableChapters.map((k) => ({
+  const chapters: ChapterGroup[] = availableChapters.map((k) => ({
     k,
     parts: [...sections.values()].filter((s) => s.chapter === k)
   }))
-  const searchIndex = data.map((q) => [
+  const searchIndex: Array<[Question, string]> = data.map((q) => [
     q,
     normalize(
-      [TOPICS[q.chapter], SECTION_NAMES[sectionCode(q)], q.section, q.question, ...q.options].join(
-        ' '
-      )
+      [
+        TOPICS[q.chapter] ?? '',
+        SECTION_NAMES[sectionCode(q)] ?? '',
+        q.section,
+        q.question,
+        ...q.options
+      ].join(' ')
     )
   ])
   return { Q, availableChapters, hasP1, sections, chapterQuestions, chapters, searchIndex }

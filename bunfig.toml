@@ -1,7 +1,8 @@
 [lint]
+typeAware = true
 
 [lint.rules]
-# Keep repo-appropriate defaults; enable typeAware once src/ migrates to TypeScript.
+# Strict defaults with native type-aware linting enabled for TypeScript.
 
 [fmt]
 printWidth = 100

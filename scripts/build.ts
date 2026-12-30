@@ -1,0 +1,125 @@
+import { mkdir, rm, cp } from 'node:fs/promises'
+import path from 'node:path'
+
+const root = path.resolve(import.meta.dir, '..')
+const args = process.argv.slice(2)
+const isStandalone = args.includes('--standalone')
+const outFlagIdx = args.indexOf('--out')
+const customOut = outFlagIdx >= 0 ? args[outFlagIdx + 1] : undefined
+
+async function assertRelativePaths(filePath: string): Promise<void> {
+  const content = await Bun.file(filePath).text()
+  const bad = content.match(/(?:href|src)=["']\/(?!\/)|url\(["']?\/(?!\/)/g)
+  if (bad && bad.length) {
+    throw new Error(`Found root-absolute path(s) in ${filePath}: ${bad.join(', ')}`)
+  }
+}
+
+async function buildPages(): Promise<void> {
+  const distDir = path.join(root, 'dist')
+  await rm(distDir, { recursive: true, force: true })
+  await mkdir(path.join(distDir, 'assets'), { recursive: true })
+  await mkdir(path.join(distDir, 'data'), { recursive: true })
+
+  const result = await Bun.build({
+    entrypoints: [path.join(root, 'src', 'main.ts')],
+    outdir: path.join(distDir, 'assets'),
+    naming: 'app.js',
+    target: 'browser',
+    format: 'esm',
+    minify: true
+  })
+  if (!result.success) {
+    for (const msg of result.logs) console.error(msg)
+    process.exit(1)
+  }
+
+  for (const file of ['favicon.svg', 'manrope.woff2', 'OFL.txt']) {
+    await cp(path.join(root, 'assets', file), path.join(distDir, 'assets', file))
+  }
+  await cp(path.join(root, 'data', 'questions.json'), path.join(distDir, 'data', 'questions.json'))
+
+  const rawCss = await Bun.file(path.join(root, 'src', 'style.css')).text()
+  const css = rawCss.replaceAll('../assets/manrope.woff2', './manrope.woff2')
+  const stylePath = path.join(distDir, 'assets', 'style.css')
+  await Bun.write(stylePath, css)
+
+  const rawHtml = await Bun.file(path.join(root, 'index.html')).text()
+  const html = rawHtml
+    .replace('./src/style.css', './assets/style.css')
+    .replace('./src/main.ts', './assets/app.js')
+  const htmlPath = path.join(distDir, 'index.html')
+  await Bun.write(htmlPath, html)
+  await Bun.write(path.join(distDir, '.nojekyll'), '')
+
+  await assertRelativePaths(htmlPath)
+  await assertRelativePaths(stylePath)
+  await assertRelativePaths(path.join(distDir, 'assets', 'app.js'))
+
+  console.log('OK: GitHub Pages bundle ready in dist/ (all asset paths relative ./)')
+}
+
+async function buildStandalone(): Promise<void> {
+  const distDir = path.join(root, 'dist')
+  await mkdir(distDir, { recursive: true })
+  const outPath = customOut ? path.resolve(root, customOut) : path.join(distDir, 'Tandas_DBD.html')
+
+  const wrapper = `import { startApp } from ${JSON.stringify(path.join(root, 'src', 'app.ts'))}
+const bank = (window as unknown as { BANK?: unknown }).BANK
+if (Array.isArray(bank)) startApp(bank)
+`
+  const tmpEntry = path.join(distDir, '.standalone-entry.ts')
+  await Bun.write(tmpEntry, wrapper)
+  let bundledJs: string
+  try {
+    const result = await Bun.build({
+      entrypoints: [tmpEntry],
+      target: 'browser',
+      format: 'iife',
+      minify: true
+    })
+    if (!result.success) {
+      for (const msg of result.logs) console.error(msg)
+      process.exit(1)
+    }
+    bundledJs = await result.outputs[0]!.text()
+  } finally {
+    await rm(tmpEntry, { force: true })
+  }
+
+  const questionsJson = (
+    await Bun.file(path.join(root, 'data', 'questions.json')).text()
+  ).replaceAll('<', '\\u003c')
+  const fontBytes = await Bun.file(path.join(root, 'assets', 'manrope.woff2')).arrayBuffer()
+  const fontB64 = Buffer.from(fontBytes).toString('base64')
+  const ofl = await Bun.file(path.join(root, 'assets', 'OFL.txt')).text()
+  const rawCss = await Bun.file(path.join(root, 'src', 'style.css')).text()
+  const css = rawCss.replaceAll('../assets/manrope.woff2', `data:font/woff2;base64,${fontB64}`)
+  const faviconSvg = await Bun.file(path.join(root, 'assets', 'favicon.svg')).text()
+  const faviconUri = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`
+
+  const html = `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f8fc">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Tandas · DBD</title>
+    <link rel="icon" type="image/svg+xml" href="${faviconUri}">
+    <style>${css}</style><!--${ofl}-->
+  </head>
+  <body>
+    <div id="app"></div>
+    <input hidden type="file" id="import" name="archivo" aria-label="Importar historial de Tandas" accept=".json,application/json">
+    <script>window.BANK=${questionsJson};</script>
+    <script>${bundledJs}</script>
+  </body>
+</html>
+`
+  await Bun.write(outPath, html)
+  console.log(`OK: standalone HTML written to ${outPath} (${html.length.toLocaleString()} chars)`)
+}
+
+if (isStandalone) await buildStandalone()
+else await buildPages()

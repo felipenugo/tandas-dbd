@@ -4,11 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "build": "bun scripts/build.ts",
+    "build:standalone": "bun scripts/build.ts --standalone",
+    "typecheck": "bun check --no-script",
+    "lint": "bun lint --no-script src scripts tests",
+    "lint:fix": "bun lint --no-script --fix src scripts tests",
+    "fmt": "bun fmt --no-script src scripts tests",
+    "fmt:check": "bun fmt --no-script --check src scripts tests",
     "test": "bun test",
-    "lint": "bun lint --no-script src tests",
-    "lint:fix": "bun lint --no-script --fix src tests",
-    "fmt": "bun fmt --no-script src tests",
-    "fmt:check": "bun fmt --no-script --check src tests",
-    "check": "bun run fmt:check && bun run lint && bun test"
+    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun test && bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
   }
 }

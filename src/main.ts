@@ -1,0 +1,25 @@
+import { startApp } from './app.ts'
+import type { Question } from './types.ts'
+
+const url = new URL('../data/questions.json', import.meta.url)
+
+async function loadQuestions(): Promise<Question[]> {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('HTTP ' + response.status)
+  const questions: unknown = await response.json()
+  if (!Array.isArray(questions) || !questions.length) throw new Error('Banco vacío')
+  return questions as Question[]
+}
+
+const questions = await loadQuestions().catch((error: unknown) => {
+  console.error('Banco de preguntas no disponible', error)
+  const root = document.getElementById('app')
+  const tpl = document.getElementById('unavailable')
+  if (root && tpl instanceof HTMLTemplateElement) {
+    root.replaceChildren(tpl.content.cloneNode(true))
+    root.querySelector('button')?.addEventListener('click', () => location.reload())
+  }
+  return null
+})
+
+if (questions) startApp(questions)
