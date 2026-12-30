@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TOPICS } from '../catalog/topics.ts'
 import { Icon } from '../components/Icons.tsx'
 import { ReasonBlock, SourceLine } from '../components/SolutionBlock.tsx'
+import { BTN_HOVER, BTN_LIGHT, SUBHEAD } from '../components/ui.ts'
 import { validPlan } from '../state/storage.ts'
 import type { Question, QuizPlan, QuizRun, SectionInfo } from '../types.ts'
 import { countText, day, letter, shortDate } from '../utils/format.ts'
@@ -10,11 +11,13 @@ function RecapCard({
   question,
   answer,
   pinned,
+  hidden,
   onTogglePin
 }: {
   question: Question
   answer: number
   pinned: boolean
+  hidden: boolean
   onTogglePin: (qid: number) => void
 }) {
   const hit = answer === question.answer
@@ -23,12 +26,12 @@ function RecapCard({
   return (
     <details
       data-q={question.id}
-      className={hit ? 'solved' : undefined}
+      className={hidden ? 'hidden' : undefined}
       open={isOpen}
       onToggle={(e) => setIsOpen(e.currentTarget.open)}
     >
       <summary>
-        <small className={hit ? 'hit' : 'miss'}>
+        <small className={hit ? 'text-green' : 'text-red'}>
           #{question.id} · {hit ? 'Acierto' : answer === -1 ? 'En blanco' : 'Error'} · p.{' '}
           {question.page}
         </small>
@@ -45,19 +48,30 @@ function RecapCard({
             ? 'Tu respuesta'
             : ''
         return (
-          <p key={j} className={`recap-choice ${right ? 'hit' : chosen ? 'miss' : ''}`}>
+          <p
+            key={j}
+            className={`flex gap-2.5 px-3 py-2.5 rounded-[10px] my-1 ${
+              right
+                ? 'bg-green-bg text-green font-[650]'
+                : chosen
+                  ? 'bg-red-bg text-red font-[650]'
+                  : 'text-muted'
+            }`}
+          >
             <b>{letter(j)}.</b>
-            <span>
-              {label && <small>{label}</small>}
+            <span className="flex-1 min-w-0">
+              {label && <small className="font-[780] text-inherit mb-[3px]">{label}</small>}
               <span lang="ca">{o}</span>
             </span>
             {right ? <Icon name="yes" /> : chosen ? <Icon name="close" /> : null}
           </p>
         )
       })}
-      <SourceLine question={question} />
+      <div className="mt-3">
+        <SourceLine question={question} />
+      </div>
       <ReasonBlock question={question} />
-      <button type="button" className="light" onClick={() => onTogglePin(question.id)}>
+      <button type="button" className={BTN_LIGHT} onClick={() => onTogglePin(question.id)}>
         {pinned ? 'Quitar marca' : 'Guardar para repasar'}
       </button>
     </details>
@@ -100,7 +114,11 @@ export function RecapView({
   const score = ((10 * ok) / n).toLocaleString('es-ES', { maximumFractionDigits: 2 })
   const prioritizeRetry =
     missed > 0 && (run.exam || run.label === 'Repaso de fallos' || missed > ok)
-  const nextClass = prioritizeRetry ? 'light' : 'primary'
+
+  const primaryActionCls =
+    'min-h-[54px] w-full bg-orange text-[#152139] text-[1.05rem] font-[780] hover:bg-[#ffa87c] hover:text-[#152139] focus-visible:outline-[2.5px] focus-visible:outline-ink dark:focus-visible:outline-white focus-visible:outline-offset-2 max-[365px]:text-[0.92rem] max-[365px]:px-[9px]'
+  const lightActionCls = `flex-auto max-[365px]:text-[0.92rem] max-[365px]:px-[9px] ${BTN_LIGHT}`
+  const nextClass = prioritizeRetry ? lightActionCls : primaryActionCls
 
   const nextBtn = run.exam ? (
     <button key="next" type="button" className={nextClass} onClick={() => onStartMock(n)}>
@@ -141,7 +159,11 @@ export function RecapView({
     <button
       key="retry"
       type="button"
-      className={prioritizeRetry ? 'primary' : 'secondary-retry'}
+      className={
+        prioritizeRetry
+          ? primaryActionCls
+          : 'flex-auto bg-blue-soft text-blue border-[1.5px] border-blue-line font-[720] hover:bg-blue-hover hover:text-blue max-[365px]:text-[0.92rem] max-[365px]:px-[9px]'
+      }
       onClick={onRedoMisses}
     >
       <Icon name="loop" />
@@ -150,25 +172,33 @@ export function RecapView({
   ) : null
 
   return (
-    <section className={`summary${errorsOnly ? ' errors-only' : ''}`}>
-      <small>
+    <section className="min-w-0">
+      <small className="mb-2">
         {run.label} · {shortDate(day(run.started))}
       </small>
-      <h1>
+      <h1 className="mb-4">
         {ok} / {n} {ok === 1 ? 'acierto' : 'aciertos'}
       </h1>
-      <div className={`bar${n > 30 ? ' many' : ''}`} aria-hidden="true">
+      <div
+        className={`mb-2.5 ${n > 30 ? 'grid grid-cols-30 gap-[3px]' : 'flex gap-1'}`}
+        aria-hidden="true"
+      >
         {run.list.map((k, i) => {
           const ans = run.answers[i]
-          const cls = ans === -1 ? 'blank' : ans === Q[k]?.answer ? 'hit' : 'miss'
-          return <i key={k} className={cls} />
+          const cls =
+            ans === -1
+              ? 'bg-transparent border border-dashed border-muted'
+              : ans === Q[k]?.answer
+                ? 'bg-green-bar'
+                : 'bg-red-bar'
+          return <i key={k} className={`min-w-[2px] flex-1 h-1.5 rounded-[4px] ${cls}`} />
         })}
       </div>
       <p>
         {countText(missed - blank, 'error', 'errores')} · {blank} en blanco
         {n === 10 ? '' : ` · ${score}/10`}
       </p>
-      <div className="result-actions">
+      <div className="flex flex-wrap gap-2.5 mt-5 mb-6">
         {prioritizeRetry ? (
           <>
             {retryBtn}
@@ -180,16 +210,16 @@ export function RecapView({
             {retryBtn}
           </>
         )}
-        <button type="button" className="light" onClick={onGoHome}>
+        <button type="button" className={lightActionCls} onClick={onGoHome}>
           Volver a hoy
         </button>
       </div>
-      <div className="subhead">
-        <h2>Corrección</h2>
+      <div className={SUBHEAD}>
+        <h2 className="m-0">Corrección</h2>
         {missed > 0 && ok > 0 && (
           <button
             type="button"
-            className="toggle-errors"
+            className={`toggle-errors text-[0.875rem] text-blue px-2 -mr-2 max-[365px]:text-[0.8rem] ${BTN_HOVER}`}
             aria-pressed={errorsOnly}
             onClick={() => setErrorsOnly((prev) => !prev)}
           >
@@ -201,12 +231,14 @@ export function RecapView({
         const q = Q[k]
         const ans = run.answers[i]
         if (!q || ans === undefined) return null
+        const hit = ans === q.answer
         return (
           <RecapCard
             key={q.id}
             question={q}
             answer={ans}
             pinned={isPinned(q)}
+            hidden={errorsOnly && hit}
             onTogglePin={onTogglePin}
           />
         )

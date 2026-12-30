@@ -4,6 +4,7 @@ import { chapterRangeLabel, chaptersForMode, compactRange, sameList } from '../s
 import type { Question, ScopeConfig, ScopeMode } from '../types.ts'
 import { countText } from '../utils/format.ts'
 import { ModalDialog } from './ModalDialog.tsx'
+import { BTN_HOVER, SUBHEAD } from './ui.ts'
 
 export function SettingsDialog({
   scope,
@@ -74,17 +75,28 @@ export function SettingsDialog({
   function renderChecklist(targetKey: 'p1' | 'p2' | 'custom') {
     const selected = new Set(draft[targetKey])
     return (
-      <div className="scope-list" role="group" aria-label="Temas incluidos">
+      <div
+        className="mt-2.5 rounded-[12px] overflow-hidden border border-line bg-surface dark:bg-[#17273f]"
+        role="group"
+        aria-label="Temas incluidos"
+      >
         {availableChapters.map((k) => (
-          <label key={k} className="scope-item">
+          <label
+            key={k}
+            className="flex items-center gap-[11px] min-h-[44px] py-1.5 px-3.5 cursor-pointer border-b border-line last:border-b-0 text-[0.93rem] font-semibold hover:bg-tint"
+          >
             <input
               type="checkbox"
               checked={selected.has(k)}
               onChange={() => toggleChapter(targetKey, k)}
             />
-            <span className="topic-num">{String(k).padStart(2, '0')}</span>
-            <span className="grow">{TOPICS[k] ?? ''}</span>
-            <span className="part-n">{chapterQuestions.get(k)?.length ?? 0}</span>
+            <span className="text-[0.875rem] text-blue min-w-[21px]">
+              {String(k).padStart(2, '0')}
+            </span>
+            <span className="flex-1 min-w-0">{TOPICS[k] ?? ''}</span>
+            <span className="text-[0.86rem] text-muted font-semibold">
+              {chapterQuestions.get(k)?.length ?? 0}
+            </span>
           </label>
         ))}
       </div>
@@ -113,12 +125,15 @@ export function SettingsDialog({
       title="Configuración de temario"
       titleId="settings-title"
       className="builder settings-dialog"
+      headClassName="pb-3 border-b border-line"
       dialogRef={dialogRef}
       onClose={onClose}
     >
-      <div className="pick-scroll settings-scroll">
+      <div className="pick-scroll min-h-0 flex-[0_1_auto] overflow-y-auto overscroll-contain [scrollbar-width:thin] px-(--gutter) py-3.5">
         <div
-          className={`scope-grid${modes.length === 3 ? ' cols-3' : ''}`}
+          className={`grid gap-2.5 max-[480px]:grid-cols-1 ${
+            modes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
+          }`}
           role="radiogroup"
           aria-label="Modo de temario"
         >
@@ -132,25 +147,35 @@ export function SettingsDialog({
                 role="radio"
                 data-mode={m}
                 aria-checked={active}
-                className={`scope-card${active ? ' on' : ''}`}
+                className={`min-h-[74px] flex-col items-start justify-center text-left gap-[3px] px-3.5 py-3 rounded-[12px] border-[1.5px] ${
+                  active
+                    ? 'border-blue bg-accent-bg text-blue hover:bg-accent-bg hover:border-blue hover:text-blue'
+                    : 'border-line bg-surface dark:bg-[#17273f] text-ink hover:bg-tint hover:border-[#aac4f5] hover:text-ink dark:hover:bg-[#1f3352] dark:hover:border-[#4f78bd] dark:hover:text-ink'
+                }`}
                 onClick={() => {
                   setDraft((prev) => ({ ...prev, mode: m }))
                   setEditingDefault(false)
                 }}
                 onKeyDown={(e) => handleRadioKeyDown(e, idx)}
               >
-                <b>
+                <b className="inline-flex items-center gap-[7px] text-[0.96rem] font-[740] flex-wrap">
                   {meta.title}
-                  {meta.edited && <span className="scope-badge">Editado</span>}
+                  {meta.edited && (
+                    <span className="text-[0.74rem] font-bold px-[7px] py-[1px] rounded-full bg-[#ffe0cc] text-[#823611] dark:bg-[#5c341d] dark:text-[#ffc89c]">
+                      Editado
+                    </span>
+                  )}
                 </b>
-                <small>{meta.sub}</small>
+                <small className={`text-[0.8rem] ${active ? 'text-blue' : 'text-muted'}`}>
+                  {meta.sub}
+                </small>
               </button>
             )
           })}
         </div>
 
         {draft.mode === 'all' && (
-          <p className="scope-summary-text">
+          <p className="mt-4 mb-0 text-[0.9rem] leading-[1.5] text-muted">
             Todos los temas activos. Cambiar de filtro conserva tu progreso.
           </p>
         )}
@@ -161,14 +186,14 @@ export function SettingsDialog({
             const label = keyName === 'p1' ? 'Parcial 1' : 'Parcial 2'
             const isEdited = !sameList(draft[keyName], GUIDE_DEFAULTS[keyName])
             return (
-              <div className="scope-panel">
-                <div className="scope-panel-head">
-                  <b>
+              <div className="mt-4 pt-3.5 border-t border-line">
+                <div className="flex items-center justify-between gap-2.5 flex-wrap">
+                  <b className="text-[0.92rem] text-ink">
                     {label}: {avail.length ? chapterRangeLabel(avail) : 'sin temas disponibles'}
                   </b>
                   <button
                     type="button"
-                    className="scope-link"
+                    className={`min-h-[44px] py-1 px-2.5 -my-1.5 -mr-2 rounded-[10px] text-blue text-[0.84rem] font-bold ${BTN_HOVER}`}
                     aria-expanded={editingDefault}
                     onClick={() => setEditingDefault((prev) => !prev)}
                   >
@@ -178,12 +203,12 @@ export function SettingsDialog({
                 {editingDefault && (
                   <>
                     {renderChecklist(keyName)}
-                    <div className="scope-panel-foot">
+                    <div className="flex items-center justify-between gap-2.5 flex-wrap mt-2.5">
                       <small>Adapta los temas si cambia la guía.</small>
                       {isEdited && (
                         <button
                           type="button"
-                          className="scope-link"
+                          className={`min-h-[44px] py-1 px-2.5 -my-1.5 -mr-2 rounded-[10px] text-blue text-[0.84rem] font-bold ${BTN_HOVER}`}
                           onClick={() =>
                             setDraft((prev) => ({
                               ...prev,
@@ -202,12 +227,12 @@ export function SettingsDialog({
           })()}
 
         {draft.mode === 'custom' && (
-          <div className="scope-panel">
-            <div className="scope-panel-head">
-              <b>Temas visibles</b>
+          <div className="mt-4 pt-3.5 border-t border-line">
+            <div className="flex items-center justify-between gap-2.5 flex-wrap">
+              <b className="text-[0.92rem] text-ink">Temas visibles</b>
               <button
                 type="button"
-                className="scope-link"
+                className={`min-h-[44px] py-1 px-2.5 -my-1.5 -mr-2 rounded-[10px] text-blue text-[0.84rem] font-bold ${BTN_HOVER}`}
                 onClick={() =>
                   setDraft((prev) => ({
                     ...prev,
@@ -222,10 +247,14 @@ export function SettingsDialog({
           </div>
         )}
       </div>
-      <div className="builder-foot">
-        <div className="subhead">
+
+      <div className="builder-foot flex-none px-(--gutter) pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] border-t border-line max-[600px]:pt-3 max-[600px]:pb-[calc(14px+env(safe-area-inset-bottom))]">
+        <div className={`${SUBHEAD} mb-3`}>
           <b>Activos</b>
-          <span role="status" className={invalid ? 'scope-err' : undefined}>
+          <span
+            role="status"
+            className={`text-[0.875rem] ${invalid ? 'text-red font-[680]' : 'text-muted'}`}
+          >
             {invalid
               ? 'Elige al menos 1 tema disponible'
               : `${countText(avail.length, 'tema')} · ${countText(qCount, 'pregunta')}`}
@@ -233,7 +262,7 @@ export function SettingsDialog({
         </div>
         <button
           type="button"
-          className="primary"
+          className="w-full min-h-[54px] font-[780] text-[1.05rem] bg-orange text-[#152139] hover:bg-[#ffa87c] hover:text-[#152139] focus-visible:outline-[3px] focus-visible:outline-[#152139] focus-visible:-outline-offset-[5px] disabled:opacity-100 disabled:bg-tint disabled:text-muted max-[600px]:text-[1rem]"
           disabled={invalid}
           onClick={() => {
             onApply({

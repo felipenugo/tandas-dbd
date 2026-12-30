@@ -329,7 +329,8 @@ test('RecapView preserves manual <details> open/closed state across pin and filt
     solvedCard.open = true
     fireEvent(solvedCard, new happyWindow.Event('toggle') as unknown as Event)
   })
-  const pinBtn = missedCard.querySelector('button.light')!
+  const pinBtn = missedCard.querySelector('button')!
+  expect(pinBtn.textContent).toBe('Guardar para repasar')
   fireEvent.click(pinBtn)
 
   expect(solvedCard.open).toBe(true)

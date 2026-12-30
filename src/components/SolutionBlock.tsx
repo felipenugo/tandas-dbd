@@ -7,9 +7,11 @@ export function SourceLine({ question }: { question: Question }) {
 
 export function ReasonBlock({ question }: { question: Question }) {
   return (
-    <div className="reason">
+    <div className="reason pt-3.5 px-0.5 pb-1.5 rounded-[12px]">
       <b>Por qué</b>
-      <p lang="es">{question.why}</p>
+      <p lang="es" className="text-ink text-[1.06rem]">
+        {question.why}
+      </p>
       <small>Explicación IA · Tema {question.ref}</small>
     </div>
   )
@@ -28,16 +30,30 @@ export function SolutionCard({
   const chosenOpt = review && !ok && choice >= 0 ? question.options[choice] : undefined
   return (
     <>
-      <div className={`explain ${ok ? 'right' : 'bad'}`} id={review ? undefined : 'verdict'}>
+      <div
+        className={`px-4 py-3.5 rounded-[12px] border ${
+          ok ? 'bg-green-bg text-green border-green-line' : 'bg-red-bg text-red border-red-line'
+        }`}
+        id={review ? undefined : 'verdict'}
+      >
         <b>
           {ok ? 'Correcta' : choice < 0 ? 'En blanco' : `Incorrecta · elegiste ${letter(choice)}`}
         </b>
-        {chosenOpt !== undefined && <p lang="ca">{chosenOpt}</p>}
-        <p lang="ca">
+        {chosenOpt !== undefined && (
+          <p lang="ca" className="text-inherit">
+            {chosenOpt}
+          </p>
+        )}
+        <p
+          lang="ca"
+          className={`text-inherit ${chosenOpt !== undefined ? 'border-t border-current pt-3' : ''}`}
+        >
           {!ok && <strong lang="es">Respuesta correcta · </strong>}
           <strong>{letter(question.answer)}.</strong> {question.options[question.answer] ?? ''}
         </p>
-        <SourceLine question={question} />
+        <small className="text-inherit">
+          Clave oficial · TestQuestions.pdf · p. {question.id <= 352 ? 75 : 76}
+        </small>
       </div>
       <ReasonBlock question={question} />
     </>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Icon } from '../components/Icons.tsx'
 import { FocusButton, ThemeButton } from '../components/Shell.tsx'
 import { SolutionCard } from '../components/SolutionBlock.tsx'
+import { BTN_ICON, BTN_LIGHT, BTN_PRIMARY, CONTAINER_NARROW } from '../components/ui.ts'
 import type { Question, QuizRun } from '../types.ts'
 import { letter } from '../utils/format.ts'
 
@@ -47,6 +48,7 @@ export function QuizView({
   const v = run.answers[run.i]
   const done = v !== undefined && !run.exam
   const pinned = q ? isPinned(q) : false
+  const isLongRun = run.list.length > 30
 
   useEffect(() => {
     if (done && !prevDoneRef.current) {
@@ -73,13 +75,19 @@ export function QuizView({
       ref={mainRef}
       id="contenido"
       tabIndex={-1}
-      className={`quiz${focusMode ? ' focused' : ''}${direction ? ' ' + direction : ''}`}
+      className={`quiz${focusMode ? ' focused' : ''}${direction ? ' ' + direction : ''} ${CONTAINER_NARROW} flex-1 flex flex-col pb-10 wrap-anywhere max-[780px]:min-h-[100svh] max-[780px]:pb-0 [&_button]:scroll-mb-24 [&_button]:focus-visible:outline-offset-1`}
     >
-      <header>
-        <div className="q-left">
+      <header
+        className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 max-[780px]:min-h-[70px] max-[780px]:grid-cols-[1fr_auto_auto] max-[780px]:gap-2.5 max-[365px]:gap-[5px] ${
+          focusMode ? 'min-h-[54px]' : 'min-h-[66px]'
+        }`}
+      >
+        <div className="justify-self-start min-w-0">
           <button
             type="button"
-            className={focusMode ? 'light' : 'light only-m'}
+            className={`${BTN_LIGHT} ${focusMode ? 'inline-flex' : 'hidden max-[780px]:inline-flex'} max-[365px]:p-1.5 max-[365px]:gap-0.5 ${
+              isLongRun ? 'max-[365px]:text-[0px] max-[365px]:gap-0 max-[365px]:min-w-[44px]' : ''
+            }`}
             aria-label="Inicio"
             title="Volver al inicio y guardar la tanda (Esc)"
             aria-keyshortcuts="Escape"
@@ -88,17 +96,29 @@ export function QuizView({
             <Icon name="back" />
             Inicio
           </button>
-          {!focusMode && <span className="quiz-lbl only-d">{run.label}</span>}
+          {!focusMode && (
+            <span className="block text-[0.9rem] font-bold text-muted whitespace-nowrap overflow-hidden text-ellipsis max-w-full max-[780px]:hidden">
+              {run.label}
+            </span>
+          )}
         </div>
-        <b>
+        <b
+          className={`justify-self-center m-0 whitespace-nowrap max-[780px]:text-[0.92rem] max-[365px]:text-[0.84rem] ${
+            focusMode ? 'opacity-62' : ''
+          }`}
+        >
           {run.i + 1} / {run.list.length}
         </b>
-        <div className="tools">
+        <div className="justify-self-end flex items-center gap-1.5 max-[365px]:gap-0">
           <FocusButton focusMode={focusMode} onToggle={onToggleFocus} />
-          <ThemeButton dark={dark} extra={focusMode ? '' : 'only-m'} onToggle={onToggleTheme} />
+          <ThemeButton
+            dark={dark}
+            extra={focusMode ? '' : 'hidden max-[780px]:inline-flex'}
+            onToggle={onToggleTheme}
+          />
           <button
             type="button"
-            className={`icon${pinned ? ' selected' : ''}`}
+            className={`${BTN_ICON}${pinned ? ' text-blue' : ''}`}
             aria-label={pinned ? 'Quitar marca' : 'Guardar pregunta'}
             aria-pressed={pinned}
             onClick={() => onTogglePin(q.id)}
@@ -108,85 +128,139 @@ export function QuizView({
         </div>
       </header>
 
-      {run.list.length > 30 ? (
-        <div className="bar long-run" aria-hidden="true">
-          <i style={{ width: `${(100 * (run.i + 1)) / run.list.length}%` }} />
-        </div>
-      ) : (
-        <div className="bar" aria-hidden="true">
-          {run.list.map((n, i) => {
-            const response = run.answers[i]
-            const state =
-              response == null
-                ? ''
+      {!focusMode &&
+        (isLongRun ? (
+          <div
+            className="mb-5 max-[780px]:mb-[22px] flex bg-line rounded-[8px] overflow-hidden"
+            aria-hidden="true"
+          >
+            <i
+              className="h-1.5 rounded-[4px] bg-blue flex-none"
+              style={{ width: `${(100 * (run.i + 1)) / run.list.length}%` }}
+            />
+          </div>
+        ) : (
+          <div className="mb-5 max-[780px]:mb-[22px] flex gap-1" aria-hidden="true">
+            {run.list.map((n, i) => {
+              const response = run.answers[i]
+              const isHere = i === run.i
+              const hasState = response != null
+              const stateCls = !hasState
+                ? isHere
+                  ? 'bg-orange'
+                  : 'bg-line'
                 : response === -1
-                  ? 'blank'
+                  ? 'bg-transparent border border-dashed border-muted'
                   : run.exam
-                    ? 'past'
+                    ? 'bg-blue'
                     : response === Q[n]?.answer
-                      ? 'hit'
-                      : 'miss'
-            return <i key={n} className={`${state}${i === run.i ? ' here' : ''}`} />
-          })}
-        </div>
+                      ? 'bg-green-bar'
+                      : 'bg-red-bar'
+              return (
+                <i
+                  key={n}
+                  className={`min-w-[2px] flex-1 h-1.5 rounded-[4px] ${stateCls}${
+                    hasState && isHere
+                      ? ' outline-[1.5px] outline-ink dark:outline-[#9ab4d6] outline-offset-1'
+                      : ''
+                  }`}
+                />
+              )
+            })}
+          </div>
+        ))}
+
+      {!focusMode && (
+        <small>
+          {q.section} · #{q.id}
+        </small>
       )}
+      <h1
+        lang="ca"
+        className={`text-[clamp(1.32rem,3vw,1.74rem)] font-[740] tracking-[-0.02em] leading-[1.36] mb-5 text-pretty ${
+          focusMode ? 'mt-[18px]' : 'mt-2.5'
+        }`}
+      >
+        {q.question}
+      </h1>
 
-      <small className="q-meta">
-        {q.section} · #{q.id}
-      </small>
-      <h1 lang="ca">{q.question}</h1>
-
-      <div className="options">
+      <div className="options grid gap-2.5 mb-4">
         {q.options.map((o, i) => {
-          const cls = done
-            ? i === q.answer
-              ? 'correct'
-              : i === v
-                ? 'incorrect'
-                : 'dim'
-            : v === i
-              ? 'picked'
-              : undefined
+          const isCorrect = done && i === q.answer
+          const isWrong = done && i === v && i !== q.answer
+          const isDim = done && i !== q.answer && i !== v
+          const isPicked = !done && v === i
+          const btnCls = isCorrect
+            ? 'bg-green-bg text-green border-green-line'
+            : isWrong
+              ? 'bg-red-bg text-red border-red-line'
+              : isPicked
+                ? 'text-blue bg-blue-soft border-blue'
+                : isDim
+                  ? 'bg-surface border-line text-muted'
+                  : 'bg-surface border-line hover:bg-surface-3 hover:text-ink dark:hover:bg-[#304968] dark:hover:text-white'
+          const badgeCls = isPicked
+            ? 'bg-blue text-white dark:text-[#12233f]'
+            : isCorrect || isWrong
+              ? 'bg-surface dark:bg-[#0003]'
+              : 'bg-surface-2'
           return (
             <button
               key={i}
               type="button"
-              className={cls}
               data-option={i}
               disabled={done}
               aria-pressed={done ? undefined : v === i}
               aria-keyshortcuts={done ? undefined : `${letter(i)} ${i + 1}`}
+              className={`min-h-[63px] border-[1.5px] text-left justify-start p-[15px] gap-[15px] leading-[1.4] max-[780px]:p-3 max-[780px]:gap-2.5 [&_svg]:shrink-0 ${btnCls}`}
               onClick={(e) => onAnswer(i, e.detail === 0)}
             >
-              <span>{letter(i)}</span>
-              <b lang="ca">{o}</b>
-              {done && q.answer === i && <Icon name="yes" />}
-              {done && v === i && q.answer !== i && <Icon name="close" />}
+              <span
+                className={`grid place-items-center h-8 w-8 shrink-0 rounded-[8px] text-[0.9rem] ${badgeCls}`}
+              >
+                {letter(i)}
+              </span>
+              <b lang="ca" className="flex-1 min-w-0 font-[580]">
+                {o}
+              </b>
+              {isCorrect && <Icon name="yes" />}
+              {isWrong && <Icon name="close" />}
             </button>
           )
         })}
       </div>
 
-      <small className="q-meta">
-        TestQuestions.pdf · p. {q.page} · {run.exam ? 'Simulacro' : 'Práctica'}
-      </small>
+      {!focusMode && (
+        <small className="mb-[18px]">
+          TestQuestions.pdf · p. {q.page} · {run.exam ? 'Simulacro' : 'Práctica'}
+        </small>
+      )}
 
       {done && (
-        <div ref={feedbackRef} id="feedback" aria-live="polite">
+        <div ref={feedbackRef} id="feedback" className="mt-4 scroll-mt-3" aria-live="polite">
           <SolutionCard question={q} choice={v} />
         </div>
       )}
 
-      <div className="foot">
+      <div className="foot sticky z-1 bottom-0 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center justify-between gap-2.5 bg-bg mt-3.5 max-[780px]:mt-auto max-[780px]:pt-[15px] max-[365px]:gap-1">
         {run.exam && run.i > 0 && (
-          <button type="button" className="light" aria-keyshortcuts="ArrowLeft" onClick={onPrev}>
+          <button
+            type="button"
+            className={`${BTN_LIGHT} min-h-[54px] max-[780px]:text-[0.88rem] max-[780px]:p-2 max-[450px]:text-[0.8rem] max-[365px]:p-[5px]`}
+            aria-keyshortcuts="ArrowLeft"
+            onClick={onPrev}
+          >
             Anterior
           </button>
         )}
         {!done && (
           <button
             type="button"
-            className={v === -1 ? 'picked light' : 'light'}
+            className={`min-h-[54px] max-[780px]:text-[0.88rem] max-[780px]:p-2 max-[450px]:text-[0.8rem] max-[365px]:p-[5px] ${
+              v === -1
+                ? 'text-blue bg-blue-soft dark:bg-[#233f69] dark:hover:bg-[#294875] shadow-[inset_0_0_0_2px_var(--blue)]'
+                : BTN_LIGHT
+            }`}
             title="Dejar en blanco (tecla 0)"
             aria-keyshortcuts="0"
             aria-pressed={v === -1}
@@ -199,7 +273,7 @@ export function QuizView({
           <button
             ref={nextBtnRef}
             type="button"
-            className="primary"
+            className={`${BTN_PRIMARY} m-0 flex-1 font-[780] disabled:opacity-100 disabled:bg-[#e6ebf2] disabled:text-[#566578] dark:disabled:bg-[#1b2b40] dark:disabled:text-[#aabdd5] max-[780px]:text-[0.88rem] max-[780px]:p-2 max-[450px]:text-[0.95rem] max-[365px]:p-[5px]`}
             aria-keyshortcuts="ArrowRight Enter"
             disabled={v == null}
             aria-describedby={done ? 'verdict' : undefined}

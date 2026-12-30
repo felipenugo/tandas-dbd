@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { Icon } from './Icons.tsx'
+import { BTN_ICON } from './ui.ts'
 
 export function ModalDialog({
   title,
   titleId,
   className = 'builder',
   dialogRef,
+  headClassName = '',
   onClose,
   children
 }: {
@@ -13,6 +15,7 @@ export function ModalDialog({
   titleId: string
   className?: string
   dialogRef?: React.RefObject<HTMLDialogElement | null>
+  headClassName?: string
   onClose: () => void
   children: React.ReactNode
 }) {
@@ -50,11 +53,18 @@ export function ModalDialog({
         }
       }}
     >
-      <div className="builder-head">
-        <h2 id={titleId}>{title}</h2>
+      <div
+        className={`builder-head flex items-center justify-between px-(--gutter) pt-[13px] flex-none [@media(max-height:520px)]:pt-0.5 ${headClassName}`}
+      >
+        <h2
+          id={titleId}
+          className="m-0 text-[1.45rem] tracking-[-0.03em] max-[600px]:text-[1.3rem] [@media(max-height:440px)_and_(min-width:550px)]:text-[1.2rem]"
+        >
+          {title}
+        </h2>
         <button
           type="button"
-          className="icon"
+          className={`${BTN_ICON} -mr-2.5 text-muted`}
           aria-label="Cerrar"
           autoFocus
           onClick={() => ref.current?.close()}

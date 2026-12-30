@@ -60,12 +60,7 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |   |-- index.css
 |   |   |-- tokens.css
 |   |   |-- base.css
-|   |   |-- shell.css
-|   |   |-- home.css
-|   |   |-- quiz.css
-|   |   |-- review.css
-|   |   |-- stats.css
-|   |   `-- dialogs.css
+|   |   `-- native.css
 |   |-- catalog/
 |   |   `-- topics.ts
 |   |-- hooks/
@@ -83,7 +78,8 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |   |-- ModalDialog.tsx
 |   |   |-- SettingsDialog.tsx
 |   |   |-- Shell.tsx
-|   |   `-- SolutionBlock.tsx
+|   |   |-- SolutionBlock.tsx
+|   |   `-- ui.ts
 |   |-- views/
 |   |   |-- ExamView.tsx
 |   |   |-- HomeView.tsx

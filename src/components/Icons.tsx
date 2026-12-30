@@ -177,7 +177,13 @@ export function BrandMark() {
     [32.5, '#c6dfff', true]
   ]
   return (
-    <svg className="brand-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 128 128">
+    <svg
+      className="brand-mark h-8 w-8 rounded-[7px] dark:shadow-[0_0_0_1.5px_#8eb8ff59]"
+      aria-hidden="true"
+      width="32"
+      height="32"
+      viewBox="0 0 128 128"
+    >
       <defs>
         <linearGradient id="br-bg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#1a3154" />
@@ -215,7 +221,12 @@ export function BrandMark() {
 
 export function StudyStamp({ kind }: { kind: StampKind }) {
   return (
-    <svg className="study-stamp" viewBox="0 0 84 78" aria-hidden="true" fill="none">
+    <svg
+      className="study-stamp w-[clamp(64px,10vw,88px)]"
+      viewBox="0 0 84 78"
+      aria-hidden="true"
+      fill="none"
+    >
       <g stroke="#142746" strokeWidth="1.8" strokeLinejoin="round">
         <path d="M12 19v31a24 8 0 0 0 48 0V19" fill="#739ae2" />
         <path d="M12 19v20a24 8 0 0 0 48 0V19" fill="#86adef" />
@@ -263,7 +274,11 @@ export function StackSvg({ count, goal = 30 }: { count: number; goal?: number })
   const primaryFront = 'M8 74A64 22 0 0 0 136 74'
 
   return (
-    <svg className={`stack stack--${stage}`} aria-hidden="true" viewBox="0 0 144 124">
+    <svg
+      className={`stack stack--${stage} w-[32%] max-w-[145px] shrink min-w-0`}
+      aria-hidden="true"
+      viewBox="0 0 144 124"
+    >
       {stage === 'goal' && (
         <g transform="rotate(-28 72 74)">
           <path

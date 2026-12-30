@@ -6,6 +6,7 @@ import type { ChapterGroup, Question, QuizPlan, ScopeConfig, SectionInfo } from 
 import { countText } from '../utils/format.ts'
 import { Icon } from './Icons.tsx'
 import { ModalDialog } from './ModalDialog.tsx'
+import { BTN_HOVER, SUBHEAD } from './ui.ts'
 
 const SIZES: ReadonlyArray<number | 'all'> = [5, 10, 20, 'all']
 
@@ -236,6 +237,8 @@ export function BuilderDialog({
       : `Elige entre 1 y ${totalSelected}`
     : countText(totalSelected, 'disponible')
 
+  const bulkBtnBase = `min-h-[44px] text-[0.9rem] px-3 py-1.5 disabled:opacity-50 max-[365px]:text-[0.86rem] [@media(max-height:440px)_and_(min-width:550px)]:text-[0.86rem] [@media(max-height:440px)_and_(min-width:550px)]:px-2 ${BTN_HOVER}`
+
   return (
     <ModalDialog
       title="Personalizar tanda"
@@ -243,10 +246,13 @@ export function BuilderDialog({
       dialogRef={dialogRef}
       onClose={onClose}
     >
-      <div className="bulk">
+      <div className="flex items-center gap-1 px-(--gutter) pb-1.5 border-b border-line flex-none [@media(max-height:440px)_and_(min-width:550px)]:py-0.5">
         {showP2Btn && (
           <button
             type="button"
+            className={`${bulkBtnBase} -ml-3 text-blue [@media(max-height:440px)_and_(min-width:550px)]:-ml-2 ${
+              isP2Exact ? 'bg-accent-bg' : ''
+            }`}
             aria-pressed={isP2Exact}
             aria-label={`Seleccionar solo los temas de Parcial 2: ${compactRange(p2Subset)}`}
             onClick={() => handleBulk('core')}
@@ -256,6 +262,9 @@ export function BuilderDialog({
         )}
         <button
           type="button"
+          className={`${bulkBtnBase} text-blue ${!showP2Btn ? '-ml-3 ' : ''}${
+            totalSelected === visibleTotal ? 'bg-accent-bg' : ''
+          }`}
           aria-pressed={totalSelected === visibleTotal}
           aria-label="Seleccionar todos los temas visibles"
           onClick={() => handleBulk('all')}
@@ -264,13 +273,20 @@ export function BuilderDialog({
         </button>
         <button
           type="button"
+          className={`${bulkBtnBase} ml-auto -mr-2.5 text-muted`}
           disabled={!totalSelected && !customSize}
           onClick={() => handleBulk('reset')}
         >
           Limpiar
         </button>
       </div>
-      <div ref={listRef} className="pick-scroll" role="group" aria-label="Temas y subtemas">
+
+      <div
+        ref={listRef}
+        className="pick-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin] [scroll-padding-block:5px] [@media(max-height:520px)]:min-h-[56px]"
+        role="group"
+        aria-label="Temas y subtemas"
+      >
         {visibleChapters.map((group) => {
           const chTotal = chapterQuestions.get(group.k)?.length ?? 0
           const checkedParts = group.parts.filter((s) => selectedCodes.has(s.code))
@@ -278,9 +294,15 @@ export function BuilderDialog({
           const isAll = chCount === chTotal && chTotal > 0
           const isIndeterminate = chCount > 0 && chCount < chTotal
           const isOpen = expanded.has(group.k)
+          const hasSelection = isAll || isIndeterminate
           return (
-            <div key={group.k} className="pick-group">
-              <label className="whole">
+            <div
+              key={group.k}
+              className={`flex flex-wrap items-center border-b border-line last:border-0 ${
+                hasSelection ? 'bg-tint' : ''
+              }`}
+            >
+              <label className="flex items-center self-stretch justify-center min-w-[44px] min-h-[clamp(52px,7.8dvh,64px)] [@media(max-height:520px)]:min-h-[52px] ml-[calc(var(--gutter)-12px)] cursor-pointer hover:bg-tint">
                 <ChapterCheckbox
                   checked={isAll}
                   indeterminate={isIndeterminate}
@@ -290,72 +312,115 @@ export function BuilderDialog({
               </label>
               <button
                 type="button"
-                className="unfold"
+                className={`flex-1 min-w-0 flex items-center text-left gap-3 py-3 pr-(--gutter) pl-0 min-h-[55px] leading-[1.35] font-[720] rounded-[8px] [scroll-margin-block:6px] max-[600px]:text-[0.94rem] max-[600px]:gap-[7px] max-[365px]:text-[0.89rem] max-[365px]:gap-1 [@media(max-height:440px)_and_(min-width:550px)]:text-[0.91rem] [@media(max-height:440px)_and_(min-width:550px)]:gap-1.5 ${BTN_HOVER}`}
                 aria-expanded={isOpen}
                 aria-controls={`parts-${group.k}`}
                 onClick={(e) => toggleExpand(group.k, e.currentTarget)}
               >
-                <span className="topic-num">{group.k}</span>
-                <span className="grow">
+                <span className="text-[0.875rem] text-blue min-w-[21px]">{group.k}</span>
+                <span className="flex-1 min-w-0">
                   {TOPICS[group.k] ?? ''}
-                  {isIndeterminate && (
-                    <small className="selection">
+                  {isIndeterminate && !isOpen && (
+                    <small className="text-blue font-[680] wrap-anywhere mt-[3px] text-[0.8rem]">
                       {checkedParts.map((p) => p.code).join(' · ')}
                     </small>
                   )}
                 </span>
                 <span
-                  className="tally"
+                  className={`text-[0.86rem] ${hasSelection ? 'text-blue font-[750]' : 'text-muted font-semibold'}`}
                   aria-label={`${chCount} de ${chTotal} preguntas seleccionadas`}
                 >
                   {chCount ? `${chCount}/${chTotal}` : chTotal}
                 </span>
-                <Icon name="back" />
+                <span
+                  className={`inline-flex w-[17px] shrink-0 text-muted transition-transform duration-150 ${
+                    isOpen ? 'rotate-90' : '-rotate-90'
+                  }`}
+                >
+                  <Icon name="back" />
+                </span>
               </button>
-              <div id={`parts-${group.k}`} className="parts" hidden={!isOpen}>
-                {group.parts.map((s) => (
-                  <label key={s.code}>
-                    <input
-                      type="checkbox"
-                      value={s.code}
-                      checked={selectedCodes.has(s.code)}
-                      onChange={() => togglePart(s.code)}
-                    />
-                    <span className="part-num">{s.code}</span>
-                    <span className="grow" title={s.title}>
-                      {SECTION_NAMES[s.code] || s.title}
-                    </span>
-                    <span className="part-n">{s.count}</span>
-                  </label>
-                ))}
+              <div
+                id={`parts-${group.k}`}
+                className="w-full pt-[3px] pb-[9px] bg-surface"
+                hidden={!isOpen}
+              >
+                {group.parts.map((s) => {
+                  const isChecked = selectedCodes.has(s.code)
+                  return (
+                    <label
+                      key={s.code}
+                      className="flex items-center gap-3 py-2.5 pr-[calc(var(--gutter)+29px)] pl-[calc(var(--gutter)+31px)] cursor-pointer text-[0.94rem] leading-[1.4] min-h-[46px] [scroll-margin-block:6px] hover:bg-tint max-[600px]:px-[calc(var(--gutter)+18px)] max-[600px]:pr-[calc(var(--gutter)+24px)] max-[600px]:gap-[9px] max-[365px]:text-[0.86rem] [@media(max-height:440px)_and_(min-width:550px)]:pl-6 [@media(max-height:440px)_and_(min-width:550px)]:pr-[18px] [@media(max-height:440px)_and_(min-width:550px)]:text-[0.89rem] [@media(max-height:440px)_and_(min-width:550px)]:gap-2"
+                    >
+                      <input
+                        type="checkbox"
+                        value={s.code}
+                        checked={isChecked}
+                        onChange={() => togglePart(s.code)}
+                      />
+                      <span
+                        className={`text-[0.875rem] text-blue min-w-[29px] ${
+                          isChecked ? 'font-extrabold' : 'font-[650]'
+                        }`}
+                      >
+                        {s.code}
+                      </span>
+                      <span className="flex-1 min-w-0" title={s.title}>
+                        {SECTION_NAMES[s.code] || s.title}
+                      </span>
+                      <span className="text-[0.86rem] text-muted font-semibold">{s.count}</span>
+                    </label>
+                  )
+                })}
               </div>
             </div>
           )
         })}
       </div>
-      <div className="builder-foot">
-        <div className="subhead">
+
+      <div className="builder-foot flex-none px-(--gutter) pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] border-t border-line max-[600px]:pt-3 max-[600px]:pb-[calc(14px+env(safe-area-inset-bottom))] [@media(max-height:520px)]:py-1.5">
+        <div
+          className={`${SUBHEAD} [@media(max-height:440px)_and_(min-width:550px)]:gap-1 [@media(max-height:440px)_and_(min-width:550px)]:flex-wrap [@media(max-height:440px)_and_(min-width:550px)]:text-[0.92rem]`}
+        >
           <b>Preguntas</b>
-          <span id="available" role="status">
+          <span
+            id="available"
+            role="status"
+            className={`text-[0.875rem] [@media(max-height:440px)_and_(min-width:550px)]:text-[0.81rem] ${
+              invalid ? 'text-red' : 'text-muted'
+            }`}
+          >
             {availabilityText}
           </span>
         </div>
-        <div className="amount" role="group" aria-label="Número de preguntas">
-          {SIZES.map((n) => (
-            <button
-              key={String(n)}
-              type="button"
-              data-size={String(n)}
-              disabled={!totalSelected || (n !== 'all' && n > totalSelected)}
-              aria-pressed={!!totalSelected && String(n) === String(effectiveSize)}
-              onClick={() => {
-                setCustomSize('')
-                setSize(n)
-              }}
-            >
-              {n === 'all' ? 'Todas' : n}
-            </button>
-          ))}
+        <div
+          className="amount flex items-center gap-1.5 my-2.5 mb-[15px] max-[600px]:my-2 max-[600px]:mb-3 [@media(max-height:520px)]:my-[5px]"
+          role="group"
+          aria-label="Número de preguntas"
+        >
+          {SIZES.map((n) => {
+            const pressed = Boolean(totalSelected && String(n) === String(effectiveSize))
+            return (
+              <button
+                key={String(n)}
+                type="button"
+                data-size={String(n)}
+                className={`${n === 'all' ? 'flex-[1.35]' : 'flex-1'} min-w-0 h-[46px] p-0 rounded-[11px] border font-[650] text-center max-[365px]:text-[0.9rem] disabled:opacity-50 ${
+                  pressed
+                    ? 'text-blue bg-accent-bg border-blue'
+                    : `border-line text-ink bg-transparent ${BTN_HOVER}`
+                }`}
+                disabled={!totalSelected || (n !== 'all' && n > totalSelected)}
+                aria-pressed={pressed}
+                onClick={() => {
+                  setCustomSize('')
+                  setSize(n)
+                }}
+              >
+                {n === 'all' ? 'Todas' : n}
+              </button>
+            )
+          })}
           <input
             type="text"
             inputMode="numeric"
@@ -368,6 +433,13 @@ export function BuilderDialog({
             disabled={!totalSelected}
             autoComplete="off"
             value={customSize}
+            className={`flex-[1.35] min-w-0 h-[46px] p-0 rounded-[11px] border font-[650] text-center placeholder:text-muted placeholder:opacity-100 placeholder:font-[550] focus-visible:outline-offset-1 disabled:opacity-50 ${
+              invalid
+                ? 'border-red text-red bg-transparent focus-visible:outline-red'
+                : customSize
+                  ? 'text-blue bg-accent-bg border-blue'
+                  : 'border-line text-ink bg-transparent'
+            }`}
             onChange={(e) => {
               setCustomSize(e.target.value)
               setSize('other')
@@ -382,7 +454,7 @@ export function BuilderDialog({
         </div>
         <button
           type="button"
-          className="primary"
+          className="w-full min-h-[54px] font-[780] text-[1.05rem] bg-orange text-[#152139] hover:bg-[#ffa87c] hover:text-[#152139] focus-visible:outline-[3px] focus-visible:outline-[#152139] focus-visible:-outline-offset-[5px] disabled:opacity-100 disabled:bg-tint disabled:text-muted max-[600px]:text-[1rem] [@media(max-height:520px)]:min-h-[44px] [@media(max-height:440px)_and_(min-width:550px)]:text-[0.92rem] [@media(max-height:440px)_and_(min-width:550px)]:p-2"
           disabled={!totalSelected || invalid}
           onClick={handleStart}
         >

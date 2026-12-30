@@ -5,6 +5,7 @@ import type { BuilderStartOptions } from './components/BuilderDialog.tsx'
 import { DevTools } from './components/DevTools.tsx'
 import { SettingsDialog } from './components/SettingsDialog.tsx'
 import { Footer, Header, PausedBanner } from './components/Shell.tsx'
+import { CONTAINER_NARROW, CONTAINER_WIDE } from './components/ui.ts'
 import { useQuizShortcuts } from './hooks/useQuizShortcuts.ts'
 import {
   exportProgressFile,
@@ -446,12 +447,15 @@ export function App({ questions }: { questions: readonly Question[] }) {
   return (
     <>
       {(!isQuiz || !focusMode) && (
-        <a className="skip" href="#contenido">
+        <a
+          className="absolute -top-[100px] left-2 z-3 p-2.5 bg-surface text-ink border border-line rounded-[8px] focus:top-3"
+          href="#contenido"
+        >
           Saltar al contenido
         </a>
       )}
       {noticeMsg && (
-        <p className="notice" role="status">
+        <p className="py-2.5 px-4 bg-notice-bg text-ink mx-auto w-full text-center" role="status">
           {noticeMsg}
         </p>
       )}
@@ -504,7 +508,11 @@ export function App({ questions }: { questions: readonly Question[] }) {
             id="contenido"
             tabIndex={-1}
             className={
-              effectiveView === 'home' ? 'wide' : effectiveView === 'stats' ? 'progress' : undefined
+              effectiveView === 'home'
+                ? `wide ${CONTAINER_WIDE} flex-1 flex flex-col pb-[30px] min-[781px]:[@media(max-height:840px)]:pb-4 max-[780px]:pb-8`
+                : effectiveView === 'stats'
+                  ? `${CONTAINER_WIDE} flex-1 pb-11 max-[780px]:pb-8`
+                  : `${CONTAINER_NARROW} flex-1 pb-11 max-[780px]:pb-8`
             }
           >
             {db.run && effectiveView !== 'home' && (
