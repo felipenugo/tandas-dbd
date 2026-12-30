@@ -8,11 +8,11 @@ A *tanda* is a short round of questions. You can start with five questions,
 build a round around specific topics or take a mock exam and review your
 answers at the end.
 
-[Open Tandas DBD](https://felipenugo.github.io/tandas-dbd/)
+[Open Tandas DBD](https://tandasdbd.pages.dev/)
 
 ## Getting started
 
-1. Open [Tandas DBD](https://felipenugo.github.io/tandas-dbd/) in a modern
+1. Open [Tandas DBD](https://tandasdbd.pages.dev/) in a modern
    browser. All 271 questions are available immediately.
 2. Select **Empezar 5 preguntas** for a quick round or **Personalizar tanda**
    to choose the topics and number of questions.
@@ -142,7 +142,7 @@ DevTools.
 To produce production bundles (with DevTools completely tree-shaken out):
 
 ```bash
-bun run build             # GitHub Pages output in dist/ (relative ./ paths)
+bun run build             # Cloudflare Pages output in dist/ (relative ./ paths)
 bun run build:standalone  # Single-file offline HTML in dist/Tandas_DBD.html
 ```
 
@@ -154,12 +154,13 @@ bun run check
 
 This runs formatting (`bun fmt --check`), type-aware linting (`bun lint`),
 strict TypeScript checking (`bun check`), unit/component tests (`bun test` with
-`happy-dom` and `@testing-library/react`), and the GitHub Pages production
+`happy-dom` and `@testing-library/react`), and the Cloudflare Pages production
 build (including relative-path and zero-DevTools assertions).
 
 GitHub Actions runs `ci.yml` on pushes and pull requests to `main`, and
-`deploy.yml` builds and publishes `dist/` (plus the downloadable standalone
-HTML artifact) to GitHub Pages whenever `main` is updated.
+`deploy.yml` builds and publishes `dist/` to Cloudflare Pages (`tandasdbd.pages.dev`,
+when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are configured)
+plus the downloadable standalone HTML artifact whenever `main` is updated.
 
 ## Limitations
 
