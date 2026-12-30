@@ -147,6 +147,7 @@ test('Syllabus settings filters Parcial 2 (7-12, 249 q.) and preserves progress'
   fireEvent.click(container.querySelector('.settings-btn')!)
 
   expect(getByRole('dialog')).not.toBeNull()
+  expect(getByText('Listo')).not.toBeNull()
   fireEvent.click(getByRole('radio', { name: /Parcial 2/ }))
   fireEvent.click(getByText('Aplicar temario'))
 

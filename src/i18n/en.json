@@ -139,12 +139,7 @@
     "languageNote": "Original questions are in Catalan.",
     "syllabusLabel": "Syllabus",
     "modeGroupAria": "Syllabus mode",
-    "allSub": "{range} · {count} q.",
-    "partialEmpty": "No topics loaded",
-    "customEmpty": "Pick topics",
     "edited": "Edited",
-    "allSummary": "All topics active.",
-    "partialRange": "{label}: {range}",
     "partialNoTopics": "no topics available",
     "hideEdit": "Hide editor",
     "editDefault": "Edit defaults",
@@ -157,7 +152,8 @@
     "activeLabel": "Active",
     "activeEmpty": "Choose at least 1 available topic",
     "activeSummary": "{topics} · {questions}",
-    "apply": "Apply syllabus"
+    "apply": "Apply syllabus",
+    "done": "Done"
   },
   "builder": {
     "title": "Custom set",

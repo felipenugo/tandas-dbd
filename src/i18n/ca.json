@@ -139,12 +139,7 @@
     "languageNote": "Preguntes originals en català.",
     "syllabusLabel": "Temari",
     "modeGroupAria": "Mode de temari",
-    "allSub": "{range} · {count} preg.",
-    "partialEmpty": "Sense temes carregats",
-    "customEmpty": "Tria temes",
     "edited": "Editat",
-    "allSummary": "Tots els temes actius.",
-    "partialRange": "{label}: {range}",
     "partialNoTopics": "sense temes disponibles",
     "hideEdit": "Amaga l'edició",
     "editDefault": "Edita per defecte",
@@ -157,7 +152,8 @@
     "activeLabel": "Actius",
     "activeEmpty": "Tria almenys 1 tema disponible",
     "activeSummary": "{topics} · {questions}",
-    "apply": "Aplica el temari"
+    "apply": "Aplica el temari",
+    "done": "Fet"
   },
   "builder": {
     "title": "Personalitza la tanda",

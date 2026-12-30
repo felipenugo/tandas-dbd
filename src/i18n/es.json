@@ -139,12 +139,7 @@
     "languageNote": "Preguntas originales en catalán.",
     "syllabusLabel": "Temario",
     "modeGroupAria": "Modo de temario",
-    "allSub": "{range} · {count} preg.",
-    "partialEmpty": "Sin temas cargados",
-    "customEmpty": "Elige temas",
     "edited": "Editado",
-    "allSummary": "Todos los temas activos.",
-    "partialRange": "{label}: {range}",
     "partialNoTopics": "sin temas disponibles",
     "hideEdit": "Ocultar edición",
     "editDefault": "Editar por defecto",
@@ -157,7 +152,8 @@
     "activeLabel": "Activos",
     "activeEmpty": "Elige al menos 1 tema disponible",
     "activeSummary": "{topics} · {questions}",
-    "apply": "Aplicar temario"
+    "apply": "Aplicar temario",
+    "done": "Listo"
   },
   "builder": {
     "title": "Personalizar tanda",
