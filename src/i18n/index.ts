@@ -38,13 +38,28 @@ export function isLangCode(value: unknown): value is LangCode {
 }
 
 export function detectLang(
-  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage
+  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
+  navigatorLangs?: readonly string[] | string
 ): LangCode {
   try {
     const saved = storage?.getItem(LANG_KEY)
     if (isLangCode(saved)) return saved
   } catch {
     /* storage unavailable */
+  }
+  const candidates: readonly string[] =
+    navigatorLangs !== undefined
+      ? typeof navigatorLangs === 'string'
+        ? [navigatorLangs]
+        : navigatorLangs
+      : globalThis.navigator?.languages?.length
+        ? globalThis.navigator.languages
+        : [globalThis.navigator?.language ?? '']
+  for (const raw of candidates) {
+    const lower = raw.toLowerCase()
+    if (lower.startsWith('ca')) return 'ca'
+    if (lower.startsWith('es')) return 'es'
+    if (lower.startsWith('en')) return 'en'
   }
   return 'ca'
 }

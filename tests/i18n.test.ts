@@ -85,11 +85,16 @@ test('Locales stay valid, credits stay neutral, and sectionTitle handles dotted 
   expect(createI18n('en').sectionTitle('99.9', 'Fallback')).toBe('Fallback')
 })
 
-test('Default language is Catalan, switcher order is CA/ES/EN, and runLabel resolves topic names', () => {
+test('Switcher order is CA/ES/EN, detectLang checks storage then navigator.languages then CA, and runLabel resolves topic names', () => {
   expect(SUPPORTED_LANGS).toEqual(['ca', 'es', 'en'])
-  expect(detectLang(undefined)).toBe('ca')
-  expect(detectLang({ getItem: () => 'es' })).toBe('es')
-  expect(detectLang({ getItem: () => 'en' })).toBe('en')
+  expect(detectLang({ getItem: () => 'es' }, ['en-US'])).toBe('es')
+  expect(detectLang({ getItem: () => 'en' }, ['ca-ES'])).toBe('en')
+  const emptyStorage = { getItem: () => null }
+  expect(detectLang(emptyStorage, ['fr-FR', 'es-ES', 'en-US'])).toBe('es')
+  expect(detectLang(emptyStorage, ['en-US', 'ca-ES'])).toBe('en')
+  expect(detectLang(emptyStorage, ['ca-ES', 'es-ES'])).toBe('ca')
+  expect(detectLang(emptyStorage, ['fr-FR', 'de-DE'])).toBe('ca')
+  expect(detectLang(emptyStorage, [])).toBe('ca')
   expect(createI18n('en').runLabel('Vistes materialitzades')).toBe('Materialized views')
   expect(createI18n('ca').runLabel('Vistas materializadas')).toBe('Vistes materialitzades')
 })

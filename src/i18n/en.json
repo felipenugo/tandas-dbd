@@ -136,6 +136,7 @@
     "title": "Settings",
     "buttonAria": "Settings ({short} · {range})",
     "languageLabel": "Language",
+    "languageNote": "Original questions are in Catalan.",
     "syllabusLabel": "Syllabus",
     "modeGroupAria": "Syllabus mode",
     "allSub": "{range} · {count} q.",

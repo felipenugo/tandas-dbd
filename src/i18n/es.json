@@ -136,6 +136,7 @@
     "title": "Configuración",
     "buttonAria": "Configuración ({short} · {range})",
     "languageLabel": "Idioma",
+    "languageNote": "Preguntas originales en catalán.",
     "syllabusLabel": "Temario",
     "modeGroupAria": "Modo de temario",
     "allSub": "{range} · {count} preg.",

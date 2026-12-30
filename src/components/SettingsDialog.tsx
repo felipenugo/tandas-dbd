@@ -152,7 +152,10 @@ export function SettingsDialog({
     >
       <div className="pick-scroll min-h-0 flex-[0_1_auto] overflow-y-auto overscroll-contain [scrollbar-width:thin] px-(--gutter) py-3.5">
         <div className="flex items-center justify-between gap-3 flex-wrap mb-4 pb-3.5 border-b border-line">
-          <b className="text-[0.94rem]">{i18n.t('settings.languageLabel')}</b>
+          <div>
+            <b className="block text-[0.94rem]">{i18n.t('settings.languageLabel')}</b>
+            <small className="text-muted text-[0.8rem]">{i18n.t('settings.languageNote')}</small>
+          </div>
           <div
             className="flex gap-1 p-1 rounded-[12px] bg-surface-2"
             role="radiogroup"
