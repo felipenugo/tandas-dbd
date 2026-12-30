@@ -20,16 +20,16 @@ type NestedStringPaths<T, Prefix extends string = ''> = {
 export type I18nKey = NestedStringPaths<Omit<I18nDict, 'plurals'>>
 
 export const LANG_KEY = 'tandas.lang'
-export const SUPPORTED_LANGS: readonly LangCode[] = ['es', 'ca', 'en']
+export const SUPPORTED_LANGS: readonly LangCode[] = ['ca', 'es', 'en']
 export const LANG_LABELS: Readonly<Record<LangCode, string>> = {
-  es: 'Español',
   ca: 'Català',
+  es: 'Español',
   en: 'English'
 }
 
 const DICTS: Record<LangCode, I18nDict> = {
-  es: esDict,
   ca: caDict,
+  es: esDict,
   en: enDict
 }
 
@@ -38,8 +38,7 @@ export function isLangCode(value: unknown): value is LangCode {
 }
 
 export function detectLang(
-  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
-  navigatorLang: string = globalThis.navigator?.language ?? ''
+  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage
 ): LangCode {
   try {
     const saved = storage?.getItem(LANG_KEY)
@@ -47,10 +46,7 @@ export function detectLang(
   } catch {
     /* storage unavailable */
   }
-  const nav = navigatorLang.toLowerCase()
-  if (nav.startsWith('ca')) return 'ca'
-  if (nav.startsWith('en')) return 'en'
-  return 'es'
+  return 'ca'
 }
 
 export interface I18nController {
@@ -145,6 +141,11 @@ export function createI18n(initial: LangCode = detectLang()): I18nController {
           label === DICTS.en.labels[k]
         ) {
           return dict.labels[k]
+        }
+      }
+      for (const langCode of SUPPORTED_LANGS) {
+        for (const [k, name] of Object.entries(DICTS[langCode].topics)) {
+          if (label === name) return lookup(`topics.${k}`)
         }
       }
       return label

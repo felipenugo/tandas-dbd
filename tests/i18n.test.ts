@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { createI18n, isRetryMissesLabel } from '../src/i18n/index.ts'
+import { createI18n, detectLang, isRetryMissesLabel, SUPPORTED_LANGS } from '../src/i18n/index.ts'
 import type { I18nDict, LangCode } from '../src/i18n/index.ts'
 
 const load = (lang: LangCode): I18nDict =>
@@ -83,4 +83,13 @@ test('Locales stay valid, credits stay neutral, and sectionTitle handles dotted 
     'Alternative transaction manager architectures'
   )
   expect(createI18n('en').sectionTitle('99.9', 'Fallback')).toBe('Fallback')
+})
+
+test('Default language is Catalan, switcher order is CA/ES/EN, and runLabel resolves topic names', () => {
+  expect(SUPPORTED_LANGS).toEqual(['ca', 'es', 'en'])
+  expect(detectLang(undefined)).toBe('ca')
+  expect(detectLang({ getItem: () => 'es' })).toBe('es')
+  expect(detectLang({ getItem: () => 'en' })).toBe('en')
+  expect(createI18n('en').runLabel('Vistes materialitzades')).toBe('Materialized views')
+  expect(createI18n('ca').runLabel('Vistas materializadas')).toBe('Vistes materialitzades')
 })
