@@ -37,11 +37,31 @@ all 11 questions from those sections in a single round.
 
 ```text
 .
+|-- .github/workflows/
+|   |-- ci.yml
+|   `-- deploy.yml
 |-- index.html
+|-- package.json
+|-- tsconfig.json
+|-- bunfig.toml
+|-- scripts/
+|   |-- build.ts
+|   `-- dev.ts
 |-- src/
-|   |-- main.js
-|   |-- app.js
-|   `-- style.css
+|   |-- main.ts
+|   |-- app.ts
+|   |-- types.ts
+|   |-- style.css
+|   |-- catalog/
+|   |   `-- topics.ts
+|   |-- state/
+|   |   |-- progress.ts
+|   |   |-- scope.ts
+|   |   `-- storage.ts
+|   |-- ui/
+|   |   `-- icons.ts
+|   `-- utils/
+|       `-- format.ts
 |-- data/
 |   `-- questions.json
 |-- assets/
@@ -49,40 +69,47 @@ all 11 questions from those sections in a single round.
 |   |-- manrope.woff2
 |   `-- OFL.txt
 |-- tests/
-|   `-- bank.test.mjs
+|   |-- app.test.ts
+|   |-- bank.test.ts
+|   `-- core.test.ts
 `-- README.md
 ```
 
-[`src/main.js`](src/main.js) loads [the question bank](data/questions.json)
-once per page load. Each record contains the question ID, chapter, section,
-options, zero-based correct option index, explanation and source references.
-[`src/app.js`](src/app.js) indexes the records in memory and handles practice,
-review scheduling and progress. Answering a question requires no network
-request.
+[`src/main.ts`](src/main.ts) loads [the question bank](data/questions.json)
+once per page load and starts [`src/app.ts`](src/app.ts), which coordinates
+the modular catalog, state, storage and UI helpers in strict TypeScript.
+Answering a question requires no network request.
 
 ## Running locally
 
-GitHub Pages serves the files directly from the root of `main`. There is
-no build step. To run the same site locally, start a static HTTP server
-from the repository root. For example, with Python 3, run
+Requires [Bun](https://bun.com/) 1.5 or later.
 
 ```bash
-python -m http.server 8000 --bind 127.0.0.1
+bun install
+bun run dev
 ```
 
-Then open [localhost:8000](http://localhost:8000/). Opening the repository's
-`index.html` directly from disk can block module and JSON loading.
-
-## Tests
-
-With Node.js 22 or later, run
+Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). To produce the
+production bundles:
 
 ```bash
-node --test tests/bank.test.mjs
+bun run build             # GitHub Pages output in dist/ (relative ./ paths)
+bun run build:standalone  # Single-file offline HTML in dist/Tandas_DBD.html
 ```
 
-The tests check question IDs, chapter boundaries, option indexes, explanations
-and references. No package installation is required.
+## Tests & checks
+
+```bash
+bun run check
+```
+
+This runs formatting (`bun fmt --check`), type-aware linting (`bun lint`),
+strict TypeScript checking (`bun check`), unit/regression tests (`bun test`),
+and the GitHub Pages production build (`bun run build`).
+
+GitHub Actions runs `ci.yml` on pushes and pull requests to `main`, and
+`deploy.yml` builds and publishes `dist/` (plus the downloadable standalone
+HTML artifact) to GitHub Pages whenever `main` is updated.
 
 ## Limitations
 
