@@ -8,7 +8,9 @@ export function startApp(data) {
     const saved = localStorage.getItem(themeKey)
     if (saved) dark = saved === 'dark'
     focusMode = localStorage.getItem(focusKey) === '1'
-  } catch {}
+  } catch {
+    /* storage unavailable */
+  }
   function paintTheme() {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document.querySelector('meta[name="theme-color"]').content = dark ? '#0c1422' : '#f6f8fc'
@@ -29,15 +31,19 @@ export function startApp(data) {
     )
   }
   function focusButton() {
-    const name = focusMode
-      ? 'Salir del modo Focus'
-      : 'Activar modo Focus sin distracciones'
+    const name = focusMode ? 'Salir del modo Focus' : 'Activar modo Focus sin distracciones'
     const svg = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M20 9V6a2 2 0 0 0-2-2h-3M4 15v3a2 2 0 0 0 2 2h3M20 15v3a2 2 0 0 1-2 2h-3"/><circle cx="12" cy="12" r="${focusMode ? 3.2 : 3.5}"${focusMode ? ' fill="currentColor"' : ''}/></svg>`
     return button(
       svg + '<span class="focus-lbl">Focus</span>',
       'focus',
       'focus-btn' + (focusMode ? ' on' : ''),
-      'aria-label="' + name + '" title="' + name + '" aria-pressed="' + focusMode + '" aria-keyshortcuts="Z"'
+      'aria-label="' +
+        name +
+        '" title="' +
+        name +
+        '" aria-pressed="' +
+        focusMode +
+        '" aria-keyshortcuts="Z"'
     )
   }
   // Banco y catálogo de temas (preparado para 0–12).
@@ -68,7 +74,9 @@ export function startApp(data) {
   const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i])
   const validChapterList = (arr) =>
     Array.isArray(arr)
-      ? [...new Set(arr.filter((n) => Number.isInteger(n) && n >= 0 && n <= 12))].sort((a, b) => a - b)
+      ? [...new Set(arr.filter((n) => Number.isInteger(n) && n >= 0 && n <= 12))].sort(
+          (a, b) => a - b
+        )
       : null
   let scope = {
     mode: 'all',
@@ -99,16 +107,21 @@ export function startApp(data) {
         if (custom) scope.custom = custom
         if (['all', 'p1', 'p2', 'custom'].includes(rawScope.mode)) {
           const allowed = rawScope.mode !== 'p1' || hasP1
-          scope.mode = allowed && chaptersForMode(rawScope.mode, scope).length ? rawScope.mode : 'all'
+          scope.mode =
+            allowed && chaptersForMode(rawScope.mode, scope).length ? rawScope.mode : 'all'
         }
       }
-    } catch {}
+    } catch {
+      /* storage unavailable */
+    }
   }
   loadScope()
   function saveScope() {
     try {
       localStorage.setItem(scopeKey, JSON.stringify(scope))
-    } catch {}
+    } catch {
+      /* storage unavailable */
+    }
   }
   function activeChapters() {
     const list = chaptersForMode(scope.mode)
@@ -188,7 +201,11 @@ export function startApp(data) {
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
   }
   const shortDate = (d) =>
-    new Date(d * 86400000).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+    new Date(d * 86400000).toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC'
+    })
   const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
   const db = { log: [], pins: {}, run: null }
   let view = 'home',
@@ -202,7 +219,9 @@ export function startApp(data) {
   try {
     const savedQty = Number(sessionStorage.getItem(qtyKey))
     if ([10, 15, 20, 30].includes(savedQty)) qty = savedQty
-  } catch {}
+  } catch {
+    /* storage unavailable */
+  }
   // Los identificadores y los recuentos se derivan del banco cargado.
   const sectionNames = {
     6.4: 'Actualización de vistas',
@@ -244,10 +263,13 @@ export function startApp(data) {
   const sections = new Map()
   for (const q of data) {
     const code = sectionCode(q)
-    if (!sections.has(code)) sections.set(code, { code, chapter: q.chapter, title: q.section, count: 0 })
+    if (!sections.has(code))
+      sections.set(code, { code, chapter: q.chapter, title: q.section, count: 0 })
     sections.get(code).count++
   }
-  const chapterQuestions = new Map(availableChapters.map((k) => [k, data.filter((q) => q.chapter === k)]))
+  const chapterQuestions = new Map(
+    availableChapters.map((k) => [k, data.filter((q) => q.chapter === k)])
+  )
   const chapters = availableChapters.map((k) => ({
     k,
     parts: [...sections.values()].filter((s) => s.chapter === k)
@@ -327,7 +349,8 @@ export function startApp(data) {
     if (!show) return
     const area = list.getBoundingClientRect()
     const bounds = group.row.parentElement.getBoundingClientRect()
-    if (bounds.bottom > area.bottom || bounds.top < area.top) list.scrollTop += bounds.top - area.top
+    if (bounds.bottom > area.bottom || bounds.top < area.top)
+      list.scrollTop += bounds.top - area.top
   }
   function startPlan(dialog, plan, amount) {
     const codes = new Set(plan.codes)
@@ -411,14 +434,19 @@ export function startApp(data) {
       if (core)
         core.setAttribute(
           'aria-pressed',
-          String(rows.every((g) => (p2Set.has(g.k) ? g.whole.checked : !g.whole.checked && !g.whole.indeterminate)))
+          String(
+            rows.every((g) =>
+              p2Set.has(g.k) ? g.whole.checked : !g.whole.checked && !g.whole.indeterminate
+            )
+          )
         )
       all.setAttribute('aria-pressed', String(total === visibleTotal))
       reset.disabled = !total && !entry.value
       updateSize()
     }
     function selectBulk(action) {
-      for (const el of inputs) el.checked = action === 'all' || (action === 'core' && p2Set.has(Number(el.dataset.part)))
+      for (const el of inputs)
+        el.checked = action === 'all' || (action === 'core' && p2Set.has(Number(el.dataset.part)))
       if (action === 'reset') {
         entry.value = ''
         size = 5
@@ -555,7 +583,7 @@ export function startApp(data) {
 
       const avail = chaptersForMode(draft.mode, draft)
       const qCount = avail.reduce((sum, k) => sum + chapterQuestions.get(k).length, 0)
-      let panel = ''
+      let panel
       if (draft.mode === 'all') {
         panel = `<p class="scope-summary-text">Todos los temas activos. Cambiar de filtro conserva tu progreso.</p>`
       } else if (draft.mode === 'p1' || draft.mode === 'p2') {
@@ -612,7 +640,9 @@ export function startApp(data) {
       else set.delete(k)
       draft[target] = [...set].sort((a, b) => a - b)
       renderSettings()
-      dialog.querySelector(`[data-scope-ch="${k}"][data-scope-target="${target}"]`)?.focus({ preventScroll: true })
+      dialog
+        .querySelector(`[data-scope-ch="${k}"][data-scope-target="${target}"]`)
+        ?.focus({ preventScroll: true })
     })
     dialog.addEventListener('keydown', (e) => {
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
@@ -698,7 +728,8 @@ export function startApp(data) {
     validId(a.run) &&
     a.id === a.run + '-' + a.q &&
     typeof a.exam === 'boolean'
-  const validPin = (k, p) => /^\d{3}$/.test(k) && Q[k] && p && typeof p.on === 'boolean' && validTime(p.t)
+  const validPin = (k, p) =>
+    /^\d{3}$/.test(k) && Q[k] && p && typeof p.on === 'boolean' && validTime(p.t)
   function validRun(r, complete = false) {
     if (
       !r ||
@@ -785,7 +816,8 @@ export function startApp(data) {
     current = day(Date.now())
     map = {}
     daily = new Set()
-    for (const q of data) map[q.id] = { n: 0, hits: 0, streak: 0, last: -1, due: 0, fail: false, first: null }
+    for (const q of data)
+      map[q.id] = { n: 0, hits: 0, streak: 0, last: -1, due: 0, fail: false, first: null }
     for (const a of db.log) {
       const q = Q[a.q]
       if (!q) continue
@@ -875,7 +907,7 @@ export function startApp(data) {
 
     // Órbitas reales tipo Saturno: mitad trasera antes de los discos, mitad frontal después.
     let orbitBack = ''
-    let orbitFront = ''
+    let orbitFront
     const primaryBack = 'M136 74A64 22 0 0 0 8 74'
     const primaryFront = 'M8 74A64 22 0 0 0 136 74'
 
@@ -928,12 +960,20 @@ export function startApp(data) {
       ['stats', 'score', 'Progreso']
     ]
       .map(([k, i, l]) =>
-        button(ico(i) + l, 'nav:' + k, view === k ? 'active' : '', view === k ? 'aria-current="page"' : '')
+        button(
+          ico(i) + l,
+          'nav:' + k,
+          view === k ? 'active' : '',
+          view === k ? 'aria-current="page"' : ''
+        )
       )
       .join('')}</nav>`
   // Todas las entradas a una tanda pasan por la misma comprobación de pausa.
   function canReplaceRun() {
-    return !db.run || confirm('Hay una tanda en pausa. ¿Sustituirla? Se conservarán los intentos corregidos.')
+    return (
+      !db.run ||
+      confirm('Hay una tanda en pausa. ¿Sustituirla? Se conservarán los intentos corregidos.')
+    )
   }
   function begin(
     { pool, count = 5, label = 'Repaso', exam = false, random = false, plan = null },
@@ -942,7 +982,15 @@ export function startApp(data) {
     if (!pool.length || !canReplaceRun()) return
     dialog?.close()
     const chosen = exam || random ? mix(pool).slice(0, count) : queue(pool, count)
-    db.run = { list: chosen.map((q) => q.id), i: 0, label, exam, answers: [], started: Date.now(), id: id() }
+    db.run = {
+      list: chosen.map((q) => q.id),
+      i: 0,
+      label,
+      exam,
+      answers: [],
+      started: Date.now(),
+      id: id()
+    }
     if (plan) {
       db.plan = plan
       db.run.plan = plan
@@ -1022,7 +1070,11 @@ export function startApp(data) {
       .trim()
   const catalog = data.map((q) => [
     q,
-    normalize([topics[q.chapter], sectionNames[sectionCode(q)], q.section, q.question, ...q.options].join(' '))
+    normalize(
+      [topics[q.chapter], sectionNames[sectionCode(q)], q.section, q.question, ...q.options].join(
+        ' '
+      )
+    )
   ])
   function items() {
     const term = normalize(query)
@@ -1068,12 +1120,12 @@ export function startApp(data) {
     }
     const pool = activePool()
     const seenInScope = pool.filter(seen)
-    const next = filter === 'due' && seenInScope.length ? Math.min(...seenInScope.map((q) => map[q.id].due)) : 0
+    const next =
+      filter === 'due' && seenInScope.length
+        ? Math.min(...seenInScope.map((q) => map[q.id].due))
+        : 0
     const [title, detail] = {
-      wrong: [
-        'Sin fallos pendientes',
-        'Errores y blancos aparecen aquí hasta que los aciertes.'
-      ],
+      wrong: ['Sin fallos pendientes', 'Errores y blancos aparecen aquí hasta que los aciertes.'],
       due: [
         'Todo al día',
         next
@@ -1262,7 +1314,8 @@ export function startApp(data) {
   }
   // Pregunta, respuestas y corrección
   const letter = (n) => (n < 0 ? 'En blanco' : String.fromCharCode(65 + n))
-  const source = (q) => `<small>Clave oficial · TestQuestions.pdf · p. ${q.id <= 352 ? 75 : 76}</small>`
+  const source = (q) =>
+    `<small>Clave oficial · TestQuestions.pdf · p. ${q.id <= 352 ? 75 : 76}</small>`
   const reason = (q) =>
     `<div class="reason"><b>Por qué</b><p>${esc(q.why)}</p><small>Explicación IA · Tema ${esc(q.ref)}</small></div>`
   function solution(q, v, review = false) {
@@ -1338,7 +1391,13 @@ export function startApp(data) {
       .map((o, j) => {
         const right = j === q.answer,
           chosen = j === v
-        const label = right ? (chosen ? 'Tu respuesta · Correcta' : 'Correcta') : chosen ? 'Tu respuesta' : ''
+        const label = right
+          ? chosen
+            ? 'Tu respuesta · Correcta'
+            : 'Correcta'
+          : chosen
+            ? 'Tu respuesta'
+            : ''
         return `<p class="recap-choice ${right ? 'hit' : chosen ? 'miss' : ''}"><b>${letter(j)}.</b>
     <span>${label ? `<small>${label}</small>` : ''}<span lang="ca">${esc(o)}</span></span>
     ${right ? ico('yes') : chosen ? ico('close') : ''}</p>`
@@ -1374,7 +1433,11 @@ export function startApp(data) {
           ? 'Repetir preguntas en blanco'
           : 'Repetir fallos y blancos'
     const retryBtn = missed
-      ? button(ico('loop') + retry + ' (' + missed + ')', 'redo', prioritizeRetry ? 'primary' : 'secondary-retry')
+      ? button(
+          ico('loop') + retry + ' (' + missed + ')',
+          'redo',
+          prioritizeRetry ? 'primary' : 'secondary-retry'
+        )
       : ''
     const mainButtons = prioritizeRetry ? retryBtn + next : next + retryBtn
     return `<section class="summary"><small>${esc(r.label)} · ${shortDate(day(r.started))}</small>
@@ -1399,8 +1462,11 @@ export function startApp(data) {
       r = db.run
     if (view === 'quiz' && !r) view = 'home'
     const action = keep && document.activeElement?.dataset.a
-    const opened = keep ? [...root.querySelectorAll('details[open][data-q]')].map((d) => d.dataset.q) : []
-    const msg = (!safe ? 'El navegador no permite guardar el progreso. Exporta tus intentos. ' : '') + notice
+    const opened = keep
+      ? [...root.querySelectorAll('details[open][data-q]')].map((d) => d.dataset.q)
+      : []
+    const msg =
+      (!safe ? 'El navegador no permite guardar el progreso. Exporta tus intentos. ' : '') + notice
     const headerHtml = `<header class="top${quiz ? ' quiz-top' : ''}"><div class="identity">${title()}<div class="id-tools">${!quiz ? settingsButton() : ''}${themeButton()}</div></div>${nav()}</header>`
     root.innerHTML =
       (msg ? `<p class="notice" role="status">${esc(msg)}</p>` : '') +
@@ -1415,7 +1481,10 @@ export function startApp(data) {
     mainNode.id = 'contenido'
     mainNode.tabIndex = -1
     if (!quiz || !focusMode)
-      root.insertAdjacentHTML('afterbegin', '<a class="skip" href="#contenido">Saltar al contenido</a>')
+      root.insertAdjacentHTML(
+        'afterbegin',
+        '<a class="skip" href="#contenido">Saltar al contenido</a>'
+      )
     if (direction) mainNode.classList.add(direction)
     if (action)
       [...root.querySelectorAll('button[data-a]')]
@@ -1443,7 +1512,9 @@ export function startApp(data) {
       const url = location.href.split('#')[0] + next
       if (replace) history.replaceState(history.state, '', url)
       else history.pushState(history.state, '', url)
-    } catch {}
+    } catch {
+      /* history unavailable */
+    }
   }
   function navigate(destination, push = true) {
     if (destination !== 'errors') query = ''
@@ -1456,11 +1527,15 @@ export function startApp(data) {
     paintTheme()
     try {
       localStorage.setItem(themeKey, dark ? 'dark' : 'light')
-    } catch {}
+    } catch {
+      /* storage unavailable */
+    }
     const idx = [...root.querySelectorAll('.theme')].indexOf(btn)
     root
       .querySelectorAll('.theme')
-      .forEach((el) => (el.outerHTML = themeButton(el.classList.contains('only-m') ? 'only-m' : '')))
+      .forEach(
+        (el) => (el.outerHTML = themeButton(el.classList.contains('only-m') ? 'only-m' : ''))
+      )
     root.querySelectorAll('.theme')[Math.max(0, idx)]?.focus({ preventScroll: true })
   }
   function toggleFocus() {
@@ -1468,17 +1543,22 @@ export function startApp(data) {
     focusMode = !focusMode
     try {
       localStorage.setItem(focusKey, focusMode ? '1' : '0')
-    } catch {}
+    } catch {
+      /* storage unavailable */
+    }
     // render conserva la acción enfocada. El atajo Z nunca debe robarle Enter a Siguiente.
     render(true)
-    if (scrollY) window.scrollBy(0, root.querySelector('.quiz h1').getBoundingClientRect().top - top)
+    if (scrollY)
+      window.scrollBy(0, root.querySelector('.quiz h1').getBoundingClientRect().top - top)
     root.querySelector('.focus-btn').classList.add('changed')
   }
   function setMockSize(k) {
     qty = k
     try {
       sessionStorage.setItem(qtyKey, String(k))
-    } catch {}
+    } catch {
+      /* storage unavailable */
+    }
     root.querySelectorAll('[data-a^="qty:"]').forEach((el) => {
       const selected = el.dataset.a === 'qty:' + k
       el.classList.toggle('on', selected)
@@ -1502,7 +1582,11 @@ export function startApp(data) {
       const row = btn.closest('details')
       const neighbor = row.nextElementSibling?.dataset.q || row.previousElementSibling?.dataset.q
       render(true)
-      root.querySelector(neighbor ? `details[data-q="${neighbor}"] summary` : '[data-a="filter:pins"]').focus()
+      root
+        .querySelector(
+          neighbor ? `details[data-q="${neighbor}"] summary` : '[data-a="filter:pins"]'
+        )
+        .focus()
       return
     }
     if (view === 'errors' || !safe) return render(true)
@@ -1550,7 +1634,9 @@ export function startApp(data) {
   }
   function exportProgress() {
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ version: 1, log: db.log, pins: db.pins })], { type: 'application/json' })
+      new Blob([JSON.stringify({ version: 1, log: db.log, pins: db.pins })], {
+        type: 'application/json'
+      })
     )
     const el = document.createElement('a')
     el.href = url
@@ -1689,7 +1775,11 @@ export function startApp(data) {
     }
   })
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && current !== day(Date.now()) && !document.querySelector('.builder[open]'))
+    if (
+      !document.hidden &&
+      current !== day(Date.now()) &&
+      !document.querySelector('.builder[open]')
+    )
       render(true)
   })
   // El enlace abre Repaso con la pregunta cerrada. Solo Practicar puede iniciar una tanda.
@@ -1703,7 +1793,9 @@ export function startApp(data) {
     // Al recargar tras salir de Repaso no se vuelve a una búsqueda antigua.
     try {
       history.replaceState(history.state, '', location.href.split('#')[0])
-    } catch {}
+    } catch {
+      /* history unavailable */
+    }
   }
   function openQuestionLink() {
     const number = linkedQuestion()

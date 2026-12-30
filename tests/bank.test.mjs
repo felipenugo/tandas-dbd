@@ -5,11 +5,14 @@ import { readFileSync } from 'node:fs'
 const bank = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'))
 
 test('Every question from 251 to 521 occurs once, in the expected chapter', () => {
-  const ids = bank.map(q => q.id).sort((a,b) => a-b)
-  assert.deepEqual(ids, Array.from({ length: 271 }, (_,i) => i+251))
-  const limits = [272,316,357,399,425,466,521]
+  const ids = bank.map((q) => q.id).sort((a, b) => a - b)
+  assert.deepEqual(
+    ids,
+    Array.from({ length: 271 }, (_, i) => i + 251)
+  )
+  const limits = [272, 316, 357, 399, 425, 466, 521]
   for (const q of bank) {
-    assert.equal(q.chapter, 6 + limits.findIndex(last => q.id <= last))
+    assert.equal(q.chapter, 6 + limits.findIndex((last) => q.id <= last))
     assert.ok(q.section.startsWith(q.chapter + '.'))
   }
 })

@@ -19,7 +19,12 @@ function makeStorage(initial = {}) {
   }
 }
 
-function makeFakeEnv({ hash = '', storage = {}, confirmFn = () => true, nowMs = Date.UTC(2026, 11, 30, 12, 0, 0) } = {}) {
+function makeFakeEnv({
+  hash = '',
+  storage = {},
+  confirmFn = () => true,
+  nowMs = Date.UTC(2026, 11, 30, 12, 0, 0)
+} = {}) {
   const localStorage = makeStorage(storage)
   const sessionStorage = makeStorage()
   const listeners = new Map()
@@ -36,7 +41,10 @@ function makeFakeEnv({ hash = '', storage = {}, confirmFn = () => true, nowMs = 
     return {
       _setFrom(str) {
         set.clear()
-        for (const c of String(str || '').split(/\s+/).filter(Boolean)) set.add(c)
+        for (const c of String(str || '')
+          .split(/\s+/)
+          .filter(Boolean))
+          set.add(c)
       },
       add: (...cs) => {
         cs.forEach((c) => set.add(c))
@@ -82,7 +90,11 @@ function makeFakeEnv({ hash = '', storage = {}, confirmFn = () => true, nowMs = 
       },
       removeEventListener(type, fn) {
         const arr = elListeners.get(type)
-        if (arr) elListeners.set(type, arr.filter((f) => f !== fn))
+        if (arr)
+          elListeners.set(
+            type,
+            arr.filter((f) => f !== fn)
+          )
       },
       dispatch(type, event = {}) {
         const ev = {
@@ -120,7 +132,14 @@ function makeFakeEnv({ hash = '', storage = {}, confirmFn = () => true, nowMs = 
       insertAdjacentHTML(_pos, html) {
         el.innerHTML = html + el.innerHTML
       },
-      getBoundingClientRect: () => ({ top: 0, left: 0, right: 300, bottom: 200, width: 300, height: 200 }),
+      getBoundingClientRect: () => ({
+        top: 0,
+        left: 0,
+        right: 300,
+        bottom: 200,
+        width: 300,
+        height: 200
+      }),
       scrollIntoView() {},
       showModal() {
         el.open = true
@@ -172,8 +191,10 @@ function makeFakeEnv({ hash = '', storage = {}, confirmFn = () => true, nowMs = 
 
   function findAll(html, sel) {
     if (!html) return []
-    if (sel === 'button[data-a]') return parseTagButtons(html).filter((b) => b.dataset.a !== undefined)
-    if (sel === '.scope-grid [role="radio"]') return parseTagButtons(html).filter((b) => b.getAttribute('role') === 'radio')
+    if (sel === 'button[data-a]')
+      return parseTagButtons(html).filter((b) => b.dataset.a !== undefined)
+    if (sel === '.scope-grid [role="radio"]')
+      return parseTagButtons(html).filter((b) => b.getAttribute('role') === 'radio')
     if (sel.startsWith('[data-a="') && sel.endsWith('"]')) {
       const val = sel.slice(9, -2)
       return parseTagButtons(html).filter((b) => b.dataset.a === val)
@@ -182,7 +203,8 @@ function makeFakeEnv({ hash = '', storage = {}, confirmFn = () => true, nowMs = 
       const val = sel.slice(9, -2)
       return parseTagButtons(html).filter((b) => b.dataset.s === val)
     }
-    if (sel === '[data-a^="qty:"]') return parseTagButtons(html).filter((b) => (b.dataset.a || '').startsWith('qty:'))
+    if (sel === '[data-a^="qty:"]')
+      return parseTagButtons(html).filter((b) => (b.dataset.a || '').startsWith('qty:'))
     if (sel === '.theme') return parseTagButtons(html).filter((b) => b.classList.contains('theme'))
     return []
   }
@@ -196,10 +218,13 @@ function makeFakeEnv({ hash = '', storage = {}, confirmFn = () => true, nowMs = 
       return el
     }
     if (sel === '.transfer-status') return makeEl('p', { class: 'transfer-status' })
-    if (sel === '.foot') return Object.assign(makeEl('div', { class: 'foot' }), { offsetHeight: 72 })
-    if (sel === '#feedback') return html.includes('id="feedback"') ? makeEl('div', { id: 'feedback' }) : null
+    if (sel === '.foot')
+      return Object.assign(makeEl('div', { class: 'foot' }), { offsetHeight: 72 })
+    if (sel === '#feedback')
+      return html.includes('id="feedback"') ? makeEl('div', { id: 'feedback' }) : null
     if (sel === '.quiz h1') return html.includes('class="quiz') ? makeEl('h1') : null
-    if (sel === '.focus-btn') return parseTagButtons(html).find((b) => b.classList.contains('focus-btn')) || null
+    if (sel === '.focus-btn')
+      return parseTagButtons(html).find((b) => b.classList.contains('focus-btn')) || null
     const all = findAll(html, sel)
     return all[0] || null
   }
@@ -434,7 +459,14 @@ test('SRS scheduling: 3 spaced hits marks retained, wrong resets streak', () => 
     // qB answered right twice, then wrong on day 4 => streak reset to 0, due on day 5
     { id: `s1run-${qB.id}`, q: qB.id, v: qB.answer, t: d0, run: 's1run', exam: false },
     { id: `s2run-${qB.id}`, q: qB.id, v: qB.answer, t: d0 + 1 * dayMs, run: 's2run', exam: false },
-    { id: `s3run-${qB.id}`, q: qB.id, v: (qB.answer + 1) % qB.options.length, t: d0 + 4 * dayMs, run: 's3run', exam: false }
+    {
+      id: `s3run-${qB.id}`,
+      q: qB.id,
+      v: (qB.answer + 1) % qB.options.length,
+      t: d0 + 4 * dayMs,
+      run: 's3run',
+      exam: false
+    }
   ]
   const env = makeFakeEnv({
     nowMs: d0 + 5 * dayMs,
@@ -454,7 +486,14 @@ test('SRS scheduling: 3 spaced hits marks retained, wrong resets streak', () => 
 test('Corrupted localStorage recovery & v1 import deduplication invariant', async () => {
   const now = Date.UTC(2026, 11, 30, 12, 0, 0)
   const q1 = bank[0]
-  const validEv = { id: `abcde-${q1.id}`, q: q1.id, v: q1.answer, t: now - 5000, run: 'abcde', exam: false }
+  const validEv = {
+    id: `abcde-${q1.id}`,
+    q: q1.id,
+    v: q1.answer,
+    t: now - 5000,
+    run: 'abcde',
+    exam: false
+  }
   const badEv = { id: 'bad', q: 9999, v: 0, t: now, run: 'bad', exam: false }
   const env = makeFakeEnv({
     nowMs: now,
@@ -473,7 +512,14 @@ test('Corrupted localStorage recovery & v1 import deduplication invariant', asyn
 
     // Import same valid event + 1 new event + newer pin toggle off
     const q2 = bank[1]
-    const newEv = { id: `fghij-${q2.id}`, q: q2.id, v: q2.answer, t: now - 2000, run: 'fghij', exam: false }
+    const newEv = {
+      id: `fghij-${q2.id}`,
+      q: q2.id,
+      v: q2.answer,
+      t: now - 2000,
+      run: 'fghij',
+      exam: false
+    }
     const payload = JSON.stringify({
       version: 1,
       log: [validEv, newEv],
