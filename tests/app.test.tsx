@@ -517,14 +517,14 @@ test('Finishing a Mock exam or Practice run that crosses 100 daily questions ope
   )
   first.unmount()
 
-  // Case 2: Mock exam (Simulacro) crossing 95 -> 105 (exam logs all answers on submit)
+  // Case 2: Mock exam (Simulacro) crossing 99 -> 109 (deterministic Fisher-Yates order)
   happyWindow.localStorage.clear()
   happyWindow.localStorage.setItem('tandas.lang', 'es')
-  const examSeedLog: Attempt[] = bank.slice(0, 95).map((q, i) => ({
+  const examSeedLog: Attempt[] = bank.slice(10, 109).map((q, i) => ({
     id: `exam0-${q.id}`,
     q: q.id,
     v: q.answer,
-    t: now - (95 - i) * 1000,
+    t: now - (99 - i) * 1000,
     run: 'exam0',
     exam: false
   }))
@@ -534,23 +534,29 @@ test('Finishing a Mock exam or Practice run that crosses 100 daily questions ope
   )
   happyWindow.location.hash = '#simulacro'
 
-  const second = render(<App questions={bank} />)
-  const qty10 = [...second.container.querySelectorAll('button')].find(
-    (b) => b.textContent?.trim() === '10'
-  )
-  if (qty10) fireEvent.click(qty10)
-  const startExam = [...second.container.querySelectorAll('button')].find((b) =>
-    /Empezar 10 preguntas/.test(b.textContent ?? '')
-  )!
-  fireEvent.click(startExam)
-  for (let i = 0; i < 10; i++) {
-    fireEvent.click(second.container.querySelector('[data-option="0"]')!)
-    const advBtn = [...second.container.querySelectorAll('button')].find((b) =>
-      /Siguiente|Corregir/.test(b.textContent ?? '')
+  const realRandom = Math.random
+  Math.random = () => 0.99
+  try {
+    const second = render(<App questions={bank} />)
+    const qty10 = [...second.container.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === '10'
+    )
+    if (qty10) fireEvent.click(qty10)
+    const startExam = [...second.container.querySelectorAll('button')].find((b) =>
+      /Empezar 10 preguntas/.test(b.textContent ?? '')
     )!
-    fireEvent.click(advBtn)
+    fireEvent.click(startExam)
+    for (let i = 0; i < 10; i++) {
+      fireEvent.click(second.container.querySelector('[data-option="0"]')!)
+      const advBtn = [...second.container.querySelectorAll('button')].find((b) =>
+        /Siguiente|Corregir/.test(b.textContent ?? '')
+      )!
+      fireEvent.click(advBtn)
+    }
+    expect(second.container.querySelector('dialog[open]')?.textContent).toContain(
+      'EXPLAIN (ANALYZE, BUFFERS)'
+    )
+  } finally {
+    Math.random = realRandom
   }
-  expect(second.container.querySelector('dialog[open]')?.textContent).toContain(
-    'EXPLAIN (ANALYZE, BUFFERS)'
-  )
 })

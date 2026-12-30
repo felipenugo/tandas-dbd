@@ -65,7 +65,6 @@ async function buildPages(): Promise<void> {
   const html = rawHtml.replace('./src/main.tsx', './assets/app.js')
   const htmlPath = path.join(distDir, 'index.html')
   await Bun.write(htmlPath, html)
-  await Bun.write(path.join(distDir, '.nojekyll'), '')
 
   const appJsPath = path.join(distDir, 'assets', 'app.js')
   await assertRelativePaths(htmlPath)
@@ -75,7 +74,9 @@ async function buildPages(): Promise<void> {
     assertNoDevTools(await Bun.file(appJsPath).text(), appJsPath)
   }
 
-  console.log('OK: GitHub Pages bundle ready in dist/ (all asset paths relative ./, zero DevTools)')
+  console.log(
+    'OK: Cloudflare Pages bundle ready in dist/ (all asset paths relative ./, zero DevTools)'
+  )
 }
 
 async function buildStandalone(): Promise<void> {
