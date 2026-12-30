@@ -92,9 +92,7 @@ export function SettingsDialog({
     if (!nextLang) return
     i18n.setLanguage(nextLang)
     requestAnimationFrame(() => {
-      dialogRef.current
-        ?.querySelector<HTMLElement>(`[data-lang="${nextLang}"]`)
-        ?.focus({ preventScroll: true })
+      dialogRef.current?.querySelector<HTMLElement>(`[data-lang="${nextLang}"]`)?.focus()
     })
   }
 
@@ -107,9 +105,7 @@ export function SettingsDialog({
     setDraft((prev) => ({ ...prev, mode: nextMode }))
     setEditingDefault(false)
     requestAnimationFrame(() => {
-      dialogRef.current
-        ?.querySelector<HTMLElement>(`[data-mode="${nextMode}"]`)
-        ?.focus({ preventScroll: true })
+      dialogRef.current?.querySelector<HTMLElement>(`[data-mode="${nextMode}"]`)?.focus()
     })
   }
 
@@ -144,6 +140,7 @@ export function SettingsDialog({
                   data-lang={code}
                   lang={code}
                   aria-checked={on}
+                  tabIndex={on ? 0 : -1}
                   className={`min-h-[44px] px-2 rounded-[9px] text-[0.86rem] font-[680] ${
                     on ? 'bg-surface text-blue shadow-sm' : `text-muted ${BTN_HOVER}`
                   }`}
@@ -180,6 +177,7 @@ export function SettingsDialog({
                 role="radio"
                 data-mode={m}
                 aria-checked={active}
+                tabIndex={active ? 0 : -1}
                 className={`min-h-[44px] px-2 rounded-[9px] text-[0.86rem] font-[680] max-[380px]:text-[0.8rem] max-[380px]:px-1 ${
                   active ? 'bg-surface text-blue shadow-sm' : `text-muted ${BTN_HOVER}`
                 }`}
@@ -194,6 +192,12 @@ export function SettingsDialog({
             )
           })}
         </div>
+
+        {draft.mode === 'all' && (
+          <p className="mt-3 mb-0 text-[0.88rem] first-letter:uppercase">
+            {chapterRangeLabel(avail, i18n)}
+          </p>
+        )}
 
         {(draft.mode === 'p1' || draft.mode === 'p2') &&
           (() => {

@@ -44,7 +44,7 @@ export function StatsView({
   const { viewed, total, retained, hits, attempts } = totalsFor(pool)
   const remaining = total - viewed
   const ratio = total ? (100 * viewed) / total : 0
-  const percent = String(percentageLabel(viewed, total)).replace('&gt;', '>').replace('&lt;', '<')
+  const percent = percentageLabel(viewed, total)
   const caption = remaining
     ? i18n.t('stats.remaining', { count: remaining })
     : i18n.t('stats.bankDone')
@@ -67,14 +67,14 @@ export function StatsView({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-[22px] min-[961px]:[@media(max-height:940px)]:mb-[18px] min-[961px]:[@media(max-height:840px)]:mb-3.5 max-[780px]:mb-4 max-[780px]:gap-2">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-[22px] min-[961px]:[@media(max-height:940px)]:mb-[18px] min-[961px]:[@media(max-height:840px)]:mb-3.5 max-[781px]:mb-4 max-[781px]:gap-2">
         <h1 className="m-0 max-[500px]:text-[1.85rem]">{i18n.t('stats.title')}</h1>
         <div className="flex items-center gap-2 flex-wrap">
-          {info.isPartial && <ScopePill info={info} onOpen={onOpenSettings} />}
+          <ScopePill info={info} onOpen={onOpenSettings} />
           {hasLast && (
             <button
               type="button"
-              className={`${BTN_LIGHT} text-blue scroll-my-[84px] max-[780px]:py-[7px] max-[780px]:px-2.5 max-[780px]:text-[0.85rem] max-[780px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-[0.8rem] max-[380px]:[&_svg]:hidden`}
+              className={`${BTN_LIGHT} text-blue scroll-my-[84px] max-[781px]:py-[7px] max-[781px]:px-2.5 max-[781px]:text-[0.85rem] max-[781px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-[0.8rem] max-[380px]:[&_svg]:hidden`}
               onClick={onOpenLast}
             >
               <Icon name="book" />
@@ -85,12 +85,12 @@ export function StatsView({
       </div>
 
       <section
-        className="text-white bg-overview-bg rounded-[22px] py-8 px-[clamp(24px,3vw,40px)] grid grid-cols-[1.55fr_1fr_1.15fr] items-center min-[781px]:max-[960px]:grid-cols-[1.5fr_0.95fr_1fr] min-[781px]:max-[960px]:py-[26px] min-[781px]:max-[960px]:px-5 min-[961px]:[@media(max-height:940px)]:py-[26px] min-[961px]:[@media(max-height:840px)]:py-5 max-[780px]:grid-cols-2 max-[780px]:p-[22px] max-[780px]:rounded-[18px] max-[780px]:items-stretch max-[380px]:p-4"
+        className="text-white bg-overview-bg rounded-[22px] py-8 px-[clamp(24px,3vw,40px)] grid grid-cols-[1.55fr_1fr_1.15fr] items-center min-[781px]:max-[960px]:grid-cols-[1.5fr_0.95fr_1fr] min-[781px]:max-[960px]:py-[26px] min-[781px]:max-[960px]:px-5 min-[961px]:[@media(max-height:940px)]:py-[26px] min-[961px]:[@media(max-height:840px)]:py-5 max-[781px]:grid-cols-2 max-[781px]:p-[22px] max-[781px]:rounded-[18px] max-[781px]:items-stretch max-[380px]:p-4"
         aria-label={i18n.t('stats.overviewAria', { range })}
       >
-        <div className="flex items-center gap-[clamp(16px,1.8vw,25px)] max-[780px]:col-span-full max-[780px]:gap-[22px] max-[780px]:pb-[18px] max-[780px]:mb-[18px] max-[780px]:border-b max-[780px]:border-[#445d7e] max-[380px]:gap-3.5">
+        <div className="flex items-center gap-[clamp(16px,1.8vw,25px)] max-[781px]:col-span-full max-[781px]:gap-[22px] max-[781px]:pb-[18px] max-[781px]:mb-[18px] max-[781px]:border-b max-[781px]:border-[#445d7e] max-[380px]:gap-3.5">
           <div
-            className="w-[clamp(92px,9vw,116px)] relative grid place-items-center flex-none min-[961px]:[@media(max-height:940px)]:w-[104px] min-[961px]:[@media(max-height:840px)]:w-24 max-[780px]:w-[84px] max-[380px]:w-[74px]"
+            className="w-[clamp(92px,9vw,116px)] relative grid place-items-center flex-none min-[961px]:[@media(max-height:940px)]:w-[104px] min-[961px]:[@media(max-height:840px)]:w-24 max-[781px]:w-[84px] max-[380px]:w-[74px]"
             aria-hidden="true"
           >
             <svg viewBox="0 0 100 100" fill="none" strokeWidth="8" className="w-full h-auto block">
@@ -112,8 +112,8 @@ export function StatsView({
               <span className="text-[0.65em] ml-0.5">%</span>
             </strong>
           </div>
-          <div className="flex flex-col items-start gap-1.5 min-w-0 max-[780px]:gap-[5px]">
-            <span className="text-[1rem] font-[680] leading-[1.3] min-[781px]:max-[960px]:text-[0.95rem] max-[780px]:text-[0.91rem]">
+          <div className="flex flex-col items-start gap-1.5 min-w-0 max-[781px]:gap-[5px]">
+            <span className="text-[1rem] font-[680] leading-[1.3] min-[781px]:max-[960px]:text-[0.95rem] max-[781px]:text-[0.91rem]">
               {i18n.t('stats.viewedLabel')}
             </span>
             <b className="text-[clamp(2.35rem,3.8vw,3.28rem)] leading-[1.12] tracking-[-0.04em] font-[760] whitespace-nowrap min-[961px]:[@media(max-height:840px)]:text-[2.7rem] max-[380px]:text-[2rem]">
@@ -123,20 +123,20 @@ export function StatsView({
                 / {total}
               </span>
             </b>
-            <small className="text-[#c8d8ee] min-[781px]:max-[960px]:text-[0.8rem] max-[780px]:text-[0.8rem] max-[380px]:text-[0.77rem]">
+            <small className="text-[#c8d8ee] min-[781px]:max-[960px]:text-[0.8rem] max-[781px]:text-[0.8rem] max-[380px]:text-[0.77rem]">
               {label} · {caption}
             </small>
           </div>
         </div>
 
-        <div className="flex flex-col items-start gap-1.5 min-w-0 border-l border-[#445d7e] pl-[clamp(24px,3vw,46px)] min-[781px]:max-[960px]:pl-[18px] min-[781px]:max-[960px]:pr-1 max-[780px]:border-0 max-[780px]:p-0 max-[780px]:pr-3 max-[780px]:gap-[5px]">
-          <span className="text-[1rem] font-[680] leading-[1.3] min-[781px]:max-[960px]:text-[0.95rem] max-[780px]:text-[0.91rem]">
+        <div className="flex flex-col items-start gap-1.5 min-w-0 border-l border-[#445d7e] pl-[clamp(24px,3vw,46px)] min-[781px]:max-[960px]:pl-[18px] min-[781px]:max-[960px]:pr-1 max-[781px]:border-0 max-[781px]:p-0 max-[781px]:pr-3 max-[781px]:gap-[5px]">
+          <span className="text-[1rem] font-[680] leading-[1.3] min-[781px]:max-[960px]:text-[0.95rem] max-[781px]:text-[0.91rem]">
             {i18n.t('stats.accuracyLabel')}
           </span>
-          <b className="text-[clamp(2.35rem,3.8vw,3.28rem)] leading-[1.12] tracking-[-0.04em] font-[760] whitespace-nowrap min-[961px]:[@media(max-height:840px)]:text-[2.7rem] max-[780px]:text-[1.95rem] max-[380px]:text-[2rem]">
+          <b className="text-[clamp(2.35rem,3.8vw,3.28rem)] leading-[1.12] tracking-[-0.04em] font-[760] whitespace-nowrap min-[961px]:[@media(max-height:840px)]:text-[2.7rem] max-[781px]:text-[1.95rem] max-[380px]:text-[2rem]">
             {pct(hits, attempts)}
           </b>
-          <small className="text-[#c8d8ee] min-[781px]:max-[960px]:text-[0.8rem] max-[780px]:text-[0.8rem] max-[380px]:text-[0.77rem]">
+          <small className="text-[#c8d8ee] min-[781px]:max-[960px]:text-[0.8rem] max-[781px]:text-[0.8rem] max-[380px]:text-[0.77rem]">
             {attempts
               ? i18n.t('stats.accuracySub', {
                   hits,
@@ -146,25 +146,25 @@ export function StatsView({
           </small>
         </div>
 
-        <div className="flex flex-col items-start gap-1.5 min-w-0 border-l border-[#445d7e] pl-[clamp(24px,3vw,46px)] min-[781px]:max-[960px]:pl-[18px] min-[781px]:max-[960px]:pr-1 max-[780px]:p-0 max-[780px]:pl-4 max-[780px]:gap-[5px]">
-          <span className="text-[1rem] font-[680] leading-[1.3] min-[781px]:max-[960px]:text-[0.95rem] max-[780px]:text-[0.91rem]">
+        <div className="flex flex-col items-start gap-1.5 min-w-0 border-l border-[#445d7e] pl-[clamp(24px,3vw,46px)] min-[781px]:max-[960px]:pl-[18px] min-[781px]:max-[960px]:pr-1 max-[781px]:p-0 max-[781px]:pl-4 max-[781px]:gap-[5px]">
+          <span className="text-[1rem] font-[680] leading-[1.3] min-[781px]:max-[960px]:text-[0.95rem] max-[781px]:text-[0.91rem]">
             {i18n.t('stats.retainedLabel')}
           </span>
-          <b className="text-[clamp(2.35rem,3.8vw,3.28rem)] leading-[1.12] tracking-[-0.04em] font-[760] whitespace-nowrap min-[961px]:[@media(max-height:840px)]:text-[2.7rem] max-[780px]:text-[1.95rem] max-[380px]:text-[2rem]">
+          <b className="text-[clamp(2.35rem,3.8vw,3.28rem)] leading-[1.12] tracking-[-0.04em] font-[760] whitespace-nowrap min-[961px]:[@media(max-height:840px)]:text-[2.7rem] max-[781px]:text-[1.95rem] max-[380px]:text-[2rem]">
             {retained}
           </b>
-          <small className="text-[#c8d8ee] min-[781px]:max-[960px]:text-[0.8rem] max-[780px]:text-[0.8rem] max-[380px]:text-[0.77rem]">
+          <small className="text-[#c8d8ee] min-[781px]:max-[960px]:text-[0.8rem] max-[781px]:text-[0.8rem] max-[380px]:text-[0.77rem]">
             {i18n.t('stats.retainedSub')}
           </small>
         </div>
       </section>
 
-      <div className="grid grid-cols-[minmax(0,1.9fr)_minmax(292px,1fr)] gap-[clamp(32px,4.4vw,60px)] mt-9 mb-2.5 min-[781px]:max-[960px]:gap-7 min-[781px]:max-[960px]:grid-cols-[minmax(0,1fr)_270px] min-[961px]:[@media(max-height:940px)]:mt-[30px] min-[961px]:[@media(max-height:840px)]:mt-6 max-[780px]:block max-[780px]:mt-7 max-[780px]:mb-0">
+      <div className="grid grid-cols-[minmax(0,1.9fr)_minmax(292px,1fr)] gap-[clamp(32px,4.4vw,60px)] mt-9 mb-2.5 min-[781px]:max-[960px]:gap-7 min-[781px]:max-[960px]:grid-cols-[minmax(0,1fr)_270px] min-[961px]:[@media(max-height:940px)]:mt-[30px] min-[961px]:[@media(max-height:840px)]:mt-6 max-[781px]:block max-[781px]:mt-7 max-[781px]:mb-0">
         <section className="min-w-0">
-          <h2 id="topics-title" className="m-0 text-[1.32rem] max-[780px]:text-[1.2rem]">
+          <h2 id="topics-title" className="m-0 text-[1.32rem] max-[781px]:text-[1.2rem]">
             {i18n.t('stats.byTopicTitle')}
           </h2>
-          <p className="mt-2 mb-3.5 text-[0.95rem] leading-[1.6] min-[961px]:[@media(max-height:840px)]:mt-1.5 min-[961px]:[@media(max-height:840px)]:mb-2.5 max-[780px]:text-[0.9rem]">
+          <p className="mt-2 mb-3.5 text-[0.95rem] leading-[1.6] min-[961px]:[@media(max-height:840px)]:mt-1.5 min-[961px]:[@media(max-height:840px)]:mb-2.5 max-[781px]:text-[0.9rem]">
             {i18n.t('stats.byTopicHint')}
           </p>
           <table aria-labelledby="topics-title" className="max-[365px]:text-[0.85rem]">
@@ -172,26 +172,26 @@ export function StatsView({
               <tr>
                 <th
                   scope="col"
-                  className="py-2.5 min-[961px]:[@media(max-height:840px)]:py-2 max-[780px]:text-[0.79rem] max-[500px]:w-[51%] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
+                  className="py-2.5 min-[961px]:[@media(max-height:840px)]:py-2 max-[781px]:text-[0.79rem] max-[500px]:w-[51%] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
                 >
                   {i18n.t('stats.colTopic')}
                 </th>
                 <th
                   scope="col"
-                  className="py-2.5 min-[961px]:[@media(max-height:840px)]:py-2 max-[780px]:text-[0.79rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
+                  className="py-2.5 min-[961px]:[@media(max-height:840px)]:py-2 max-[781px]:text-[0.79rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
                 >
                   {i18n.t('stats.colViewed')}
                 </th>
                 <th
                   scope="col"
-                  className="py-2.5 min-[961px]:[@media(max-height:840px)]:py-2 max-[780px]:text-[0.79rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
+                  className="py-2.5 min-[961px]:[@media(max-height:840px)]:py-2 max-[781px]:text-[0.79rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
                 >
                   {i18n.t('stats.colAccuracy')}
                 </th>
                 <th
                   scope="col"
                   aria-label={i18n.t('stats.colRetainedFull')}
-                  className="py-2.5 pr-0 min-[961px]:[@media(max-height:840px)]:py-2 max-[780px]:text-[0.79rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
+                  className="py-2.5 pr-0 min-[961px]:[@media(max-height:840px)]:py-2 max-[781px]:text-[0.79rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5"
                 >
                   {i18n.t('stats.colRetainedPrefix')}
                   <span className="min-[781px]:max-[960px]:hidden max-[500px]:hidden">
@@ -212,21 +212,21 @@ export function StatsView({
                     <th scope="row" className="p-0">
                       <button
                         type="button"
-                        className={`w-full py-2.5 pr-1.5 pl-0 justify-start gap-[11px] text-left leading-[1.35] text-[0.94rem] min-h-[59px] font-[670] scroll-my-[84px] min-[781px]:max-[960px]:text-[0.88rem] min-[781px]:max-[960px]:gap-1.5 min-[961px]:[@media(max-height:940px)]:min-h-[54px] min-[961px]:[@media(max-height:940px)]:py-2 min-[961px]:[@media(max-height:840px)]:min-h-[49px] min-[961px]:[@media(max-height:840px)]:py-1.5 max-[780px]:text-[0.88rem] max-[780px]:gap-[7px] max-[780px]:min-h-[56px] max-[380px]:text-[0.83rem] ${BTN_HOVER}`}
+                        className={`w-full py-2.5 pr-1.5 pl-0 justify-start gap-[11px] text-left leading-[1.35] text-[0.94rem] min-h-[59px] font-[670] scroll-my-[84px] min-[781px]:max-[960px]:text-[0.88rem] min-[781px]:max-[960px]:gap-1.5 min-[961px]:[@media(max-height:940px)]:min-h-[54px] min-[961px]:[@media(max-height:940px)]:py-2 min-[961px]:[@media(max-height:840px)]:min-h-[49px] min-[961px]:[@media(max-height:840px)]:py-1.5 max-[781px]:text-[0.88rem] max-[781px]:gap-[7px] max-[781px]:min-h-[56px] max-[380px]:text-[0.83rem] ${BTN_HOVER}`}
                         aria-haspopup="dialog"
                         aria-description={i18n.t('stats.topicDesc')}
                         onClick={() => onOpenChapter(k)}
                       >
-                        <span className="grid place-items-center text-blue bg-blue-soft dark:bg-[#233f69] min-w-[32px] h-8 rounded-[9px] text-[0.82rem] font-[740] max-[780px]:min-w-[27px] max-[780px]:h-7 max-[780px]:text-[0.75rem] max-[380px]:hidden">
+                        <span className="grid place-items-center text-blue bg-blue-soft dark:bg-[#233f69] min-w-[32px] h-8 rounded-[9px] text-[0.82rem] font-[740] max-[781px]:min-w-[27px] max-[781px]:h-7 max-[781px]:text-[0.75rem] max-[380px]:hidden">
                           {String(k).padStart(2, '0')}
                         </span>
                         <span>{i18n.topicName(k)}</span>
                       </button>
                     </th>
-                    <td className="font-[650] py-3 min-[781px]:max-[960px]:text-[0.88rem] min-[961px]:[@media(max-height:840px)]:py-2 max-[780px]:text-[0.875rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5">
-                      <div className="flex items-center justify-end gap-2.5 whitespace-nowrap max-[780px]:flex-col-reverse max-[780px]:gap-1.5 max-[780px]:items-end">
+                    <td className="font-[650] py-3 min-[781px]:max-[960px]:text-[0.88rem] min-[961px]:[@media(max-height:840px)]:py-2 max-[781px]:text-[0.875rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5">
+                      <div className="flex items-center justify-end gap-2.5 whitespace-nowrap max-[781px]:flex-col-reverse max-[781px]:gap-1.5 max-[781px]:items-end">
                         <span
-                          className={`${TRACK} w-[clamp(54px,6.6vw,92px)] h-1.5 mr-auto min-[781px]:max-[960px]:hidden max-[780px]:w-[46px] max-[780px]:h-1 max-[780px]:m-0`}
+                          className={`${TRACK} w-[clamp(54px,6.6vw,92px)] h-1.5 mr-auto min-[781px]:max-[960px]:hidden max-[781px]:w-[46px] max-[781px]:h-1 max-[781px]:m-0`}
                           aria-hidden="true"
                         >
                           <i
@@ -237,10 +237,10 @@ export function StatsView({
                         {row.viewed}/{row.total}
                       </div>
                     </td>
-                    <td className="font-[650] py-3 min-[781px]:max-[960px]:text-[0.88rem] min-[961px]:[@media(max-height:840px)]:py-2 max-[780px]:text-[0.875rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5">
+                    <td className="font-[650] py-3 min-[781px]:max-[960px]:text-[0.88rem] min-[961px]:[@media(max-height:840px)]:py-2 max-[781px]:text-[0.875rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5">
                       {pct(row.hits, row.attempts)}
                     </td>
-                    <td className="font-[650] py-3 pr-0 min-[781px]:max-[960px]:text-[0.88rem] min-[961px]:[@media(max-height:840px)]:py-2 max-[780px]:text-[0.875rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5">
+                    <td className="font-[650] py-3 pr-0 min-[781px]:max-[960px]:text-[0.88rem] min-[961px]:[@media(max-height:840px)]:py-2 max-[781px]:text-[0.875rem] max-[380px]:text-[0.78rem] max-[380px]:px-0.5">
                       {row.retained}
                     </td>
                   </tr>
@@ -250,14 +250,14 @@ export function StatsView({
           </table>
         </section>
 
-        <div className="max-[780px]:mt-[30px]">
+        <div className="max-[781px]:mt-[30px]">
           <section className="min-w-0">
-            <h2 className="m-0 text-[1.32rem] max-[780px]:text-[1.2rem]">
+            <h2 className="m-0 text-[1.32rem] max-[781px]:text-[1.2rem]">
               {i18n.t('stats.recentExamsTitle')}
             </h2>
             {!recentExams.length ? (
               <>
-                <p className="mt-2 mb-3.5 text-[0.95rem] leading-[1.6] max-[780px]:text-[0.9rem]">
+                <p className="mt-2 mb-3.5 text-[0.95rem] leading-[1.6] max-[781px]:text-[0.9rem]">
                   {i18n.t('stats.recentExamsEmpty')}
                 </p>
                 <button
@@ -309,10 +309,10 @@ export function StatsView({
           </section>
 
           <section className="min-w-0 mt-[30px] min-[961px]:[@media(max-height:840px)]:mt-6">
-            <h2 className="m-0 text-[1.32rem] max-[780px]:text-[1.2rem]">
+            <h2 className="m-0 text-[1.32rem] max-[781px]:text-[1.2rem]">
               {i18n.t('stats.syncTitle')}
             </h2>
-            <p className="mt-2 mb-3.5 text-[0.95rem] leading-[1.6] max-[780px]:text-[0.9rem]">
+            <p className="mt-2 mb-3.5 text-[0.95rem] leading-[1.6] max-[781px]:text-[0.9rem]">
               {i18n.t('stats.syncBody')}
             </p>
             <div className="flex items-center justify-between gap-3 my-3">

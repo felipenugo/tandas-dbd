@@ -6,6 +6,16 @@
     "title": "Tandas · DBD",
     "description": "Tandas DBD by Felipe Núñez. Practice by topic, review mistakes, and run mock exams for Database Design (FIB-UPC)."
   },
+  "recovery": {
+    "missingTitle": "Page not found",
+    "home": "Go home",
+    "bankTitle": "Could not load the questions",
+    "bankBody": "Check your connection.",
+    "crashTitle": "Something went wrong",
+    "crashBody": "Your saved progress is still in this browser.",
+    "reload": "Reload page",
+    "translation": "Translation unavailable. Questions are in Catalan and explanations in Spanish."
+  },
   "common": {
     "close": "Close",
     "skip": "Skip to content",
@@ -142,7 +152,7 @@
     "edited": "Edited",
     "partialNoTopics": "no topics available",
     "hideEdit": "Hide editor",
-    "editDefault": "Edit defaults",
+    "editDefault": "Edit topics",
     "editHint": "Adjust topics if the syllabus changes.",
     "restoreOfficial": "Restore official guide",
     "visibleTopics": "Visible topics",

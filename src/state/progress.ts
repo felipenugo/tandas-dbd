@@ -9,6 +9,8 @@ import type {
 } from '../types.ts'
 import { day, mix } from '../utils/format.ts'
 
+export const BRASA_THRESHOLD = 100
+
 const INTERVALS = [1, 3, 7, 14] as const
 
 export function getEntry(map: ProgressMap, qid: number): ProgressEntry {
@@ -35,6 +37,7 @@ export function computeProgress(
   const activeSet = new Set(activeChapterList)
   const map: ProgressMap = {}
   const daily = new Set<number>()
+  const allDaily = new Set<number>()
   for (const q of data) {
     map[q.id] = { n: 0, hits: 0, streak: 0, last: -1, due: 0, fail: false, first: null }
   }
@@ -45,7 +48,10 @@ export function computeProgress(
     if (!s) continue
     const d = day(a.t)
     const ok = a.v === q.answer
-    if (activeSet.has(q.chapter) && d === nowDay) daily.add(q.id)
+    if (d === nowDay) {
+      allDaily.add(q.id)
+      if (activeSet.has(q.chapter)) daily.add(q.id)
+    }
     if (!s.n) s.first = d
     s.n++
     s.hits += Number(ok)
@@ -61,7 +67,7 @@ export function computeProgress(
     s.last = d
     s.choice = a.v
   }
-  return { map, daily, current: nowDay }
+  return { map, daily, allDaily, current: nowDay }
 }
 
 export const isDue = (q: Question, map: ProgressMap, current: number): boolean => {
@@ -129,7 +135,7 @@ export function countDaily(
 }
 
 export function loadStage(count: number, goal = 30): LoadStage {
-  if (count >= 100) return 'legend'
+  if (count >= BRASA_THRESHOLD) return 'legend'
   if (count >= 75) return 'critical'
   if (count >= 50) return 'overload'
   if (count >= goal) return 'goal'

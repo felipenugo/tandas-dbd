@@ -40,11 +40,11 @@ function isScopeMode(value: unknown): value is ScopeMode {
 export function loadScope(
   availableChapters: readonly number[],
   hasP1: boolean,
-  storage: Pick<Storage, 'getItem'> = globalThis.localStorage
+  storage?: Pick<Storage, 'getItem'>
 ): ScopeConfig {
   const scope = createDefaultScope(availableChapters)
   try {
-    const raw = storage.getItem(SCOPE_KEY)
+    const raw = (storage ?? globalThis.localStorage).getItem(SCOPE_KEY)
     const rawScope: unknown = raw ? JSON.parse(raw) : null
     if (rawScope && typeof rawScope === 'object' && !Array.isArray(rawScope)) {
       const obj = rawScope as Record<string, unknown>
@@ -66,12 +66,9 @@ export function loadScope(
   return scope
 }
 
-export function saveScope(
-  scope: ScopeConfig,
-  storage: Pick<Storage, 'setItem'> = globalThis.localStorage
-): void {
+export function saveScope(scope: ScopeConfig, storage?: Pick<Storage, 'setItem'>): void {
   try {
-    storage.setItem(SCOPE_KEY, JSON.stringify(scope))
+    ;(storage ?? globalThis.localStorage).setItem(SCOPE_KEY, JSON.stringify(scope))
   } catch {
     /* storage unavailable */
   }
@@ -125,7 +122,6 @@ export function scopeSummary(
     name: names[scope.mode],
     short: shorts[scope.mode],
     range: compactRange(activeList, i18n),
-    rangeText: chapterRangeLabel(activeList, i18n),
-    isPartial: scope.mode !== 'all'
+    rangeText: chapterRangeLabel(activeList, i18n)
   }
 }

@@ -6,6 +6,16 @@
     "title": "Tandas · DBD",
     "description": "Tandas DBD de Felipe Núñez. Practica por temas, repasa fallos y prepara simulacros de Disseny de Bases de Dades."
   },
+  "recovery": {
+    "missingTitle": "Página no encontrada",
+    "home": "Volver al inicio",
+    "bankTitle": "No se han podido cargar las preguntas",
+    "bankBody": "Comprueba tu conexión.",
+    "crashTitle": "Algo ha fallado",
+    "crashBody": "El progreso guardado sigue en este navegador.",
+    "reload": "Recargar página",
+    "translation": "Traducción no disponible. Preguntas en catalán y explicaciones en español."
+  },
   "common": {
     "close": "Cerrar",
     "skip": "Saltar al contenido",
@@ -142,7 +152,7 @@
     "edited": "Editado",
     "partialNoTopics": "sin temas disponibles",
     "hideEdit": "Ocultar edición",
-    "editDefault": "Editar por defecto",
+    "editDefault": "Editar temas",
     "editHint": "Adapta los temas si cambia la guía.",
     "restoreOfficial": "Restaurar guía oficial",
     "visibleTopics": "Temas visibles",

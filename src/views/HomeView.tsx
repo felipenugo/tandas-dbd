@@ -2,7 +2,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx'
 import { Icon, SlidersIcon, StackSvg } from '../components/Icons.tsx'
 import { ScopePill } from '../components/Shell.tsx'
 import { BTN_HOVER, BTN_PRIMARY, SUBHEAD, TRACK } from '../components/ui.ts'
-import { getEntry, loadStage } from '../state/progress.ts'
+import { BRASA_THRESHOLD, getEntry, loadStage } from '../state/progress.ts'
 import { chapterRangeLabel } from '../state/scope.ts'
 import type { ProgressMap, Question, QuizRun, ReviewFilter, ScopeSummary } from '../types.ts'
 
@@ -11,6 +11,7 @@ export function HomeView({
   activeChapters,
   goal,
   daily,
+  allDailyCount,
   map,
   run,
   info,
@@ -30,6 +31,7 @@ export function HomeView({
   activeChapters: readonly number[]
   goal: number
   daily: ReadonlySet<number>
+  allDailyCount: number
   map: ProgressMap
   run: QuizRun | null
   info: ScopeSummary
@@ -50,7 +52,7 @@ export function HomeView({
   const count = ids.length
   const h = ids.filter((k) => !getEntry(map, k).fail).length
   const left = pool.filter((q) => !isSeen(q)).length
-  const stage = loadStage(count, goal)
+  const stage = allDailyCount >= BRASA_THRESHOLD ? 'legend' : loadStage(count, goal)
   const groupsCount = Math.ceil(goal / 5)
   const todayLabel = i18n.formatDate(Date.now(), {
     weekday: 'short',
@@ -65,10 +67,10 @@ export function HomeView({
       })
 
   return (
-    <div className="grid grid-cols-2 gap-(--home-gap) max-[780px]:block">
+    <div className="grid grid-cols-2 gap-(--home-gap) max-[781px]:block">
       <section className="min-w-0">
         <div
-          className={`hero${stage !== 'normal' ? ' ' + stage : ''} bg-hero-bg text-white p-[clamp(24px,3vw,34px)] rounded-[24px] min-[781px]:[@media(max-height:840px)]:py-6 max-[780px]:rounded-[18px] max-[780px]:p-[22px] max-[365px]:p-[17px]`}
+          className={`hero${stage !== 'normal' ? ' ' + stage : ''} bg-hero-bg text-white p-[clamp(24px,3vw,34px)] rounded-[24px] min-[781px]:[@media(max-height:840px)]:py-6 max-[781px]:rounded-[18px] max-[781px]:p-[22px] max-[365px]:p-[17px]`}
         >
           <div className={SUBHEAD}>
             <b>{i18n.t('home.goalTitle')}</b>
@@ -84,12 +86,14 @@ export function HomeView({
                 type="button"
                 className="stack-btn"
                 data-a="easter-egg"
-                aria-label={i18n.t('easter.inspectAria')}
+                aria-label={
+                  i18n.t('easter.inspectAria') + ' · ' + i18n.plural('question', allDailyCount)
+                }
                 title={i18n.t('easter.inspectAria')}
                 aria-haspopup="dialog"
                 onClick={onOpenEaster}
               >
-                <StackSvg count={count} goal={goal} className="w-full max-w-none block" />
+                <StackSvg count={allDailyCount} goal={goal} className="w-full max-w-none block" />
               </button>
             ) : (
               <StackSvg count={count} goal={goal} />
@@ -114,7 +118,7 @@ export function HomeView({
                     return (
                       <i
                         key={j}
-                        className={`flex-1 h-[25px] rounded-[3px] max-[780px]:h-[21px] ${state}`}
+                        className={`flex-1 h-[25px] rounded-[3px] max-[781px]:h-[21px] ${state}`}
                       />
                     )
                   })}
@@ -122,10 +126,10 @@ export function HomeView({
               )
             })}
           </div>
-          <p className="text-[#dbe5f6] max-[780px]:text-[0.94rem]">{statusLine}</p>
+          <p className="text-[#dbe5f6] max-[781px]:text-[0.94rem]">{statusLine}</p>
           <button
             type="button"
-            className={`${BTN_PRIMARY} mt-5 font-[780] min-h-[56px] min-[781px]:[@media(max-height:840px)]:mt-2 max-[780px]:mt-3 max-[450px]:text-[1rem]`}
+            className={`${BTN_PRIMARY} mt-5 font-[780] min-h-[56px] min-[781px]:[@media(max-height:840px)]:mt-2 max-[781px]:mt-3 max-[450px]:text-[1rem]`}
             onClick={run ? onResume : onStartDaily}
           >
             <Icon name="play" filled />
@@ -161,10 +165,10 @@ export function HomeView({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 mt-4 max-[780px]:gap-[9px]">
+        <div className="flex items-center justify-between gap-3 mt-4 max-[781px]:gap-[9px]">
           <button
             type="button"
-            className={`flex-1 border border-line bg-surface text-left justify-start gap-3 p-3.5 leading-[1.5] [&_svg]:text-blue min-[781px]:[@media(max-height:840px)]:py-2.5 max-[780px]:py-3 max-[780px]:px-1.5 max-[780px]:gap-2 max-[450px]:text-[0.93rem] max-[365px]:[&_svg]:hidden ${BTN_HOVER}`}
+            className={`flex-1 border border-line bg-surface text-left justify-start gap-3 p-3.5 leading-[1.5] [&_svg]:text-blue min-[781px]:[@media(max-height:840px)]:py-2.5 max-[781px]:py-3 max-[781px]:px-1.5 max-[781px]:gap-2 max-[450px]:text-[0.93rem] max-[365px]:[&_svg]:hidden ${BTN_HOVER}`}
             onClick={() => onOpenFilter('due')}
           >
             <Icon name="loop" />
@@ -177,7 +181,7 @@ export function HomeView({
           </button>
           <button
             type="button"
-            className={`flex-1 border border-line bg-surface text-left justify-start gap-3 p-3.5 leading-[1.5] [&_svg]:text-blue min-[781px]:[@media(max-height:840px)]:py-2.5 max-[780px]:py-3 max-[780px]:px-1.5 max-[780px]:gap-2 max-[450px]:text-[0.93rem] max-[365px]:[&_svg]:hidden ${BTN_HOVER}`}
+            className={`flex-1 border border-line bg-surface text-left justify-start gap-3 p-3.5 leading-[1.5] [&_svg]:text-blue min-[781px]:[@media(max-height:840px)]:py-2.5 max-[781px]:py-3 max-[781px]:px-1.5 max-[781px]:gap-2 max-[450px]:text-[0.93rem] max-[365px]:[&_svg]:hidden ${BTN_HOVER}`}
             onClick={() => onOpenFilter('pins')}
           >
             <Icon name="pin" />
@@ -190,26 +194,20 @@ export function HomeView({
           </button>
         </div>
 
-        <div className="mt-7 max-w-[55ch] text-muted min-[781px]:[@media(max-height:840px)]:mt-[19px] max-[780px]:mt-6">
-          <h2 className="text-ink max-[780px]:mt-0 max-[780px]:mb-[3px]">
+        <div className="mt-7 max-w-[55ch] text-muted min-[781px]:[@media(max-height:840px)]:mt-[19px] max-[781px]:mt-6">
+          <h2 className="text-ink max-[781px]:mt-0 max-[781px]:mb-[3px]">
             {i18n.t('home.seenHeading', { seen: pool.length - left, total: pool.length })}
           </h2>
-          <p className="max-[780px]:m-0 max-[450px]:text-[0.95rem]">
+          <p className="max-[781px]:m-0 max-[450px]:text-[0.95rem]">
             {left ? i18n.t('home.seenOngoing') : i18n.t('home.seenDone')}
           </p>
         </div>
       </section>
 
-      <section className="min-w-0 max-[780px]:mt-[26px]">
+      <section className="min-w-0 max-[781px]:mt-[26px]">
         <div className={SUBHEAD}>
           <h2 className="m-0 max-[365px]:text-[1.04rem]">{i18n.t('home.topicsTitle')}</h2>
-          {info.isPartial ? (
-            <ScopePill info={info} onOpen={onOpenSettings} />
-          ) : (
-            <span className="text-[0.875rem] text-muted max-[365px]:text-[0.8rem]">
-              {i18n.t('home.topicsLegend')}
-            </span>
-          )}
+          <ScopePill info={info} onOpen={onOpenSettings} />
         </div>
         {activeChapters.map((k) => {
           const all = chapterQuestions.get(k) ?? []
@@ -219,7 +217,7 @@ export function HomeView({
             <button
               key={k}
               type="button"
-              className={`font-[740] flex gap-3.5 py-4 px-2.5 -mx-2.5 w-[calc(100%+20px)] border-b border-line rounded-[12px] text-left justify-start leading-[1.32] max-[780px]:mx-0 max-[780px]:w-full max-[780px]:px-0.5 max-[780px]:rounded-none ${BTN_HOVER}`}
+              className={`font-[740] flex gap-3.5 py-4 px-2.5 -mx-2.5 w-[calc(100%+20px)] border-b border-line rounded-[12px] text-left justify-start leading-[1.32] max-[781px]:mx-0 max-[781px]:w-full max-[781px]:px-0.5 max-[781px]:rounded-none ${BTN_HOVER}`}
               aria-haspopup="dialog"
               aria-description={i18n.t('home.topicDesc')}
               onClick={() => onCustomize(k)}
@@ -233,7 +231,10 @@ export function HomeView({
                   <i className="block bg-blue h-full" style={{ width: `${width}%` }} />
                 </span>
               </span>
-              <span className="block text-muted text-[0.875rem] font-medium leading-[1.45] text-right min-w-[54px]">
+              <span
+                title={i18n.t('home.topicsLegend')}
+                className="block text-muted text-[0.875rem] font-medium leading-[1.45] text-right min-w-[54px]"
+              >
                 {v} / {all.length}
               </span>
             </button>

@@ -33,6 +33,20 @@ all 11 questions from those sections in a single round.
   You can change answers before submitting. The practice score is the
   proportion of correct answers scaled to 10.
 
+## Daily achievement and recovery
+
+Brasa unlocks after 100 distinct questions on the same local calendar day
+across all topics. Repeats count once. Blanks count as attempts and mock
+exams count on submission. The daily practice counter still follows the
+selected syllabus. The celebration opens automatically once per day when
+leaving a round or seeing its results. Click the stack to reopen it. The
+achievement resets at local midnight without removing history or a paused round.
+
+Cloudflare Pages serves the generated `dist/404.html` for unknown paths.
+In-app links use fragments, including `#q=428`. Invalid fragments display
+the same recovery view in the web and offline editions. A failed question
+download or React render offers a reload without clearing browser storage.
+
 ## Tech stack & project structure
 
 Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**.
