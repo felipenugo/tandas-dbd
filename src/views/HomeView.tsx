@@ -1,11 +1,10 @@
-import { TOPICS } from '../catalog/topics.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 import { Icon, SlidersIcon, StackSvg } from '../components/Icons.tsx'
 import { ScopePill } from '../components/Shell.tsx'
 import { BTN_HOVER, BTN_PRIMARY, SUBHEAD, TRACK } from '../components/ui.ts'
 import { getEntry, loadStage } from '../state/progress.ts'
 import { chapterRangeLabel } from '../state/scope.ts'
 import type { ProgressMap, Question, QuizRun, ReviewFilter, ScopeSummary } from '../types.ts'
-import { countText } from '../utils/format.ts'
 
 export function HomeView({
   pool,
@@ -44,20 +43,24 @@ export function HomeView({
   onOpenSettings: () => void
   onOpenFilter: (filter: ReviewFilter) => void
 }) {
+  const i18n = useI18n()
   const ids = [...daily]
   const count = ids.length
   const h = ids.filter((k) => !getEntry(map, k).fail).length
   const left = pool.filter((q) => !isSeen(q)).length
   const stage = loadStage(count, goal)
   const groupsCount = Math.ceil(goal / 5)
-  const todayLabel = new Date().toLocaleDateString('es-ES', {
+  const todayLabel = i18n.formatDate(Date.now(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short'
   })
   const statusLine = !count
-    ? `Meta diaria · ${chapterRangeLabel(activeChapters)}.`
-    : `${countText(h, 'correcta')} · ${count - h} por corregir`
+    ? i18n.t('home.statusEmpty', { range: chapterRangeLabel(activeChapters, i18n) })
+    : i18n.t('home.statusProgress', {
+        hits: i18n.plural('correct', h),
+        pending: count - h
+      })
 
   return (
     <div className="grid grid-cols-2 gap-(--home-gap) max-[780px]:block">
@@ -66,7 +69,7 @@ export function HomeView({
           className={`hero${stage !== 'normal' ? ' ' + stage : ''} bg-hero-bg text-white p-[clamp(24px,3vw,34px)] rounded-[24px] min-[781px]:[@media(max-height:840px)]:py-6 max-[780px]:rounded-[18px] max-[780px]:p-[22px] max-[365px]:p-[17px]`}
         >
           <div className={SUBHEAD}>
-            <b>Objetivo de hoy</b>
+            <b>{i18n.t('home.goalTitle')}</b>
             <time className="text-[#dbe5f6] max-[450px]:text-[0.84rem]">{todayLabel}</time>
           </div>
           <div className="flex items-center justify-between mt-[9px] mb-[15px] min-[781px]:[@media(max-height:840px)]:mt-1.5 min-[781px]:[@media(max-height:840px)]:mb-3 max-[450px]:mt-2.5 max-[450px]:mb-3.5">
@@ -111,10 +114,14 @@ export function HomeView({
           >
             <Icon name="play" filled />
             {run
-              ? `Continuar ${run.label.toLowerCase()} (${run.i + 1}/${run.list.length})`
+              ? i18n.t('home.continueRun', {
+                  label: run.label.toLowerCase(),
+                  current: run.i + 1,
+                  total: run.list.length
+                })
               : count >= goal
-                ? 'Practicar 5 más'
-                : 'Empezar 5 preguntas'}
+                ? i18n.t('home.practiceMore')
+                : i18n.t('home.startFive')}
           </button>
           <button
             type="button"
@@ -123,7 +130,7 @@ export function HomeView({
             onClick={() => onCustomize()}
           >
             <SlidersIcon />
-            Personalizar tanda
+            {i18n.t('home.customize')}
           </button>
           {run && (
             <div className="mt-2 text-center">
@@ -132,7 +139,7 @@ export function HomeView({
                 className="min-h-[44px] py-1.5 px-3 text-[0.86rem] font-semibold text-[#b8cbe6] hover:bg-[#ffffff1a] hover:text-white"
                 onClick={onCancelRun}
               >
-                Descartar tanda en pausa
+                {i18n.t('home.discardRun')}
               </button>
             </div>
           )}
@@ -146,9 +153,9 @@ export function HomeView({
           >
             <Icon name="loop" />
             <span>
-              Para hoy
+              {i18n.t('home.dueTitle')}
               <small className="mt-0.5 max-[450px]:text-[0.84rem]">
-                {countText(pool.filter(isDue).length, 'repaso')}
+                {i18n.plural('review', pool.filter(isDue).length)}
               </small>
             </span>
           </button>
@@ -159,9 +166,9 @@ export function HomeView({
           >
             <Icon name="pin" />
             <span>
-              Guardadas
+              {i18n.t('home.pinsTitle')}
               <small className="mt-0.5 max-[450px]:text-[0.84rem]">
-                {countText(pool.filter(isPinned).length, 'pregunta')}
+                {i18n.plural('question', pool.filter(isPinned).length)}
               </small>
             </span>
           </button>
@@ -169,24 +176,22 @@ export function HomeView({
 
         <div className="mt-7 max-w-[55ch] text-muted min-[781px]:[@media(max-height:840px)]:mt-[19px] max-[780px]:mt-6">
           <h2 className="text-ink max-[780px]:mt-0 max-[780px]:mb-[3px]">
-            {pool.length - left} de {pool.length} vistas
+            {i18n.t('home.seenHeading', { seen: pool.length - left, total: pool.length })}
           </h2>
           <p className="max-[780px]:m-0 max-[450px]:text-[0.95rem]">
-            {left
-              ? '15 nuevas al día; después fallos y repasos pendientes.'
-              : 'Temario recorrido. Consigue dos simulacros perfectos y justifica cada duda.'}
+            {left ? i18n.t('home.seenOngoing') : i18n.t('home.seenDone')}
           </p>
         </div>
       </section>
 
       <section className="min-w-0 max-[780px]:mt-[26px]">
         <div className={SUBHEAD}>
-          <h2 className="m-0 max-[365px]:text-[1.04rem]">Temas y subtemas</h2>
+          <h2 className="m-0 max-[365px]:text-[1.04rem]">{i18n.t('home.topicsTitle')}</h2>
           {info.isPartial ? (
             <ScopePill info={info} onOpen={onOpenSettings} />
           ) : (
             <span className="text-[0.875rem] text-muted max-[365px]:text-[0.8rem]">
-              Vistas / total
+              {i18n.t('home.topicsLegend')}
             </span>
           )}
         </div>
@@ -200,14 +205,14 @@ export function HomeView({
               type="button"
               className={`font-[740] flex gap-3.5 py-4 px-2.5 -mx-2.5 w-[calc(100%+20px)] border-b border-line rounded-[12px] text-left justify-start leading-[1.32] max-[780px]:mx-0 max-[780px]:w-full max-[780px]:px-0.5 max-[780px]:rounded-none ${BTN_HOVER}`}
               aria-haspopup="dialog"
-              aria-description="Preguntas vistas de este tema. Personalizar tanda."
+              aria-description={i18n.t('home.topicDesc')}
               onClick={() => onCustomize(k)}
             >
               <span className="text-[0.89rem] font-[650] text-blue bg-blue-soft grid place-items-center w-[37px] h-[37px] rounded-[11px] shrink-0">
                 {String(k).padStart(2, '0')}
               </span>
               <span className="flex-1 min-w-0">
-                {TOPICS[k] ?? ''}
+                {i18n.topicName(k)}
                 <span className={`${TRACK} mt-2 h-1`}>
                   <i className="block bg-blue h-full" style={{ width: `${width}%` }} />
                 </span>

@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { GUIDE_DEFAULTS, TOPICS } from '../catalog/topics.ts'
+import { GUIDE_DEFAULTS } from '../catalog/topics.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 import { chapterRangeLabel, chaptersForMode, compactRange, sameList } from '../state/scope.ts'
 import type { Question, ScopeConfig, ScopeMode } from '../types.ts'
-import { countText } from '../utils/format.ts'
 import { ModalDialog } from './ModalDialog.tsx'
 import { BTN_HOVER, SUBHEAD } from './ui.ts'
 
@@ -23,6 +23,7 @@ export function SettingsDialog({
   onApply: (next: ScopeConfig) => void
   onClose: () => void
 }) {
+  const i18n = useI18n()
   const [draft, setDraft] = useState<ScopeConfig>(() => ({
     mode: scope.mode,
     p1: scope.p1.slice(),
@@ -42,23 +43,28 @@ export function SettingsDialog({
     const count = modeAvail.reduce((sum, k) => sum + (chapterQuestions.get(k)?.length ?? 0), 0)
     if (mode === 'all') {
       return {
-        title: 'Todo',
-        sub: `${compactRange(availableChapters)} · ${totalQuestions} preg.`,
+        title: i18n.scopeShort('all'),
+        sub: i18n.t('settings.allSub', {
+          range: compactRange(availableChapters, i18n),
+          count: totalQuestions
+        }),
         edited: false
       }
     }
     if (mode === 'p1' || mode === 'p2') {
       return {
-        title: mode === 'p1' ? 'Parcial 1' : 'Parcial 2',
+        title: i18n.scopeName(mode),
         sub: modeAvail.length
-          ? `${compactRange(modeAvail)} · ${count} preg.`
-          : 'Sin temas cargados',
+          ? i18n.t('settings.allSub', { range: compactRange(modeAvail, i18n), count })
+          : i18n.t('settings.partialEmpty'),
         edited: !sameList(draft[mode], GUIDE_DEFAULTS[mode])
       }
     }
     return {
-      title: 'Personalizado',
-      sub: modeAvail.length ? `${compactRange(modeAvail)} · ${count} preg.` : 'Elige temas',
+      title: i18n.scopeName('custom'),
+      sub: modeAvail.length
+        ? i18n.t('settings.allSub', { range: compactRange(modeAvail, i18n), count })
+        : i18n.t('settings.customEmpty'),
       edited: false
     }
   }
@@ -78,7 +84,7 @@ export function SettingsDialog({
       <div
         className="mt-2.5 rounded-[12px] overflow-hidden border border-line bg-surface dark:bg-[#17273f]"
         role="group"
-        aria-label="Temas incluidos"
+        aria-label={i18n.t('settings.includedAria')}
       >
         {availableChapters.map((k) => (
           <label
@@ -93,7 +99,7 @@ export function SettingsDialog({
             <span className="text-[0.875rem] text-blue min-w-[21px]">
               {String(k).padStart(2, '0')}
             </span>
-            <span className="flex-1 min-w-0">{TOPICS[k] ?? ''}</span>
+            <span className="flex-1 min-w-0">{i18n.topicName(k)}</span>
             <span className="text-[0.86rem] text-muted font-semibold">
               {chapterQuestions.get(k)?.length ?? 0}
             </span>
@@ -122,7 +128,7 @@ export function SettingsDialog({
 
   return (
     <ModalDialog
-      title="Configuración de temario"
+      title={i18n.t('settings.title')}
       titleId="settings-title"
       className="builder settings-dialog"
       headClassName="pb-3 border-b border-line"
@@ -130,12 +136,43 @@ export function SettingsDialog({
       onClose={onClose}
     >
       <div className="pick-scroll min-h-0 flex-[0_1_auto] overflow-y-auto overscroll-contain [scrollbar-width:thin] px-(--gutter) py-3.5">
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-3.5">
+          <div>
+            <b className="block text-[0.94rem]">{i18n.t('settings.languageLabel')}</b>
+            <small className="text-muted text-[0.8rem]">{i18n.t('settings.languageNote')}</small>
+          </div>
+          <div
+            className="flex gap-1 p-1 rounded-[12px] bg-surface-2"
+            role="radiogroup"
+            aria-label={i18n.t('settings.languageLabel')}
+          >
+            {i18n.supportedLangs.map((code) => {
+              const on = i18n.lang() === code
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  role="radio"
+                  lang={code}
+                  aria-checked={on}
+                  className={`min-h-[40px] px-3 rounded-[9px] text-[0.86rem] font-[680] ${
+                    on ? 'bg-surface text-blue shadow-sm' : 'text-muted'
+                  }`}
+                  onClick={() => i18n.setLanguage(code)}
+                >
+                  {i18n.langLabels[code]}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <div className="mb-2 text-[0.92rem] font-[720]">{i18n.t('settings.syllabusLabel')}</div>
         <div
           className={`grid gap-2.5 max-[480px]:grid-cols-1 ${
             modes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
           }`}
           role="radiogroup"
-          aria-label="Modo de temario"
+          aria-label={i18n.t('settings.modeGroupAria')}
         >
           {modes.map((m, idx) => {
             const meta = modeMeta(m)
@@ -162,7 +199,7 @@ export function SettingsDialog({
                   {meta.title}
                   {meta.edited && (
                     <span className="text-[0.74rem] font-bold px-[7px] py-[1px] rounded-full bg-[#ffe0cc] text-[#823611] dark:bg-[#5c341d] dark:text-[#ffc89c]">
-                      Editado
+                      {i18n.t('settings.edited')}
                     </span>
                   )}
                 </b>
@@ -176,20 +213,25 @@ export function SettingsDialog({
 
         {draft.mode === 'all' && (
           <p className="mt-4 mb-0 text-[0.9rem] leading-[1.5] text-muted">
-            Todos los temas activos. Cambiar de filtro conserva tu progreso.
+            {i18n.t('settings.allSummary')}
           </p>
         )}
 
         {(draft.mode === 'p1' || draft.mode === 'p2') &&
           (() => {
             const keyName = draft.mode
-            const label = keyName === 'p1' ? 'Parcial 1' : 'Parcial 2'
+            const label = i18n.scopeName(keyName)
             const isEdited = !sameList(draft[keyName], GUIDE_DEFAULTS[keyName])
             return (
               <div className="mt-4 pt-3.5 border-t border-line">
                 <div className="flex items-center justify-between gap-2.5 flex-wrap">
                   <b className="text-[0.92rem] text-ink">
-                    {label}: {avail.length ? chapterRangeLabel(avail) : 'sin temas disponibles'}
+                    {i18n.t('settings.partialRange', {
+                      label,
+                      range: avail.length
+                        ? chapterRangeLabel(avail, i18n)
+                        : i18n.t('settings.partialNoTopics')
+                    })}
                   </b>
                   <button
                     type="button"
@@ -197,14 +239,14 @@ export function SettingsDialog({
                     aria-expanded={editingDefault}
                     onClick={() => setEditingDefault((prev) => !prev)}
                   >
-                    {editingDefault ? 'Ocultar edición' : 'Editar por defecto'}
+                    {editingDefault ? i18n.t('settings.hideEdit') : i18n.t('settings.editDefault')}
                   </button>
                 </div>
                 {editingDefault && (
                   <>
                     {renderChecklist(keyName)}
                     <div className="flex items-center justify-between gap-2.5 flex-wrap mt-2.5">
-                      <small>Adapta los temas si cambia la guía.</small>
+                      <small>{i18n.t('settings.editHint')}</small>
                       {isEdited && (
                         <button
                           type="button"
@@ -216,7 +258,7 @@ export function SettingsDialog({
                             }))
                           }
                         >
-                          Restaurar guía oficial
+                          {i18n.t('settings.restoreOfficial')}
                         </button>
                       )}
                     </div>
@@ -229,7 +271,7 @@ export function SettingsDialog({
         {draft.mode === 'custom' && (
           <div className="mt-4 pt-3.5 border-t border-line">
             <div className="flex items-center justify-between gap-2.5 flex-wrap">
-              <b className="text-[0.92rem] text-ink">Temas visibles</b>
+              <b className="text-[0.92rem] text-ink">{i18n.t('settings.visibleTopics')}</b>
               <button
                 type="button"
                 className={`min-h-[44px] py-1 px-2.5 -my-1.5 -mr-2 rounded-[10px] text-blue text-[0.84rem] font-bold ${BTN_HOVER}`}
@@ -240,7 +282,7 @@ export function SettingsDialog({
                   }))
                 }
               >
-                {allCustomSelected ? 'Limpiar' : 'Todos'}
+                {allCustomSelected ? i18n.t('settings.clear') : i18n.t('settings.all')}
               </button>
             </div>
             {renderChecklist('custom')}
@@ -250,14 +292,17 @@ export function SettingsDialog({
 
       <div className="builder-foot flex-none px-(--gutter) pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] border-t border-line max-[600px]:pt-3 max-[600px]:pb-[calc(14px+env(safe-area-inset-bottom))]">
         <div className={`${SUBHEAD} mb-3`}>
-          <b>Activos</b>
+          <b>{i18n.t('settings.activeLabel')}</b>
           <span
             role="status"
             className={`text-[0.875rem] ${invalid ? 'text-red font-[680]' : 'text-muted'}`}
           >
             {invalid
-              ? 'Elige al menos 1 tema disponible'
-              : `${countText(avail.length, 'tema')} · ${countText(qCount, 'pregunta')}`}
+              ? i18n.t('settings.activeEmpty')
+              : i18n.t('settings.activeSummary', {
+                  topics: i18n.plural('topic', avail.length),
+                  questions: i18n.plural('question', qCount)
+                })}
           </span>
         </div>
         <button
@@ -274,7 +319,7 @@ export function SettingsDialog({
             dialogRef.current?.close()
           }}
         >
-          Aplicar temario
+          {i18n.t('settings.apply')}
         </button>
       </div>
     </ModalDialog>

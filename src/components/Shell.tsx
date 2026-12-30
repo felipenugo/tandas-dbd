@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider.tsx'
 import type { QuizRun, ScopeSummary, ViewName } from '../types.ts'
 import {
   BrandMark,
@@ -19,7 +20,8 @@ export function ThemeButton({
   extra?: string
   onToggle: () => void
 }) {
-  const name = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+  const i18n = useI18n()
+  const name = dark ? i18n.t('common.themeToLight') : i18n.t('common.themeToDark')
   return (
     <button
       type="button"
@@ -34,7 +36,8 @@ export function ThemeButton({
 }
 
 export function FocusButton({ focusMode, onToggle }: { focusMode: boolean; onToggle: () => void }) {
-  const name = focusMode ? 'Salir del modo Focus' : 'Activar modo Focus sin distracciones'
+  const i18n = useI18n()
+  const name = focusMode ? i18n.t('common.focusExit') : i18n.t('common.focusEnter')
   return (
     <button
       type="button"
@@ -50,13 +53,14 @@ export function FocusButton({ focusMode, onToggle }: { focusMode: boolean; onTog
       onClick={onToggle}
     >
       <FocusIcon active={focusMode} />
-      <span className="focus-lbl max-[780px]:hidden">Focus</span>
+      <span className="focus-lbl max-[780px]:hidden">{i18n.t('common.focusLabel')}</span>
     </button>
   )
 }
 
 function SettingsButton({ info, onOpen }: { info: ScopeSummary; onOpen: () => void }) {
-  const name = `Configuración de temario (${info.short} · ${info.range})`
+  const i18n = useI18n()
+  const name = i18n.t('settings.buttonAria', { short: info.short, range: info.range })
   return (
     <button
       type="button"
@@ -82,6 +86,7 @@ function SettingsButton({ info, onOpen }: { info: ScopeSummary; onOpen: () => vo
 }
 
 export function ScopePill({ info, onOpen }: { info: ScopeSummary; onOpen: () => void }) {
+  const i18n = useI18n()
   return (
     <button
       type="button"
@@ -91,7 +96,7 @@ export function ScopePill({ info, onOpen }: { info: ScopeSummary; onOpen: () => 
           : 'bg-surface border-line text-muted'
       } ${BTN_HOVER}`}
       aria-haspopup="dialog"
-      aria-label={`Cambiar temario activo (${info.name}, ${info.rangeText})`}
+      aria-label={i18n.t('scope.pillAria', { name: info.name, range: info.rangeText })}
       onClick={onOpen}
     >
       {info.short} · {info.range}
@@ -116,11 +121,12 @@ export function Header({
   onOpenSettings: () => void
   onToggleTheme: () => void
 }) {
+  const i18n = useI18n()
   const navItems: ReadonlyArray<readonly [ViewName, 'home' | 'book' | 'test' | 'score', string]> = [
-    ['home', 'home', 'Hoy'],
-    ['errors', 'book', 'Repaso'],
-    ['exam', 'test', 'Simulacro'],
-    ['stats', 'score', 'Progreso']
+    ['home', 'home', i18n.t('nav.home')],
+    ['errors', 'book', i18n.t('nav.errors')],
+    ['exam', 'test', i18n.t('nav.exam')],
+    ['stats', 'score', i18n.t('nav.stats')]
   ]
   return (
     <header
@@ -134,7 +140,7 @@ export function Header({
         <button
           type="button"
           className={`flex items-center text-[1.55rem] font-extrabold tracking-[-0.035em] gap-2.5 px-2.5 py-1.5 -ml-2.5 rounded-[12px] ${BTN_HOVER}`}
-          aria-label="Tandas DBD · Ir al inicio"
+          aria-label={i18n.t('common.brandAria')}
           onClick={() => onNavigate('home')}
         >
           <BrandMark /> Tandas{' '}
@@ -148,7 +154,7 @@ export function Header({
         </div>
       </div>
       <nav
-        aria-label="Principal"
+        aria-label={i18n.t('nav.label')}
         className="flex items-center justify-between gap-1 max-[999px]:min-[781px]:gap-0.5 max-[780px]:fixed max-[780px]:bottom-0 max-[780px]:left-0 max-[780px]:right-0 max-[780px]:z-2 max-[780px]:gap-0 max-[780px]:bg-surface max-[780px]:border-t max-[780px]:border-line max-[780px]:px-1 max-[780px]:pt-1 max-[780px]:pb-[calc(5px+env(safe-area-inset-bottom))]"
       >
         {navItems.map(([key, iconName, label]) => {
@@ -184,22 +190,26 @@ export function PausedBanner({
   onResume: () => void
   onCancel: () => void
 }) {
+  const i18n = useI18n()
   return (
     <div className="flex items-center justify-between gap-2.5 bg-blue-soft rounded-[14px] px-3.5 py-3 mb-6 max-[780px]:text-[0.86rem] max-[780px]:p-2.5 max-[780px]:gap-1">
       <div className="flex-1 min-w-0 max-[780px]:wrap-anywhere">
-        <b>{run.label} en pausa</b>
-        <small>
-          Pregunta {run.i + 1} de {run.list.length}
-        </small>
+        <b>{i18n.t('common.pausedRun', { label: run.label })}</b>
+        <small>{i18n.t('common.pausedMeta', { current: run.i + 1, total: run.list.length })}</small>
       </div>
       <button
         type="button"
         className="w-auto min-h-[44px] px-3.5 py-1.5 text-[0.94rem] font-bold text-blue bg-surface border-[1.5px] border-blue-line hover:bg-blue-hover hover:text-blue max-[780px]:px-[11px] max-[780px]:text-[0.88rem]"
         onClick={onResume}
       >
-        Continuar
+        {i18n.t('common.continue')}
       </button>
-      <button type="button" className={BTN_ICON} aria-label="Cerrar tanda" onClick={onCancel}>
+      <button
+        type="button"
+        className={BTN_ICON}
+        aria-label={i18n.t('common.closeRunAria')}
+        onClick={onCancel}
+      >
         <Icon name="close" />
       </button>
     </div>
@@ -207,6 +217,9 @@ export function PausedBanner({
 }
 
 export function Footer({ extra = '' }: { extra?: string }) {
+  const i18n = useI18n()
+  const linkClass =
+    'text-blue font-[620] underline underline-offset-[3px] hover:decoration-2 focus-visible:outline-[3px] focus-visible:outline-blue focus-visible:outline-offset-[3px] max-[780px]:inline-flex max-[780px]:items-center max-[780px]:min-h-[44px] max-[780px]:max-w-full max-[780px]:align-middle'
   return (
     <footer
       className={`site-foot mt-auto border-t border-line pt-[18px] pb-7 text-muted text-[0.875rem] min-[781px]:[@media(max-height:840px)]:py-3.5 max-[780px]:pb-[calc(84px+env(safe-area-inset-bottom))] ${
@@ -217,57 +230,54 @@ export function Footer({ extra = '' }: { extra?: string }) {
         className={`${CONTAINER_WIDE} flex items-center justify-between gap-4 has-[details[open]]:items-start max-[780px]:flex-col max-[780px]:items-start max-[780px]:gap-1`}
       >
         <div className="min-w-0">
-          <span className="font-[620]">Tandas DBD · UPC FIB</span>
+          <span className="font-[620]">{i18n.t('footer.brand')}</span>
           <details className="border-0 p-0 max-w-[65ch] text-[0.875rem] leading-[1.55] group">
             <summary className="text-blue w-fit mt-1.5 ml-4 mb-0 group-open:mb-3 max-[780px]:mt-0 max-[780px]:leading-[44px]">
-              Fuentes y créditos
+              {i18n.t('footer.creditsSummary')}
             </summary>
             <p className="mt-0 mb-2.5">
-              Herramienta de estudio independiente para{' '}
+              {i18n.t('footer.creditsIntroBefore')}
               <a
-                className="text-blue font-[620] underline underline-offset-[3px] hover:decoration-2 focus-visible:outline-[3px] focus-visible:outline-blue focus-visible:outline-offset-[3px] max-[780px]:inline-flex max-[780px]:items-center max-[780px]:min-h-[44px] max-[780px]:max-w-full max-[780px]:align-middle"
+                className={linkClass}
                 href="https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/pla-destudis/assignatures/DBD"
                 target="_blank"
                 rel="noopener noreferrer"
                 lang="ca"
               >
-                Disseny de Bases de Dades
-              </a>{' '}
-              de la Facultat d’Informàtica de Barcelona (FIB), Universitat Politècnica de Catalunya
-              (UPC).
+                {i18n.t('footer.creditsCourse')}
+              </a>
+              {i18n.t('footer.creditsIntroAfter')}
             </p>
             <p className="mt-0 mb-2.5">
-              <strong>Preguntas y respuestas.</strong>{' '}
-              <cite lang="ca">Preguntes test. Disseny de Bases de Dades (DBD)</cite>, 11 de julio de
-              2026, preguntas 251–521.
+              <strong>{i18n.t('footer.creditsBankLead')}</strong>{' '}
+              <cite lang="ca">Preguntes test. Disseny de Bases de Dades (DBD)</cite>
+              {i18n.t('footer.creditsBankRest')}
             </p>
             <p className="mt-0 mb-2.5">
-              <strong>Explicaciones.</strong> Elaboradas con ayuda de IA a partir de las
-              diapositivas de la asignatura, temas 6 a 12. Pueden contener errores y no han sido
-              revisadas por el profesorado.
+              <strong>{i18n.t('footer.creditsWhyLead')}</strong> {i18n.t('footer.creditsWhyBody')}
             </p>
             <p className="mt-0 mb-2.5">
-              Gracias a{' '}
+              {i18n.t('footer.creditsThanksBefore')}
               <a
-                className="text-blue font-[620] underline underline-offset-[3px] hover:decoration-2 focus-visible:outline-[3px] focus-visible:outline-blue focus-visible:outline-offset-[3px] max-[780px]:inline-flex max-[780px]:items-center max-[780px]:min-h-[44px] max-[780px]:max-w-full max-[780px]:align-middle"
+                className={linkClass}
                 href="https://github.com/HugoNienhausen/Aprueba-DBD"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Hugo Nienhausen
-              </a>{' '}
-              y{' '}
+              </a>
+              {i18n.t('footer.creditsThanksAnd')}
               <a
-                className="text-blue font-[620] underline underline-offset-[3px] hover:decoration-2 focus-visible:outline-[3px] focus-visible:outline-blue focus-visible:outline-offset-[3px] max-[780px]:inline-flex max-[780px]:items-center max-[780px]:min-h-[44px] max-[780px]:max-w-full max-[780px]:align-middle"
+                className={linkClass}
                 href="https://github.com/joelng25/Aprueba-DBD"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Joel Novio
-              </a>{' '}
-              por inspirar Tandas con{' '}
+              </a>
+              {i18n.t('footer.creditsThanksAfter')}
               <a
-                className="text-blue font-[620] underline underline-offset-[3px] hover:decoration-2 focus-visible:outline-[3px] focus-visible:outline-blue focus-visible:outline-offset-[3px] max-[780px]:inline-flex max-[780px]:items-center max-[780px]:min-h-[44px] max-[780px]:max-w-full max-[780px]:align-middle"
+                className={linkClass}
                 href="https://aprueba-dbd-nine.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -279,14 +289,14 @@ export function Footer({ extra = '' }: { extra?: string }) {
           </details>
         </div>
         <div className="flex items-center gap-2 flex-wrap -mr-3 shrink-0 max-[780px]:mr-0 max-[780px]:gap-1.5">
-          <span className="font-[560] pr-1">Por Felipe Núñez</span>
+          <span className="font-[560] pr-1">{i18n.t('footer.author')}</span>
           <div className="flex items-center gap-1 flex-wrap max-[780px]:m-0">
             <a
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-muted no-underline font-[620] transition-colors hover:bg-[#e5edfc] hover:text-blue dark:hover:bg-[#233f69] dark:hover:text-white focus-visible:outline-[3px] focus-visible:outline-[#2877f5] focus-visible:outline-offset-2"
               href="https://github.com/felipenugo"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub de Felipe Núñez"
+              aria-label={i18n.t('footer.githubAria')}
             >
               <GitHubIcon />
               GitHub
@@ -296,7 +306,7 @@ export function Footer({ extra = '' }: { extra?: string }) {
               href="https://www.linkedin.com/in/felipe-nunez-gomez/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="LinkedIn de Felipe Núñez"
+              aria-label={i18n.t('footer.linkedinAria')}
             >
               <LinkedInIcon />
               LinkedIn

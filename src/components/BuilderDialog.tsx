@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SECTION_NAMES, sectionCode, TOPICS } from '../catalog/topics.ts'
+import { sectionCode } from '../catalog/topics.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 import { compactRange } from '../state/scope.ts'
 import { validPlan } from '../state/storage.ts'
 import type { ChapterGroup, Question, QuizPlan, ScopeConfig, SectionInfo } from '../types.ts'
-import { countText } from '../utils/format.ts'
 import { Icon } from './Icons.tsx'
 import { ModalDialog } from './ModalDialog.tsx'
 import { BTN_HOVER, SUBHEAD } from './ui.ts'
@@ -75,6 +75,7 @@ export function BuilderDialog({
   onStart: (opts: BuilderStartOptions) => void
   onClose: () => void
 }) {
+  const i18n = useI18n()
   const visibleChapters = useMemo(() => {
     const activeSet = new Set(activeChapters)
     if (chapter != null) activeSet.add(chapter)
@@ -218,8 +219,8 @@ export function BuilderDialog({
     if (!first) return
     const singleChapter = pool.every((q) => q.chapter === first.chapter)
     const label = singleChapter
-      ? (TOPICS[first.chapter] ?? 'Tanda personalizada')
-      : 'Tanda personalizada'
+      ? i18n.topicName(first.chapter) || i18n.t('labels.custom')
+      : i18n.t('labels.custom')
     onStart({
       pool,
       count: amount,
@@ -233,15 +234,15 @@ export function BuilderDialog({
   const showP2Btn = p2Subset.length > 0 && p2Subset.length < visibleChapters.length
   const availabilityText = invalid
     ? totalSelected === 1
-      ? 'Solo hay 1 disponible'
-      : `Elige entre 1 y ${totalSelected}`
-    : countText(totalSelected, 'disponible')
+      ? i18n.t('builder.onlyOne')
+      : i18n.t('builder.chooseRange', { total: totalSelected })
+    : i18n.plural('available', totalSelected)
 
   const bulkBtnBase = `min-h-[44px] text-[0.9rem] px-3 py-1.5 disabled:opacity-50 max-[365px]:text-[0.86rem] [@media(max-height:440px)_and_(min-width:550px)]:text-[0.86rem] [@media(max-height:440px)_and_(min-width:550px)]:px-2 ${BTN_HOVER}`
 
   return (
     <ModalDialog
-      title="Personalizar tanda"
+      title={i18n.t('builder.title')}
       titleId="builder-title"
       dialogRef={dialogRef}
       onClose={onClose}
@@ -254,10 +255,10 @@ export function BuilderDialog({
               isP2Exact ? 'bg-accent-bg' : ''
             }`}
             aria-pressed={isP2Exact}
-            aria-label={`Seleccionar solo los temas de Parcial 2: ${compactRange(p2Subset)}`}
+            aria-label={i18n.t('builder.p2Aria', { range: compactRange(p2Subset, i18n) })}
             onClick={() => handleBulk('core')}
           >
-            Parcial 2 ({compactRange(p2Subset)})
+            {i18n.t('builder.p2Btn', { range: compactRange(p2Subset, i18n) })}
           </button>
         )}
         <button
@@ -266,10 +267,10 @@ export function BuilderDialog({
             totalSelected === visibleTotal ? 'bg-accent-bg' : ''
           }`}
           aria-pressed={totalSelected === visibleTotal}
-          aria-label="Seleccionar todos los temas visibles"
+          aria-label={i18n.t('builder.allAria')}
           onClick={() => handleBulk('all')}
         >
-          Todos
+          {i18n.t('builder.all')}
         </button>
         <button
           type="button"
@@ -277,7 +278,7 @@ export function BuilderDialog({
           disabled={!totalSelected && !customSize}
           onClick={() => handleBulk('reset')}
         >
-          Limpiar
+          {i18n.t('builder.reset')}
         </button>
       </div>
 
@@ -285,7 +286,7 @@ export function BuilderDialog({
         ref={listRef}
         className="pick-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin] [scroll-padding-block:5px] [@media(max-height:520px)]:min-h-[56px]"
         role="group"
-        aria-label="Temas y subtemas"
+        aria-label={i18n.t('builder.treeAria')}
       >
         {visibleChapters.map((group) => {
           const chTotal = chapterQuestions.get(group.k)?.length ?? 0
@@ -306,7 +307,10 @@ export function BuilderDialog({
                 <ChapterCheckbox
                   checked={isAll}
                   indeterminate={isIndeterminate}
-                  ariaLabel={`Todo el tema ${group.k}. ${TOPICS[group.k] ?? ''}`}
+                  ariaLabel={i18n.t('builder.wholeAria', {
+                    k: group.k,
+                    name: i18n.topicName(group.k)
+                  })}
                   onChange={(nextChecked) => toggleChapter(group, nextChecked)}
                 />
               </label>
@@ -319,7 +323,7 @@ export function BuilderDialog({
               >
                 <span className="text-[0.875rem] text-blue min-w-[21px]">{group.k}</span>
                 <span className="flex-1 min-w-0">
-                  {TOPICS[group.k] ?? ''}
+                  {i18n.topicName(group.k)}
                   {isIndeterminate && !isOpen && (
                     <small className="text-blue font-[680] wrap-anywhere mt-[3px] text-[0.8rem]">
                       {checkedParts.map((p) => p.code).join(' · ')}
@@ -328,7 +332,7 @@ export function BuilderDialog({
                 </span>
                 <span
                   className={`text-[0.86rem] ${hasSelection ? 'text-blue font-[750]' : 'text-muted font-semibold'}`}
-                  aria-label={`${chCount} de ${chTotal} preguntas seleccionadas`}
+                  aria-label={i18n.t('builder.tallyAria', { selected: chCount, total: chTotal })}
                 >
                   {chCount ? `${chCount}/${chTotal}` : chTotal}
                 </span>
@@ -366,7 +370,7 @@ export function BuilderDialog({
                         {s.code}
                       </span>
                       <span className="flex-1 min-w-0" title={s.title}>
-                        {SECTION_NAMES[s.code] || s.title}
+                        {i18n.sectionTitle(s.code, s.title)}
                       </span>
                       <span className="text-[0.86rem] text-muted font-semibold">{s.count}</span>
                     </label>
@@ -382,7 +386,7 @@ export function BuilderDialog({
         <div
           className={`${SUBHEAD} [@media(max-height:440px)_and_(min-width:550px)]:gap-1 [@media(max-height:440px)_and_(min-width:550px)]:flex-wrap [@media(max-height:440px)_and_(min-width:550px)]:text-[0.92rem]`}
         >
-          <b>Preguntas</b>
+          <b>{i18n.t('builder.questionsLabel')}</b>
           <span
             id="available"
             role="status"
@@ -396,7 +400,7 @@ export function BuilderDialog({
         <div
           className="amount flex items-center gap-1.5 my-2.5 mb-[15px] max-[600px]:my-2 max-[600px]:mb-3 [@media(max-height:520px)]:my-[5px]"
           role="group"
-          aria-label="Número de preguntas"
+          aria-label={i18n.t('builder.countAria')}
         >
           {SIZES.map((n) => {
             const pressed = Boolean(totalSelected && String(n) === String(effectiveSize))
@@ -417,7 +421,7 @@ export function BuilderDialog({
                   setSize(n)
                 }}
               >
-                {n === 'all' ? 'Todas' : n}
+                {n === 'all' ? i18n.t('builder.sizeAll') : n}
               </button>
             )
           })}
@@ -426,8 +430,8 @@ export function BuilderDialog({
             inputMode="numeric"
             enterKeyHint="done"
             id="custom-size"
-            placeholder="Otra"
-            aria-label="Otra cantidad"
+            placeholder={i18n.t('builder.otherPlaceholder')}
+            aria-label={i18n.t('builder.otherAria')}
             aria-describedby="available"
             aria-invalid={invalid}
             disabled={!totalSelected}
@@ -459,10 +463,10 @@ export function BuilderDialog({
           onClick={handleStart}
         >
           {!totalSelected
-            ? 'Selecciona un tema o subtema'
+            ? i18n.t('builder.goSelectPrompt')
             : invalid
-              ? 'Revisa la cantidad'
-              : `Empezar ${countText(amount, 'pregunta')}`}
+              ? i18n.t('builder.goInvalid')
+              : i18n.t('builder.goStart', { questions: i18n.plural('question', amount) })}
         </button>
       </div>
     </ModalDialog>

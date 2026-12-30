@@ -1,18 +1,21 @@
+import { useI18n } from '../i18n/I18nProvider.tsx'
 import type { Question } from '../types.ts'
 import { letter } from '../utils/format.ts'
 
 export function SourceLine({ question }: { question: Question }) {
-  return <small>Clave oficial · TestQuestions.pdf · p. {question.id <= 352 ? 75 : 76}</small>
+  const i18n = useI18n()
+  return <small>{i18n.t('quiz.sourceKey', { page: question.id <= 352 ? 75 : 76 })}</small>
 }
 
 export function ReasonBlock({ question }: { question: Question }) {
+  const i18n = useI18n()
   return (
     <div className="reason pt-3.5 px-0.5 pb-1.5 rounded-[12px]">
-      <b>Por qué</b>
+      <b>{i18n.t('quiz.whyTitle')}</b>
       <p lang="es" className="text-ink text-[1.06rem]">
         {question.why}
       </p>
-      <small>Explicación IA · Tema {question.ref}</small>
+      <small>{i18n.t('quiz.whySource', { ref: question.ref })}</small>
     </div>
   )
 }
@@ -26,6 +29,7 @@ export function SolutionCard({
   choice: number
   review?: boolean
 }) {
+  const i18n = useI18n()
   const ok = question.answer === choice
   const chosenOpt = review && !ok && choice >= 0 ? question.options[choice] : undefined
   return (
@@ -37,7 +41,11 @@ export function SolutionCard({
         id={review ? undefined : 'verdict'}
       >
         <b>
-          {ok ? 'Correcta' : choice < 0 ? 'En blanco' : `Incorrecta · elegiste ${letter(choice)}`}
+          {ok
+            ? i18n.t('quiz.verdictCorrect')
+            : choice < 0
+              ? i18n.t('quiz.verdictBlank')
+              : i18n.t('quiz.verdictWrong', { letter: letter(choice) })}
         </b>
         {chosenOpt !== undefined && (
           <p lang="ca" className="text-inherit">
@@ -48,11 +56,11 @@ export function SolutionCard({
           lang="ca"
           className={`text-inherit ${chosenOpt !== undefined ? 'border-t border-current pt-3' : ''}`}
         >
-          {!ok && <strong lang="es">Respuesta correcta · </strong>}
+          {!ok && <strong lang="es">{i18n.t('quiz.correctPrefix')}</strong>}
           <strong>{letter(question.answer)}.</strong> {question.options[question.answer] ?? ''}
         </p>
         <small className="text-inherit">
-          Clave oficial · TestQuestions.pdf · p. {question.id <= 352 ? 75 : 76}
+          {i18n.t('quiz.sourceKey', { page: question.id <= 352 ? 75 : 76 })}
         </small>
       </div>
       <ReasonBlock question={question} />

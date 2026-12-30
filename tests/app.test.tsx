@@ -73,6 +73,7 @@ const realNow = Date.now
 
 beforeEach(() => {
   happyWindow.localStorage.clear()
+  happyWindow.localStorage.setItem('tandas.lang', 'es')
   happyWindow.sessionStorage.clear()
   happyWindow.document.body.innerHTML = ''
   happyWindow.document.head.innerHTML = '<meta name="theme-color" content="#f6f8fc">'
@@ -347,4 +348,15 @@ test('RecapView preserves manual <details> open/closed state across pin and filt
   fireEvent.click(filterBtn)
   expect(missedCard.open).toBe(false)
   expect(solvedCard.open).toBe(true)
+})
+
+test('Language switcher translates the home chrome and persists tandas.lang', () => {
+  const { container, getByRole, getByText } = render(<App questions={bank} />)
+  fireEvent.click(container.querySelector('.settings-btn')!)
+  fireEvent.click(getByRole('radio', { name: 'English' }))
+  expect(happyWindow.localStorage.getItem('tandas.lang')).toBe('en')
+  expect(getByText("Today's goal")).not.toBeNull()
+  expect(document.documentElement.lang).toBe('en')
+  fireEvent.click(getByRole('radio', { name: 'Català' }))
+  expect(getByText("Objectiu d'avui")).not.toBeNull()
 })

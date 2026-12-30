@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 import { Icon } from './Icons.tsx'
 import { BTN_ICON } from './ui.ts'
 
@@ -19,6 +20,7 @@ export function ModalDialog({
   onClose: () => void
   children: React.ReactNode
 }) {
+  const i18n = useI18n()
   const internalRef = useRef<HTMLDialogElement>(null)
   const ref = dialogRef ?? internalRef
 
@@ -65,7 +67,7 @@ export function ModalDialog({
         <button
           type="button"
           className={`${BTN_ICON} -mr-2.5 text-muted`}
-          aria-label="Cerrar"
+          aria-label={i18n.t('common.close')}
           autoFocus
           onClick={() => ref.current?.close()}
         >

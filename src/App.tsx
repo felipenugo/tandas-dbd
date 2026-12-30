@@ -50,6 +50,7 @@ import type {
   ViewName
 } from './types.ts'
 import { day, id, mix, normalize } from './utils/format.ts'
+import { I18nProvider, useI18n } from './i18n/I18nProvider.tsx'
 import { ExamView } from './views/ExamView.tsx'
 import { HomeView } from './views/HomeView.tsx'
 import { QuizView } from './views/QuizView.tsx'
@@ -68,6 +69,15 @@ interface BeginOptions {
 }
 
 export function App({ questions }: { questions: readonly Question[] }) {
+  return (
+    <I18nProvider>
+      <AppShell questions={questions} />
+    </I18nProvider>
+  )
+}
+
+function AppShell({ questions }: { questions: readonly Question[] }) {
+  const i18n = useI18n()
   const { Q, availableChapters, hasP1, sections, chapterQuestions, chapters, searchIndex } =
     useMemo(() => buildCatalog(questions), [questions])
 
@@ -115,7 +125,10 @@ export function App({ questions }: { questions: readonly Question[] }) {
   }, [questions, activeChapters])
 
   const goal = Math.min(30, activePool.length)
-  const info = useMemo(() => buildScopeSummary(scope, activeChapters), [scope, activeChapters])
+  const info = useMemo(
+    () => buildScopeSummary(scope, activeChapters, i18n),
+    [scope, activeChapters, i18n]
+  )
 
   const { map, daily } = useMemo(
     () => computeProgress(questions, Q, db.log, activeChapters, currentDay),
@@ -237,18 +250,16 @@ export function App({ questions }: { questions: readonly Question[] }) {
           const obj: unknown = JSON.parse(await file.text())
           const merged = mergeImportPayload(obj, dbRef.current, Q)
           commitDb({ ...dbRef.current, pins: merged.pins, log: merged.log })
-          setTransferStatus(`Intentos añadidos: ${merged.added}.`)
+          setTransferStatus(i18n.t('stats.importAdded', { count: merged.added }))
         } catch {
-          setTransferStatus(
-            'No se ha podido leer esta copia. Usa un archivo exportado desde Tandas.'
-          )
+          setTransferStatus(i18n.t('stats.importError'))
         }
         target.value = ''
       })()
     }
     importEl.addEventListener('change', onChange)
     return () => importEl.removeEventListener('change', onChange)
-  }, [Q, commitDb])
+  }, [Q, commitDb, i18n])
 
   const navigate = useCallback(
     (dest: ViewName, push = true) => {
@@ -290,17 +301,14 @@ export function App({ questions }: { questions: readonly Question[] }) {
     ({
       pool,
       count = 5,
-      label = 'Repaso',
+      label = i18n.t('labels.review'),
       exam = false,
       random = false,
       plan = null,
       chapter = null
     }: BeginOptions) => {
       if (!pool.length) return
-      if (
-        dbRef.current.run &&
-        !confirm('Hay una tanda en pausa. ¿Sustituirla? Se conservarán los intentos corregidos.')
-      ) {
+      if (dbRef.current.run && !confirm(i18n.t('common.replaceRunConfirm'))) {
         return
       }
       const chosen =
@@ -327,7 +335,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
       setView('quiz')
       window.scrollTo(0, 0)
     },
-    [commitDb, map, daily, currentDay]
+    [commitDb, map, daily, currentDay, i18n]
   )
 
   const handleAnswer = useCallback(
@@ -406,9 +414,9 @@ export function App({ questions }: { questions: readonly Question[] }) {
   )
 
   const handleCancelRun = useCallback(() => {
-    if (!confirm('¿Cerrar la tanda? Se conservan las respuestas ya corregidas.')) return
+    if (!confirm(i18n.t('common.cancelRunConfirm'))) return
     commitDb({ ...dbRef.current, run: null })
-  }, [commitDb])
+  }, [commitDb, i18n])
 
   const handleDevApply = useCallback(
     (nextDb: StoredDb, targetView?: ViewName) => {
@@ -442,7 +450,12 @@ export function App({ questions }: { questions: readonly Question[] }) {
   })
 
   const noticeMsg =
-    (!safe ? 'El navegador no permite guardar el progreso. Exporta tus intentos. ' : '') + notice
+    (!safe ? i18n.t('common.noStorage') : '') +
+    (notice.startsWith('Se ha recuperado')
+      ? i18n.t('common.recovered')
+      : notice.startsWith('No se ha podido leer')
+        ? i18n.t('common.loadError')
+        : notice)
 
   return (
     <>
@@ -451,7 +464,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
           className="absolute -top-[100px] left-2 z-3 p-2.5 bg-surface text-ink border border-line rounded-[8px] focus:top-3"
           href="#contenido"
         >
-          Saltar al contenido
+          {i18n.t('common.skip')}
         </a>
       )}
       {noticeMsg && (
@@ -536,7 +549,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
                 isDue={due}
                 isSeen={seen}
                 isPinned={pinned}
-                onStartDaily={() => begin({ pool: activePool, label: 'Tanda rápida' })}
+                onStartDaily={() => begin({ pool: activePool, label: i18n.t('labels.quick') })}
                 onResume={() => navigate('quiz')}
                 onCancelRun={handleCancelRun}
                 onCustomize={(ch) => setBuilderState({ chapter: ch ?? null, previous: db.plan })}
@@ -575,7 +588,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
                   if (q) begin({ pool: [q] })
                 }}
                 onTogglePin={handleTogglePin}
-                onStartDaily={() => begin({ pool: activePool, label: 'Tanda rápida' })}
+                onStartDaily={() => begin({ pool: activePool, label: i18n.t('labels.quick') })}
               />
             )}
 
@@ -591,7 +604,12 @@ export function App({ questions }: { questions: readonly Question[] }) {
                 onStartMock={(count) => {
                   const clamped = Math.min(count || qty, activePool.length)
                   setQty(clamped)
-                  begin({ pool: activePool, count: clamped, label: 'Simulacro', exam: true })
+                  begin({
+                    pool: activePool,
+                    count: clamped,
+                    label: i18n.t('labels.exam'),
+                    exam: true
+                  })
                 }}
               />
             )}
@@ -613,7 +631,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
                 onGoExam={() => navigate('exam')}
                 onExport={() => {
                   exportProgressFile(dbRef.current.log, dbRef.current.pins)
-                  setTransferStatus('Descarga de la copia iniciada.')
+                  setTransferStatus(i18n.t('stats.exportStarted'))
                 }}
                 onImport={() => document.getElementById('import')?.click()}
               />
@@ -636,7 +654,7 @@ export function App({ questions }: { questions: readonly Question[] }) {
                   begin({
                     pool: missed,
                     count: missed.length,
-                    label: 'Repaso de fallos',
+                    label: i18n.t('labels.retryMisses'),
                     random: true
                   })
                 }}
@@ -644,13 +662,13 @@ export function App({ questions }: { questions: readonly Question[] }) {
                   begin({
                     pool: activePool,
                     count: Math.min(count, activePool.length),
-                    label: 'Simulacro',
+                    label: i18n.t('labels.exam'),
                     exam: true
                   })
                 }
                 onEditPlan={(plan) => setBuilderState({ chapter: null, previous: plan })}
                 onOpenChapter={(ch) => setBuilderState({ chapter: ch, previous: db.plan })}
-                onStartDaily={() => begin({ pool: activePool, label: 'Tanda rápida' })}
+                onStartDaily={() => begin({ pool: activePool, label: i18n.t('labels.quick') })}
                 onGoHome={() => navigate('home')}
               />
             )}

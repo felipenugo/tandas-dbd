@@ -1,4 +1,5 @@
 import { BTN_PRIMARY, SEG_BTN, SEG_BTN_OFF, SEG_BTN_ON, SEGMENTS_WRAP } from '../components/ui.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 import { chapterRangeLabel } from '../state/scope.ts'
 
 function mockOptions(poolLength: number): number[] {
@@ -20,14 +21,15 @@ export function ExamView({
   onSelectQty: (n: number) => void
   onStartMock: (n: number) => void
 }) {
+  const i18n = useI18n()
   const opts = mockOptions(poolLength)
   const valid = opts.filter((n) => n <= poolLength)
   const effectiveQty = valid.includes(qty) ? qty : (valid[valid.length - 1] ?? poolLength)
 
   return (
     <>
-      <h1>Simulacro</h1>
-      <p>Mezcla aleatoria ({chapterRangeLabel(activeChapters)}). Corrección al terminar.</p>
+      <h1>{i18n.t('exam.title')}</h1>
+      <p>{i18n.t('exam.lead', { range: chapterRangeLabel(activeChapters, i18n) })}</p>
       <div className={SEGMENTS_WRAP}>
         {opts.map((n) => {
           const on = effectiveQty === n
@@ -46,11 +48,11 @@ export function ExamView({
         })}
       </div>
       <button type="button" className={BTN_PRIMARY} onClick={() => onStartMock(effectiveQty)}>
-        Empezar {effectiveQty} preguntas
+        {i18n.t('exam.start', { count: effectiveQty })}
       </button>
       <div className="mt-7 max-w-[55ch] text-muted">
-        <h2 className="text-ink">Objetivo 10/10</h2>
-        Nota sobre 10 contando aciertos, con blancos aparte y sin penalización.
+        <h2 className="text-ink">{i18n.t('exam.goalTitle')}</h2>
+        {i18n.t('exam.goalBody')}
       </div>
     </>
   )
