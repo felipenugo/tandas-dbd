@@ -50,7 +50,8 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |-- scripts/
 |   |-- build.ts
 |   |-- css.ts
-|   `-- dev.ts
+|   |-- dev.ts
+|   `-- og-image.html
 |-- src/
 |   |-- main.tsx
 |   |-- App.tsx
@@ -94,6 +95,7 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |-- assets/
 |   |-- favicon.svg
 |   |-- manrope.woff2
+|   |-- og-image.png          # link preview, rendered from scripts/og-image.html
 |   `-- OFL.txt
 |-- tests/
 |   |-- app.test.tsx
