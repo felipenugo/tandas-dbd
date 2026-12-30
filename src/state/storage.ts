@@ -11,6 +11,8 @@ import type {
 
 export const DB_KEY = 'tandas.dbd.2026.1'
 
+export type StorageNoticeCode = '' | 'recovered' | 'loadError'
+
 const validTime = (t: unknown): t is number =>
   typeof t === 'number' && Number.isSafeInteger(t) && t > 0 && t <= Date.now() + 86400000
 
@@ -111,13 +113,13 @@ export function loadDbFromStorage(
   sections: ReadonlyMap<string, SectionInfo>,
   totalQuestions: number,
   storage: Pick<Storage, 'getItem'> = globalThis.localStorage
-): string {
+): StorageNoticeCode {
   db.log = []
   db.pins = {}
   db.run = null
   delete db.last
   delete db.plan
-  let msg = ''
+  let code: StorageNoticeCode = ''
   try {
     const rawStr = storage.getItem(DB_KEY)
     const raw: unknown = rawStr ? JSON.parse(rawStr) : null
@@ -143,13 +145,13 @@ export function loadDbFromStorage(
         (obj.run && !db.run) ||
         (obj.last && !db.last)
       ) {
-        msg = 'Se ha recuperado el progreso válido. Algunos datos estaban dañados.'
+        code = 'recovered'
       }
     }
   } catch {
-    msg = 'No se ha podido leer el progreso local. Puedes importar una copia en Progreso.'
+    code = 'loadError'
   }
-  return msg
+  return code
 }
 
 export function saveDbToStorage(

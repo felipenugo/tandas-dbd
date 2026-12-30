@@ -10,13 +10,6 @@ export function day(t: number): number {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
 }
 
-export const shortDate = (d: number): string =>
-  new Date(d * 86400000).toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC'
-  })
-
 export const id = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
 
 export function mix<T>(arr: readonly T[]): T[] {

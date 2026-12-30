@@ -1,0 +1,2305 @@
+{
+  "251": {
+    "question": "View Updating consists of propagating changes made to a table to all materialized views defined on it.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The change originates in the base table and view updating synchronizes the dependent materialized views (table → view). Do not confuse it with update through views, which propagates the change in the opposite direction (view → table)."
+  },
+  "252": {
+    "question": "When can we NOT propagate changes from a table to its materialized views?",
+    "options": [
+      "On commit",
+      "Next <date>",
+      "On statement",
+      "On demand",
+      "We can propagate them in all of the ways above"
+    ],
+    "why": "All four are valid refresh timings: on statement (after each DML; avoids the log but penalizes every write and its rollback) and on commit (upon committing) avoid inconsistencies; on demand and next <date> defer the refresh and allow temporary inconsistencies."
+  },
+  "253": {
+    "question": "To maintain a materialized view incrementally, it is only necessary to create the appropriate log.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The log on each source table records changes and identifies tuples (PK or ROWID), providing the basis to refresh only what changed. Watch out for the Oracle nuance: for actual FAST refresh, the log alone is not enough; the defining query (basic, join, or GROUP BY) must also satisfy specific constraints."
+  },
+  "254": {
+    "question": "We must create a single log on each table that has incrementally maintained materialized views, regardless of how many there are.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In Oracle, only one log is allowed per source table. If several materialized views are incrementally maintained on it, they share that single log, which must include PK or ROWID and the attributes needed to refresh all of them."
+  },
+  "255": {
+    "question": "Maintaining a materialized view incrementally is always the most efficient option.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Incremental refresh only pays off when few rows change. When facing a bulk modification, maintaining and applying the log can be more expensive than recomputing the entire view (complete refresh). With on statement, moreover, the same row may be updated multiple times."
+  },
+  "256": {
+    "question": "A materialized view can always be maintained incrementally if the log contains the appropriate data.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In theory, if the log provides all required information (PK/ROWID, affected values), the delta can always be computed. In practice, in Oracle, FAST refresh adds constraints on the shape of the defining query (basic, join, or grouping), even when the log exists."
+  },
+  "257": {
+    "question": "We can always use a materialized view to implement an assertion.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Any assertion can be translated into a materialized view with a CHECK constraint: an empty view that captures violations (with an impossible CHECK) or a non-empty one with a CHECK enforcing the valid condition. It requires a DBMS that supports it and timely refresh (e.g., Oracle ON COMMIT)."
+  },
+  "258": {
+    "question": "To implement an assertion with a materialized view, the view must always be empty.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "There are two alternatives. The empty view stores violations and applies an impossible CHECK (X IS NULL on 'x'). The non-empty view stores valid rows (e.g., debt per customer) and moves the assertion condition into CHECK (debt < 10000)."
+  },
+  "259": {
+    "question": "Query Rewriting consists of the user rewriting their query to take advantage of existing materialized views instead of the base tables.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Query rewriting is automatic and transparent: the user queries the base tables and the DBMS decides whether to use a materialized view. Do not confuse it with view expansion, where a view is queried and the DBMS translates it to the base tables."
+  },
+  "260": {
+    "question": "In general, DBMSs perform an exhaustive search over all possible ways to rewrite a query using previously defined materialized views.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Checking whether a query can be rewritten using views is computationally very expensive: even verifying predicate subsumption is already NP-complete. That is why DBMSs apply rules that restrict the search to common cases instead of searching exhaustively."
+  },
+  "261": {
+    "question": "Which of the following is NOT a requirement for rewriting a query in terms of a materialized view?",
+    "options": [
+      "The query predicate must be subsumed by that of the view",
+      "The tables used in the query must be a subset of those in the view",
+      "The query aggregates must match or be computable from those in the view",
+      "The query aggregation level must be equal to or higher than that of the view"
+    ],
+    "why": "The three requirements are: subsumed predicate (rows of Q ⊆ rows of MV), aggregation level of Q equal to or higher than that of MV, and aggregates computable from MV. The tables in Q do not need to be a subset: Q can use an extra table and join it with the MV afterward."
+  },
+  "262": {
+    "question": "If using materialized views generally improves query performance, it is NOT because ...",
+    "options": [
+      "... they have fewer rows.",
+      "... they generate less contention.",
+      "... they generate fewer disk accesses.",
+      "... they occupy less space.",
+      "... they have fewer attributes."
+    ],
+    "why": "A materialized view has fewer attributes and fewer rows, so it occupies less space and requires fewer disk accesses (I/O). However, it does not reduce contention between transactions: on the contrary, synchronizing it when base tables are modified can add writes and locks."
+  },
+  "263": {
+    "question": "To decide whether it is worth materializing a given query, we must take into account ...",
+    "options": [
+      "... how frequently it is executed.",
+      "... the space its result will occupy.",
+      "... how frequently the tables it accesses are modified.",
+      "... all of the above."
+    ],
+    "why": "It compares the per-query savings multiplied by its frequency against the cost of maintaining the view whenever the tables change. In addition, the result must fit in the available space."
+  },
+  "264": {
+    "question": "If our DBMS does not provide materialized views, we could implement them ourselves using triggers.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Yes: a trigger can maintain a precomputed auxiliary table. It offers flexibility and allows rewriting any query, but it complicates DBMS management and forces us to program both maintenance and ad-hoc rewriting, tying users to custom tools."
+  },
+  "265": {
+    "question": "The materialized views we can materialize are limited by ...",
+    "options": [
+      "... the available disk space.",
+      "... the available time for maintaining them.",
+      "... all of the above.",
+      "... none of the above."
+    ],
+    "why": "These are two distinct budgets. Even if a view fits on disk, it must still be updated within the available time window. Likewise, a cheap refresh does not make up for running out of space."
+  },
+  "266": {
+    "question": "Even considering only the different aggregation possibilities, the number of potential materialized views we can create is already exponential.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With D dimensions and L levels per dimension (excluding All), there are (L + 1)^D combinations. In the class example, four dimensions with one level each plus All produce (1 + 1)^4 = 16 views (from GROUP BY D1, D2, D3, D4 down to GROUP BY ())."
+  },
+  "267": {
+    "question": "Which of the following is NOT a good heuristic for choosing which views to materialize in a multidimensional schema?",
+    "options": [
+      "Materialize a view if it matches a critical query",
+      "Do not materialize a view if another view that is a close ancestor in the aggregation hierarchy is already materialized",
+      "Materialize the higher aggregation levels",
+      "Materialize the lower aggregation levels",
+      "All of the above heuristics are good"
+    ],
+    "why": "Lower levels greatly reduce absolute size and allow deriving many queries; higher levels serve the most frequent ones; covering critical queries saves cost; and avoiding near-redundant views in the hierarchy (each tuple should aggregate at least 10) saves space."
+  },
+  "268": {
+    "question": "We should consider as a candidate view to materialize the one whose \"GROUP BY\" is the intersection of the \"GROUP BY\" clauses of two critical queries.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The union is used, not the intersection. To cover GROUP BY A and GROUP BY B, we need GROUP BY A, B, which keeps enough detail to re-aggregate to either one (if predicates and aggregates allow it). With the intersection (GROUP BY ()), detail is lost and it cannot be used."
+  },
+  "269": {
+    "question": "Using a greedy algorithm, we will always obtain the optimal set of materialized views.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "At each step, greedy picks the view that yields the largest cost improvement and fits within the limits, which can exhaust space that would have allowed a better global combination. It only guarantees at least 63% of the optimal improvement, not the absolute optimum."
+  },
+  "270": {
+    "question": "Using a greedy algorithm, we will never obtain the optimal set of materialized views.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Not guaranteeing the optimum does not mean never reaching it. A simple case suffices: if there is only one candidate view that fits and improves cost, greedy selects it and obtains exactly the optimal set."
+  },
+  "271": {
+    "question": "If we have used a greedy algorithm to select them, we should NOT ever change the set of views we decided to materialize.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The benefit depends on the workload. If query or update frequencies change, a previously profitable view may stop paying off. The set must be re-evaluated."
+  },
+  "272": {
+    "question": "We can estimate the cardinality of the result of an aggregate query over table T(a₁, …, aₙ) as ...",
+    "options": [
+      "|T|",
+      "ndist(a₁) · … · ndist(aₙ)",
+      "min(|T|, ndist(a₁) · … · ndist(aₙ))",
+      "max(|T|, ndist(a₁) · … · ndist(aₙ))"
+    ],
+    "why": "The number of groups cannot exceed |T| nor the combinations of the GROUP BY attributes (ndist(a₁) · … · ndist(aₙ)). Using min avoids overestimating when the product exceeds |T| (max takes the worse bound). In class: with |T| = 100,000, ndist(cand) = 10, and ndist(edat) = 100 → min(100,000, 1,000) = 1,000."
+  },
+  "273": {
+    "question": "Physical design deals with adapting the logical schema to the specifics of a particular DBMS and workload.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It starts from a logical schema and specifies how to store and access it for a given DBMS and workload. Changing the frequent queries can change which indexes are chosen."
+  },
+  "274": {
+    "question": "Which of the following is NOT one of the basic tasks of physical design?",
+    "options": [
+      "Revisit the requirements",
+      "Adapt the logical schema to the DBMS",
+      "Choose data structures",
+      "Test performance",
+      "Revisit the relational schema"
+    ],
+    "why": "The four physical design tasks are adapting the logical schema to the DBMS, revisiting the relational schema (e.g., partitioning), choosing data structures (indexes, materialized views), and testing performance. Requirements were finalized earlier and serve as a prior input, not a physical design task."
+  },
+  "275": {
+    "question": "Which of the following is NOT a criterion for making physical design decisions?",
+    "options": [
+      "Administration simplicity",
+      "Economic profit",
+      "Availability",
+      "Scalability",
+      "Integrity",
+      "Performance improvement"
+    ],
+    "why": "The five technical criteria for physical design are performance improvement, scalability, availability, integrity, and administration simplicity. Economic profit is a business objective, not a technical criterion."
+  },
+  "276": {
+    "question": "Which of the following is NOT a difficulty in physical design?",
+    "options": [
+      "Users",
+      "Normalization",
+      "Having limited resources",
+      "The network",
+      "Opposing criteria",
+      "Imperfections in the DBMS"
+    ],
+    "why": "Normalization belongs to logical design. Physical design difficulties include user needs, limited resources, the network, opposing criteria, and DBMS limitations."
+  },
+  "277": {
+    "question": "Which statement is NOT true regarding the catalog?",
+    "options": [
+      "It contains the system information that the DBMS itself needs to operate",
+      "Its structure and contents differ from one DBMS to another, although a set of standard views exists",
+      "It contains all modifications (insertions, updates, and deletions) performed since the last backup",
+      "It is useful for managing and tuning the operation of the database"
+    ],
+    "why": "The catalog contains management metadata, such as definitions and statistics. The history of insertions, updates, and deletions for recovery belongs to the log."
+  },
+  "278": {
+    "question": "Which of the following catalog contents is NOT considered static?",
+    "options": [
+      "Table information, such as name, attributes, or integrity constraints",
+      "System parameters, such as buffer pool size or page size",
+      "User information, such as connection attempts",
+      "View information, such as name or associated query",
+      "Index information, such as name, type, or attributes involved"
+    ],
+    "why": "Connection attempts are dynamic because they change with system usage. By contrast, configuration parameters and definitions of tables, indexes, and views are static; for users, only permissions belong to the static group."
+  },
+  "279": {
+    "question": "Which of the following catalog contents is NOT considered dynamic?",
+    "options": [
+      "User information, such as connection attempts",
+      "Table information, such as cardinality or number of blocks",
+      "View information, such as whether they are materialized or can be expanded",
+      "Index information, such as depth (height) or value range"
+    ],
+    "why": "Whether a view is materialized or expandable describes how it was defined. Cardinalities, an index's value range, and connection attempts vary with activity."
+  },
+  "280": {
+    "question": "The SQL’03 standard defines what the catalog tables of any DBMS must be.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "SQL’03 standardizes catalog views such as INFORMATION_SCHEMA (e.g., TABLES, COLUMNS, or VIEWS), but it does not dictate how internal tables must be structured. Each DBMS organizes them in its own way and exposes metadata through those views."
+  },
+  "281": {
+    "question": "The SQL’03 standard distinguishes between the catalog information needed by the administrator and that needed by database users.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "SQL’03 separates DEFINITION_SCHEMA (61 \"tables\" aimed at the administrator) from INFORMATION_SCHEMA (71+43 views aimed at users). Most overlap in content, but they serve different profiles."
+  },
+  "282": {
+    "question": "Access structures (i.e., indexes) are … with respect to tables.",
+    "options": [
+      "Redundant",
+      "Complementary"
+    ],
+    "why": "Access structures (indexes) are complementary to tables because they add fast access paths without replacing them. By contrast, materialized views are considered redundant tables because they precompute results."
+  },
+  "283": {
+    "question": "An index always has fewer attributes than the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Although indexing only a few columns is most common, an index entry can store the whole record (value–record pair). In that case it contains all the table's attributes, so it does not always have fewer."
+  },
+  "284": {
+    "question": "Whenever we create an index, the table becomes ordered by the indexed attributes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In B+ tree and hash indexes, the table remains unordered: in a B+ tree only the leaves are sorted, and their addresses point to scattered rows. Only a clustered index keeps the table physically ordered by the key."
+  },
+  "285": {
+    "question": "What can we NOT find in an index entry?",
+    "options": [
+      "A physical address of the record",
+      "A list of physical addresses of records",
+      "The whole record",
+      "A hash function",
+      "A bitmap"
+    ],
+    "why": "An entry can store the whole record, a physical address, a list of addresses, or a bitmap. The hash function is applied to the key to locate a bucket, outside the contents of the entry."
+  },
+  "286": {
+    "question": "Null values are always included in the index.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "NULL values may be included or excluded depending on the index design. In the three address-based indexes covered in the course (B+, clustered, and hash), NULLs are excluded and do not generate an index entry."
+  },
+  "287": {
+    "question": "Table blocks contain pointers to records.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each block includes a header with internal pointers to its records. These references make it possible to locate each row within the page even when there is free space or variable-length records."
+  },
+  "288": {
+    "question": "Table blocks contain metadata.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In addition to tuples and free space, each block stores its header and pointers to its records. These control data are internal block metadata, distinct from the global metadata in the catalog."
+  },
+  "289": {
+    "question": "All records contained in the same block have the same length.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A single block supports both fixed- and variable-length records (e.g., due to VARCHAR columns). Thus, two rows on the same page can occupy different numbers of bytes and are located via the header pointers."
+  },
+  "290": {
+    "question": "The entries found in the leaves of a tree index are always sorted.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "B+ tree leaves keep entries sorted by key (e.g., 2, 3, 6, 8, 14, 18), even if the table's rows are unordered (14, 8, 3, 18, 2, 6). This enables range queries without reordering the table."
+  },
+  "291": {
+    "question": "All nodes of a tree index are normally 100% full.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each node holds up to 2d entries, but on average a 66% load is assumed (u = (2/3)·2d). That free third avoids constantly splitting nodes on new insertions."
+  },
+  "292": {
+    "question": "A tree index increases the size of the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A B+ tree is a separate structure that adds its own blocks (∑ ⌈|T|/uⁱ⌉), while the table is neither reordered nor left with gaps: it still occupies B blocks. Only a clustered index enlarges the table (⌈1.5B⌉)."
+  },
+  "293": {
+    "question": "The entries found in the buckets of a hash index are always sorted.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The hash function sends each key to a bucket based on its hash value, without preserving any internal order. With Hash(attr) = attr mod 3, for example, keys 3, 6, and 18 collide in bucket 0 with no ordering required among them."
+  },
+  "294": {
+    "question": "All buckets of a hash index are normally 100% full.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Buckets are normally 80% full (4/5 of their capacity of 2d entries), leaving room to absorb insertions without overflowing. That is why the number of buckets is estimated as ⌈|T| / (0.8·2d)⌉."
+  },
+  "295": {
+    "question": "Buckets in a hash index are normally fuller than nodes in a tree index.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With the same capacity of 2d entries per block, the model assumes an 80% (4/5) load for hash buckets versus 66% (2/3) for B+ tree nodes. Thus, each bucket stores more entries on average."
+  },
+  "296": {
+    "question": "A hash index increases the size of the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A hash index adds its own external structure (1 directory block + ⌈|T|/(0.8·2d)⌉ buckets), while the table is unchanged and still occupies B blocks. Only a clustered index enlarges the table."
+  },
+  "297": {
+    "question": "A clustered index keeps the table's data ordered according to the indexed attribute.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In a clustered index, the table's rows are physically ordered by the indexed key (which is why there can only be one per table). As a result, tuples with nearby values share blocks, reducing the cost of range queries and groupings."
+  },
+  "298": {
+    "question": "A clustered index increases the size of the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "To preserve ordering during insertions, each data block is filled to only 2/3 (leaving one third free). As a result, B full blocks occupy ⌈B / (2/3)⌉ = ⌈1.5B⌉ physical blocks, in addition to the tree nodes."
+  },
+  "299": {
+    "question": "|T| represents the number of … of table T.",
+    "options": [
+      "Attributes",
+      "Bytes",
+      "Blocks",
+      "Rows"
+    ],
+    "why": "|T| represents the cardinality of the table, i.e., its number of rows or tuples (not blocks B, bytes, or attributes). It relates to the average number of records per block via R = |T| / B."
+  },
+  "300": {
+    "question": "What is typically the order (usually represented by the letter \"d\") of a tree index?",
+    "options": [
+      "Less than 10",
+      "Between 10 and 50",
+      "Between 50 and 100",
+      "Greater than 100"
+    ],
+    "why": "Typically the order of a B+ tree is d > 100, because each node (one disk block) holds up to 2d entries. This high branching factor keeps the height h very small and reduces disk accesses."
+  },
+  "301": {
+    "question": "Indexes always take up less space than the table and consequently will never cause space problems.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "An index can take up as much space as the table or more if it stores whole records or many attributes. Moreover, on large tables defining multiple indexes rapidly accumulates blocks (e.g., each B+ tree adds ∑ ⌈|T|/uⁱ⌉ blocks) and can indeed exhaust available space."
+  },
+  "302": {
+    "question": "A tree index always takes up less space than the corresponding clustered index.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Comparing the full organization (index + table), both share the same tree (∑ ⌈|T|/uⁱ⌉), but a B+ tree adds B table blocks whereas a clustered index adds ⌈1.5B⌉. For every B ≥ 1, ⌈1.5B⌉ > B holds, even though the tree itself is the same size."
+  },
+  "303": {
+    "question": "The number of blocks occupied by any data structure must always be an integer.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Blocks are indivisible storage units. If the data require the equivalent of 10.2 blocks, 11 must be allocated. That is why ceiling functions appear in size formulas."
+  },
+  "304": {
+    "question": "The cost of using an index is always lower than that of reading the entire table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If many rows are retrieved, a B+ tree costs h + (|O|−1)/u + |O| accesses (nearly one data-block read per tuple), and a full scan via a B+ tree costs ⌈|T|/u⌉ + |T|. In both cases it can easily exceed the B accesses of a table scan without an index."
+  },
+  "305": {
+    "question": "To estimate the cost of accessing a given structure, we count only the cost of accessing the table blocks.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The index's own blocks also count, not just the table blocks. Looking up one tuple in the cost model takes h + 1 accesses with a B+ tree or clustered index (tree plus data block) and 1 + 1 with a hash index (bucket plus data block)."
+  },
+  "306": {
+    "question": "To estimate the cost of accessing a given structure, we count only the cost of accessing disk blocks.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The simplified model counts only disk block accesses (D ≈ 10⁻³ s on HDD, 10⁻⁶ s on SSD). It ignores CPU time (C ≈ 10⁻⁹ s) and hash evaluation (H ≈ 10⁻⁹ s) because they are orders of magnitude smaller."
+  },
+  "307": {
+    "question": "The estimated access cost for an access structure must always be an integer.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "An estimated cost can be an average. Finding a single row without an index costs 0.5B on average, which for B = 5 gives 2.5 expected accesses, even though each execution reads whole blocks."
+  },
+  "308": {
+    "question": "Tree and hash indexes are very useful when the indexed attribute has many duplicate values.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With many duplicates per value (high k), the table is unordered and each tuple requires a separate access: hash costs 1 + k and B+ tree costs h + (|O|−1)/u + |O|. If k exceeds B, a full table scan of B blocks is cheaper."
+  },
+  "309": {
+    "question": "Creating an index is always useful, regardless of the type of query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It depends on the query: B+ tree and hash indexes excel on very selective conditions (and hash only for equality), but they lose to a table scan for massive processing or low selectivity. In addition, wrapping the indexed attribute in a function usually prevents using the index."
+  },
+  "310": {
+    "question": "Adding indexes will never worsen the system's response time.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Every insertion or deletion must also update the defined indexes. Inserting one row costs 1 + 1 = 2 accesses without an index, but rises to h + 3 (plus possible splits) with a B+ tree or clustered index, and to 4 with a hash index."
+  },
+  "311": {
+    "question": "It is always best to define as many indexes as possible without completely filling up the disk.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Disk space is not the only cost: every index requires maintenance on insertions and deletions (plus splits or shifts). On volatile tables with heavy writes, adding unnecessary indexes degrades overall performance."
+  },
+  "312": {
+    "question": "Tree and hash indexes are very useful in queries with low-selectivity conditions.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A low-selectivity condition returns many rows (large |O|), and in a B+ tree or hash index each address triggers a random access that can exceed the B accesses of a table scan. For low selectivity, a clustered index or a table scan is preferable."
+  },
+  "313": {
+    "question": "Hash indexes are only useful when there is an equality selection condition.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The hash function maps an exact value directly to a bucket, so it only works for equality. If v specific values are known, it amounts to v independent equality lookups (v·(1 + k)), but for a range with unknown v it is useless because it does not preserve order."
+  },
+  "314": {
+    "question": "Indexes are useful on any table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "On tables with very few blocks (e.g., B = 1 or B = 2), a full table scan costs B accesses and it does not pay to incur the additional index lookup (h + 1 for a B+ tree, or 1 + 1 for hash). Indexing very volatile tables or tables that are always processed massively is also not advisable."
+  },
+  "315": {
+    "question": "I should NOT define a tree or hash index if the attribute has few values.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With few distinct values (e.g., a boolean attribute or a category with 2–3 values), each equality retrieves a huge number of rows. With a B+ tree or hash index this causes random disk accesses to skyrocket and usually performs worse than a table scan or a clustered index."
+  },
+  "316": {
+    "question": "Index-only query answering means that the DBMS will NOT access the corresponding table to resolve the query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "All attributes needed by the query are already present in the index, avoiding any access to the table. With an index on age, queries such as MIN(age), AVG(age), DISTINCT age, or GROUP BY age (as well as certain joins) can be answered solely from the index leaves."
+  },
+  "317": {
+    "question": "At what position does optimization sit within the query processing pipeline carried out by the query manager?",
+    "options": [
+      "First",
+      "Second",
+      "Third",
+      "Last"
+    ],
+    "why": "The optimizer receives a query that is already authorized and syntactically correct. Its plan completes the query manager's work and is passed to the execution manager."
+  },
+  "318": {
+    "question": "Query optimization translates from a declarative language to a procedural one.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "SQL (declarative, high-level, and independent of physical structures) specifies \"what\" rows are requested. The access plan (procedural, low-level, and dependent on physical structures) details \"how\" to obtain them using algorithms and access paths."
+  },
+  "319": {
+    "question": "Which is NOT one of the three phases of query optimization?",
+    "options": [
+      "Logical",
+      "Semantic",
+      "Physical",
+      "Syntactic"
+    ],
+    "why": "The three phases taught in the course are semantic, syntactic, and physical. Rules of logic are applied within the semantic phase and do not constitute an additional phase."
+  },
+  "320": {
+    "question": "Optimization scans the tables involved in the query to compute the statistics it needs.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The optimizer reads statistics already stored in the catalog to estimate costs. Scanning the tables during planning would incur the exact I/O cost it aims to avoid."
+  },
+  "321": {
+    "question": "The query optimizer always finds the best access plan.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The search space (join orders, algorithms, and access paths) grows combinatorially. To avoid delaying the response, the optimizer looks only for a good approximation within a reasonable time and may miss the optimal plan."
+  },
+  "322": {
+    "question": "The optimizer prioritizes finishing the optimization task quickly over finding the best access plan.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The time spent searching also matters. The query manager accepts an approximate plan to prevent an exhaustive search from delaying the response too much."
+  },
+  "323": {
+    "question": "Semantic optimization changes the representation language of the query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The semantic phase transforms an SQL statement into another equivalent SQL statement using logic and integrity constraints; the language does not change. Translating SQL into a relational algebra tree happens in the syntactic phase."
+  },
+  "324": {
+    "question": "Semantic optimization considers only the query itself and the laws of logic.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In addition to logic, the semantic phase uses the schema's integrity constraints. For example, given CHECK (mark > 3), WHERE mark < 2 is rewritten to WHERE false."
+  },
+  "325": {
+    "question": "Semantic optimization can make the execution cost of a query equal to zero.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If logic or a constraint proves that the filter is impossible (e.g., mark < 6 AND mark > 8), it is rewritten to WHERE false and returns an empty result without reading the table: zero execution cost."
+  },
+  "326": {
+    "question": "Semantic optimization can make the WHERE clause shorter.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It can remove redundant predicates: in mark < 6 AND mark < 7, mark < 6 suffices. It also collapses long disjunctions of consecutive integers (mark = 5 OR … OR mark = 10 → mark BETWEEN 5 AND 10)."
+  },
+  "327": {
+    "question": "Semantic optimization can make the WHERE clause longer.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "By transitivity, from e.dpt = d.code AND d.code > 5, the optimizer infers and adds AND e.dpt > 5. Although the WHERE clause gets longer, it allows filtering employees before the join and lowering the total cost."
+  },
+  "328": {
+    "question": "The semantic optimizer always finds the best way to rewrite a query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Verifying the equivalence of two general SQL queries is NP-complete. Therefore, the optimizer applies useful rewrites within a reasonable time without guaranteeing the optimal one."
+  },
+  "329": {
+    "question": "Syntactic optimization changes the representation language of the query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Unlike the semantic phase (SQL → SQL), the syntactic phase translates SQL into a relational algebra tree: leaves are base tables (after expanding views), internal nodes are operations, and the root is the result."
+  },
+  "330": {
+    "question": "Syntactic optimization resolves all non-materialized views present in the query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each non-materialized view is replaced by the tree of its definition. This step repeats if that definition references other views, until only base tables remain."
+  },
+  "331": {
+    "question": "Syntactic optimization changes the cost of the query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In the Courses and Marks example, performing the Cartesian product first produces 3,000,000 intermediate rows. Pushing the mark > 8 filter down before the join reduces this to 1,000 rows without changing the result."
+  },
+  "332": {
+    "question": "The two heuristic rules used in syntactic optimization always improve the query cost.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Pushing down selections and projections aims to shrink intermediate results, but it is a heuristic: it does not always lower the actual physical cost. For example, adding a projection right above a table or altering which indexes/algorithms apply can worsen the plan."
+  },
+  "333": {
+    "question": "Which heuristic does syntactic optimization use?",
+    "options": [
+      "Push projections and selections down as much as possible",
+      "Reduce the number of operations as much as possible",
+      "Reduce the query cost as much as possible",
+      "Push projections and selections up as much as possible"
+    ],
+    "why": "Selections (fewer rows) and projections (fewer columns) are pushed down to shrink intermediate nodes (A). It does not push them up (D) or reduce the number of operations (B, since splitting AND can add nodes), and reducing the query cost (C) is the goal rather than the heuristic rule."
+  },
+  "334": {
+    "question": "Syntactic optimization always reduces the number of operations in the syntactic tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Splitting an AND into multiple selections and pushing projections down into different branches often adds nodes to the tree (plus join attributes or primary keys when needed). The goal is to shrink intermediate results, not to minimize the number of operations."
+  },
+  "335": {
+    "question": "Syntactic optimization never leaves a projection directly above a leaf of the syntactic tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The rule has an exception: if pushing a projection down leaves one branch directly above the base table and the other above a selection, the first branch keeps the projection above the leaf (as in the Wines branch versus Vintages and Producers)."
+  },
+  "336": {
+    "question": "After syntactic optimization, two identical subgraphs may remain in the syntactic tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The simplification step merges identical subtrees: two equal branches (e.g., filtering R with A > 10) are unified into a single shared node to avoid recomputing it, yielding a graph instead of a strict tree."
+  },
+  "337": {
+    "question": "The result of syntactic optimization is always a tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "When common subtrees are merged (e.g., two branches applying A > 10 on R), a single node has two parents. It stops being a strict tree and becomes a directed acyclic graph, where the shared output is computed only once."
+  },
+  "338": {
+    "question": "Syntactic optimization never eliminates operations from the syntactic tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Simplification removes tautologies such as R ∩ R = R or R ∪ ∅ = R, eliminating unnecessary operations. It also merges identical subtrees and groups consecutive selections or projections."
+  },
+  "339": {
+    "question": "If a selection has a complex predicate, we can always split it into two consecutive selections.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Two consecutive filters require both predicates to hold. This decomposes an AND, whereas turning an OR into two consecutive filters would discard valid rows."
+  },
+  "340": {
+    "question": "Selection always commutes (without adding or removing anything) with join.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "For a filter on a single input (Ai = a) in an inner join, filtering R before joining it with S produces the same result as filtering afterward (Rule II). By contrast, if the predicate involves attributes from both tables, it cannot be pushed down to a single branch."
+  },
+  "341": {
+    "question": "Selection always commutes (without adding or removing anything) with any set operation (i.e., union, intersection, and difference).",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "By Rule III, σ(Ai = a) over R ∪ S, R ∩ S, or R − S is equivalent to applying that filter to both branches before the operation: no extra attributes need to be added. Unlike projection, rows are never lost or introduced here."
+  },
+  "342": {
+    "question": "Selection always commutes (without adding or removing anything) with projection.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It commutes freely only if the filtered attribute remains in the projection (Rule IV). If it is dropped (e.g., filtering Ai = a while projecting only Ap, Aq), Ai must be kept temporarily before filtering and removed with another projection afterward (Rule V)."
+  },
+  "343": {
+    "question": "Projection always commutes (without adding or removing anything) with join.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If the join attributes (Ai, Bj) are in the projection, it commutes freely (Rule VI). If the output only asks for names while the join matches on id, those ids must be kept before joining and removed afterward (Rule VII)."
+  },
+  "344": {
+    "question": "Projection always commutes (without adding or removing anything) with any set operation (i.e., union, intersection, and difference).",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It commutes freely with union, but not with ∩ or − if the primary key is omitted. Example: with R={(1,'Ana')} and S={(2,'Ana')}, π_name(R − S) = {'Ana'}, whereas π_name(R) − π_name(S) = ∅; the PK must be kept and removed afterward."
+  },
+  "345": {
+    "question": "Which properties does join satisfy with respect to itself?",
+    "options": [
+      "Commutative",
+      "Associative",
+      "Neither",
+      "Both"
+    ],
+    "why": "Inner joins satisfy both: commutativity (R ⋈ S ≡ S ⋈ R, Rule XI), which allows swapping branches, and associativity ((R ⋈ S) ⋈ T ≡ R ⋈ (S ⋈ T), Rule XII), which allows regrouping three or more tables. Both expand the space of physical plans."
+  },
+  "346": {
+    "question": "Which name is NOT given to the algorithm followed by the execution manager to obtain the result of a query?",
+    "options": [
+      "Query execution plan",
+      "Query access plan",
+      "Query processing tree",
+      "Query execution tree"
+    ],
+    "why": "In physical optimization, the terms \"query execution plan\", \"query access plan\", and \"query processing tree\" (the representation of the physical plan) are used. \"Query execution tree\" is not part of the terminology used for this algorithm."
+  },
+  "347": {
+    "question": "What does physical optimization NOT consider when generating a query execution plan?",
+    "options": [
+      "The access paths allowed by the query predicate",
+      "The available physical structures",
+      "The algorithms available in the DBMS",
+      "The ACID properties"
+    ],
+    "why": "The physical phase combines the access paths allowed by the predicate with the available indexes and algorithms. ACID properties belong to transaction management."
+  },
+  "348": {
+    "question": "Which operation is no longer explicit in the process tree?",
+    "options": [
+      "Projection",
+      "Selection",
+      "Join",
+      "Union"
+    ],
+    "why": "A physical selection or physical join can output only the required columns. This absorbs the projection, although duplicate removal may still require an additional operation."
+  },
+  "349": {
+    "question": "The process tree never has fewer operations than the optimized syntactic tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Projections are absorbed into other physical operations: a physical selection performs selection + projection in a single node (as do join, union, and difference). Thus, the process tree can have fewer nodes than the syntactic tree."
+  },
+  "350": {
+    "question": "The process tree never has more operations than the optimized syntactic tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The physical phase can add nodes that do not exist in the syntactic tree: prior sorts (e.g., for Sort-Match), duplicate removal (DISTINCT), or grouping and aggregate computation (GROUP BY)."
+  },
+  "351": {
+    "question": "What does NOT generate alternatives in the search space of cost-based optimization?",
+    "options": [
+      "Join order",
+      "Available access structures",
+      "Cache usage",
+      "Available algorithms for each operation"
+    ],
+    "why": "The search space combines four factors: join order, algorithms, access paths, and materialization. Cache reflects the dynamic state of memory at runtime, not a structural alternative explored by the optimizer."
+  },
+  "352": {
+    "question": "Which join properties does physical optimization use to generate possible execution alternatives?",
+    "options": [
+      "Commutativity and associativity",
+      "Associativity and transitivity",
+      "Commutativity and transitivity",
+      "All three properties"
+    ],
+    "why": "Swapping branches uses commutativity (Rule XI) and regrouping three tables uses associativity (Rule XII). Transitivity does not reorder joins: it is used in the semantic phase to infer new predicates (such as e.dpt > 5)."
+  },
+  "353": {
+    "question": "Pipelining is a query execution technique that avoids the materialization of intermediate results.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "An operator passes rows to the next operator as soon as it produces them. This avoids writing a full intermediate result and reading it back."
+  },
+  "354": {
+    "question": "Pipelining can be used only when we have a star schema.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The star schema is just a typical example. Pipelining works on any left-deep tree using Nested Loops (block or tuple) or One-pass Hash-Join, avoiding materialization of the outer input."
+  },
+  "355": {
+    "question": "When using pipelining, the join order that yields the lowest cost is …",
+    "options": [
+      "… from least selective to most selective.",
+      "… from most selective to least selective.",
+      "… unknown a priori.",
+      "… the same as the order of attributes in the primary key of the fact table."
+    ],
+    "why": "\"More selective\" means a smaller selectivity factor (SF), i.e., more rows discarded. Placing the most selective join first and the least selective last avoids propagating unnecessary tuples to subsequent lookups (Sales–Product–Place–Time schema)."
+  },
+  "356": {
+    "question": "The cost of an operation in the process tree is the cost of reading its input and executing the operation itself.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The cost of writing the output when materialized is missing: cost(op) = cost(solving it, including reading inputs) + cost(writing the result). These costs depend on CPU, memory access, and disk access."
+  },
+  "357": {
+    "question": "The cost of a query is the sum of the costs of all operations in its process tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each physical operation's own cost is summed once, including any output writes. A temporary output that is written and later read back incurs two separate accesses."
+  },
+  "358": {
+    "question": "The optimizer computes the cost of all execution alternatives it generates.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The optimizer evaluates the cardinality, size, and cost of each alternative it generates in the search space (join order, algorithms, and access paths) to pick the best one; it does not necessarily generate every possible plan."
+  },
+  "359": {
+    "question": "The selectivity factor of any operation is the percentage of rows in the result with respect to the minimum number of rows we can have.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Double error: the denominator is the maximum possible (not the minimum), and SF (0 ≤ SF ≤ 1) is only defined for selection (over |R|) and join (over |R|·|S|), not for arbitrary operations."
+  },
+  "360": {
+    "question": "A selectivity factor of \"1\" is the most selective there can be.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "SF = 1 is the least selective case because it lets all possible rows pass through (100%). A very selective filter (e.g., by ID) discards almost everything and has an SF close to 0."
+  },
+  "361": {
+    "question": "The maximum cardinality of a join matches that of the Cartesian product.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Since 0 ≤ SF ≤ 1 and |join(R,S)| = SF·|R|·|S|, the maximum cardinality occurs when SF = 1. In that case every row of R matches all rows of S, yielding |R|·|S| rows (the Cartesian product)."
+  },
+  "362": {
+    "question": "The selectivity factor calculation for UNION is the same as for UNION ALL.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Although the model only defines SF for selection and join, the cardinality estimation differs. UNION ALL keeps duplicates and adds |R|+|S|, whereas UNION discards them by subtracting the common part: |R|+|S|−|join(R,S)|."
+  },
+  "363": {
+    "question": "The selectivity factor calculation for a join is the same as for an intersection.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In the course model, the intersection between two compatible tables is equivalent to an equality join over all their columns; thus it appears as |join(R,S)| inside the formulas for union without duplicates and difference. That is why they share the same SF calculation."
+  },
+  "364": {
+    "question": "The cardinalities of intermediate results are computed top-down in the query processing tree.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "They are computed bottom-up (from the leaves toward the root), not top-down. To estimate the output of each operator (e.g., |join(R,S)| = SF·|R|·|S|), the cardinalities of the base tables and its child nodes are needed first."
+  },
+  "365": {
+    "question": "The DBMS always keeps table statistics up to date.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "After insertions, deletions, or massive changes, statistics become stale and the optimizer estimates poorly. In the course model, the DBA is responsible for refreshing them periodically (e.g., with ANALYZE in PostgreSQL)."
+  },
+  "366": {
+    "question": "The DBMS typically assumes a normal distribution of values for each attribute.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The model assumes a uniform distribution, not a normal one. If there are 100 distinct equiprobable values, each equality is estimated as SF(A=c) = 1/ndist(A) = 1/100, without concentrating probability around a mean."
+  },
+  "367": {
+    "question": "The DBMS typically assumes statistical independence of all attributes in the tables.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "This assumption lets us combine independent conditions by multiplying selectivities: SF(P AND Q) = SF(P)·SF(Q). Although it simplifies the calculation, it fails when columns are correlated (e.g., postal code and city), skewing the estimate."
+  },
+  "368": {
+    "question": "The DBMS always computes all database statistics at once.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It is not necessary to recompute the entire database at once: in PostgreSQL, ANALYZE accepts specific tables or columns. For example, you can run ANALYZE departments; or ANALYZE employees(dni, name); to refresh only that part."
+  },
+  "369": {
+    "question": "The DBMS can compute database statistics from a sample only.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "On large tables, scanning all rows is too expensive; therefore the DBMS (like ANALYZE in PostgreSQL) can take a random sample to estimate cardinalities and distributions. Some accuracy is lost, but statistics are updated much faster."
+  },
+  "370": {
+    "question": "The selectivity factor of a predicate can never be \"0\".",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It can indeed be 0, since the valid range is 0 ≤ SF ≤ 1. For example, if max(A) = 100, the condition A > 100 (c ≥ max) admits no rows and its SF is 0; the same happens with A < c if c ≤ min."
+  },
+  "371": {
+    "question": "The selectivity factor of a predicate can never be \"1\".",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It can indeed be 1, since the valid range is 0 ≤ SF ≤ 1. For example, if A has no nulls and min(A) = 10, all rows satisfy A > 5 (c < min), so SF = 1; the same happens with A < c if c > max."
+  },
+  "372": {
+    "question": "The selectivity factor of an \"IN\" clause is exactly the same as that of a complex predicate with the disjunction of the equalities of the same attribute against each value in the \"IN\" set.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Semantically, A IN (2, 5) is equivalent to A = 2 OR A = 5. Since a row cannot take two different values at the same time, they are mutually exclusive events (not independent): they are added without subtracting the product, giving min(1, n/ndist(A))."
+  },
+  "373": {
+    "question": "What does NOT affect the selectivity factor of a join?",
+    "options": [
+      "That one of the attributes is a primary key",
+      "That one of the attributes accepts null values",
+      "That one of the attributes has a CHECK",
+      "That one of the attributes is a foreign key"
+    ],
+    "why": "The special case SF(R[A=B]S) = 1/|R| requires the three eliminated conditions: a FK (D) without null values (B) referencing a PK (A). A CHECK (C) does not appear in the model's join SF formulas."
+  },
+  "374": {
+    "question": "The selectivity factor of a θ-join with \"<>\" is the same as that of the Cartesian product.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In the course model, SF(R[A<>B]S) = 1, the same as SF(R[A×B]S) = 1 for the Cartesian product. It is a conservative approximation: in real data, pairs with equal values are actually excluded."
+  },
+  "375": {
+    "question": "The length of a record is the sum of the lengths of its attributes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The record's control information is missing: the model expresses it as ∑ attribute_length_i (+ control_information). If omitted, the number of records that fit per block (RR) is overestimated and the table's blocks are underestimated."
+  },
+  "376": {
+    "question": "We estimate the number of records in a block as the block size divided by the record length rounded up.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Only complete records fit, so it rounds down (floor), not up: RR = ⌊block_size/record_length⌋. With 1000 B blocks and 300 B rows, 3 fit (100 B left over); rounding up is used when computing BR."
+  },
+  "377": {
+    "question": "We estimate the number of blocks of a table as the cardinality of the table divided by the number of records per block rounded up.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The model rounds up (ceiling): BR = ⌈|R|/RR⌉. If the division leaves a remainder, the leftover rows require an additional block; for example, 21 records at 10 per block occupy ⌈21/10⌉ = 3 blocks."
+  },
+  "378": {
+    "question": "The first step to process a selection with a complex predicate is to put it in disjunctive normal form.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It is transformed into Conjunctive Normal Form (CNF), not Disjunctive Normal Form (DNF): a conjunction of OR groups, such as (A OR C) AND (B OR C). That lets it union RID lists within each group and then intersect across groups."
+  },
+  "379": {
+    "question": "If after putting the logical predicate of a selection in conjunctive normal form one of the conditions inside a parenthesis does NOT allow any index to be used, then we can NOT use any index on the other conditions inside that parenthesis either.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In A OR B, if there is only an index on A, using its list would miss rows that satisfy only B. That parenthesis is deferred and the remaining AND groups that can be resolved are used instead."
+  },
+  "380": {
+    "question": "If after putting the logical predicate of a selection in conjunctive normal form one of the parentheses is negated, we simply drop it from the process.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The negation of a parenthesis is pushed inward using De Morgan's laws —e.g., NOT (A OR B) = NOT A AND NOT B— when converting to CNF. Dropping it would alter the result; if no usable index exists, it is checked later on the table."
+  },
+  "381": {
+    "question": "Resolving selection predicates using RID-list operations means we do NOT ever have to perform any check on the data.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "After unioning and intersecting the available RIDs, we must go to the table to check the parentheses without an index. For example, if only A, B, and C are indexed in (A OR C) AND (A OR D) AND (B OR C) AND (B OR D), we still need to verify (A OR D) AND (B OR D) on the data."
+  },
+  "382": {
+    "question": "Resolving selection predicates using RID-list operations means we do NOT ever have to perform a table scan.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If no parenthesis in CNF allows using indexes, no RID list is obtained and a table scan (B blocks) is required. This happens, for example, with A = 1 OR B = 2 when only A has an index, or with A <> 5 on a B+ tree."
+  },
+  "383": {
+    "question": "Tree indexes can be used to evaluate logical clauses with any type of comparison.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A B+ index works for equalities (=) and range inequalities (<, ≤, >, ≥), but it is useless for \"not equal to\" (<>). Therefore, a predicate like A <> 5 cannot use a tree index to avoid scanning the table."
+  },
+  "384": {
+    "question": "Hash indexes can be used to evaluate logical clauses only with equality comparisons.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The hash function only locates the bucket for an exact value (=). Because buckets do not preserve order, the index is useless both for ranges (<, ≤, >, ≥) and for \"not equal to\" (<>)."
+  },
+  "385": {
+    "question": "A bitmap stores one bit for each row in the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It stores a list of |T| bits for each distinct value of the indexed attribute: the total is ndist(A)·|T| bits. For example, for 100 rows and 3 distinct values, 3·100 = 300 bits are required, not 100."
+  },
+  "386": {
+    "question": "A bitmap stores a list of bits for each distinct value in the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each distinct value of the indexed attribute has its own list of |T| bits (ndist(A)·|T| in total). Each bit position identifies a row and marks 1 (present) or 0 (absent) for that value."
+  },
+  "387": {
+    "question": "Bitmap operations are equivalent to RID-list operations.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Set operations on RID lists translate to bitwise logic: union (∪) corresponds to OR and intersection (∩) to AND, as in (Ballpoint OR Pencil) AND Catalunya. It produces the exact same rows, only much faster."
+  },
+  "388": {
+    "question": "Bitmap indexes can be used to evaluate logical clauses with any type of comparison.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each bit list only encodes equality with a specific value, so bitmaps do not handle inequalities or ranges (e.g., A > 5 or A <> 5). In the course model they only evaluate combinations of equalities via AND/OR."
+  },
+  "389": {
+    "question": "A multi-attribute tree index does NOT necessarily use more space than indexing only the first of its attributes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A composite index stores the attributes (A1, …, Ak) in each entry instead of just A1, so it occupies more space per tuple. This can add levels to the tree and worsen access time."
+  },
+  "390": {
+    "question": "A multi-attribute tree index allows resolving any selection with a logical predicate that involves all the indexed attributes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It only works for equalities on the prefix (A1..Ai) and, optionally, a range on Ai+1. In a (Num, Let) index, predicates such as Num > '3' AND Let = 'a' or Num = '3' OR Let = 'a' involve both columns and still cannot be resolved with it."
+  },
+  "391": {
+    "question": "The order of the attributes in a multi-attribute tree index is irrelevant for the queries that can be answered with it.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In an (A, B) tree, both A = 3 AND B > 5 (equality on the prefix followed by a range) and A = 3 use the index. By contrast, in (B, A) neither can use it because the equality on B is missing."
+  },
+  "392": {
+    "question": "The sorting operation can appear in the processing tree of queries that do NOT have an ORDER BY.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Operations other than ORDER BY can require sorting: duplicate removal (DISTINCT, UNION), GROUP BY, joins, difference (anti-join), or bulk index loading. That is why the processing tree may include a sort even when there is no ORDER BY."
+  },
+  "393": {
+    "question": "A tree index can be used to sort data.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "By sequentially scanning the linked leaves of a B+ index (⌈|T|/u⌉ blocks), the keys come out already sorted. To retrieve the full tuples, |T| accesses are added (total cost ⌈|T|/u⌉ + |T|; if it is clustered, only ⌈1.5B⌉)."
+  },
+  "394": {
+    "question": "A hash index can be used to sort data.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A hash function scatters keys across buckets without preserving global order between them, so scanning the buckets does not return sorted data. It is useless for sorting (unlike a B+ tree), though it does help group duplicates."
+  },
+  "395": {
+    "question": "Which in-memory sorting algorithm does External Merge Sort use?",
+    "options": [
+      "Bubble Sort",
+      "Quick Sort",
+      "None",
+      "It is irrelevant"
+    ],
+    "why": "The model only measures disk accesses: sort() sorts each run in RAM, so it is not \"None\" (C), yet using Bubble Sort (A) or Quick Sort (B) does not change the number of block reads or writes. That is why the internal algorithm is irrelevant (D)."
+  },
+  "396": {
+    "question": "External Merge Sort requires a temporary storage area to perform the sorting, on the order of the size of the table itself.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Already sorted runs are written to temporary files before being merged in merge(). Together they hold every row of the table (with no empty gaps), so they require temporary space on the order of BT blocks."
+  },
+  "397": {
+    "question": "The number of times the External Merge Sort algorithm must read and write the table is logarithmic with respect to the size of the table itself.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each pass merges up to M sorted runs (with M+1 memory pages), so the number of read/write passes is ⌈log_M B⌉. Multiplying by 2B (reading and writing each pass) gives a total cost of 2B·⌈log_M B⌉ (or −B if the output is not written)."
+  },
+  "398": {
+    "question": "The projection operation without duplicate removal does NOT have any associated cost when the query has some other operation.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If another operation already processes the rows, it drops columns on the fly at zero extra cost (0 disk accesses). By contrast, a standalone projection with no other operation (e.g., SELECT A FROM T;) must read the full table and costs B blocks."
+  },
+  "399": {
+    "question": "Duplicate removal considers the same algorithm alternatives as sorting.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "They differ because of the hash index: it is useless for sorting (no global order), yet it is considered for duplicate removal since grouping equal values suffices. Its estimated cost is ⌈1.25(|T|/(2d))⌉ blocks (and probably +|T| to fetch table rows)."
+  },
+  "400": {
+    "question": "A clustered structure increases the space required by the tables that occupy it.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "To keep related rows of R and S together and absorb insertions, the clustered structure reserves free space: it occupies ⌈1.5·(B_R + B_S)⌉ blocks compared to B_R + B_S for separate tables (50% more)."
+  },
+  "401": {
+    "question": "A clustered structure increases the cost of accessing the data of only one of the tables that occupy it.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Because rows of R and S are mixed in the same blocks, reading only R (or only S) requires scanning the entire clustered structure: ⌈1.5·(B_R + B_S)⌉ blocks compared to B_R (or B_S) for a separate table."
+  },
+  "402": {
+    "question": "The option that gives the lowest cost for performing a join is always having both tables in a clustered structure.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In the cost model, scanning a clustered structure costs ⌈1.5·(B_R + B_S)⌉. If the join is an equality join and B_smaller ≤ M, a one-pass Hash Join on unclustered tables reads only B_R + B_S, a strictly lower cost."
+  },
+  "403": {
+    "question": "The Row Nested Loops algorithm is symmetric.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "RNL scans the outer table and probes the index of the inner table for each row: it costs B_R + |R|·(access to S). Swapping them changes the cost, and may even be infeasible if the new inner table has no index on the join attribute."
+  },
+  "404": {
+    "question": "The Row Nested Loops algorithm requires an index to exist a priori.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "RNL is only useful with a pre-existing index on the inner table (B+, Hash, or Clustered). Although the pseudocode includes an \"else\" branch without an index, it would scan all of S for each row of R (cost B_R + |R|·B_S), which is prohibitive in practice."
+  },
+  "405": {
+    "question": "The Row Nested Loops algorithm can only be used if, in the query processing tree, the join operation is placed directly above the table of the index used.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If the tree already applies an operation (selection, join, etc.) to the inner table, the intermediate result loses the original index. Only the outer input can be an intermediate result; the inner input must be the base table."
+  },
+  "406": {
+    "question": "The Row Nested Loops algorithm can only be used if the join comparison is equality.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Only a Hash index is restricted to equi-join (=). With a B+ (or Clustered) index on the inner table, RNL can also handle range joins such as R.A < S.B by searching the keys in the range within the tree."
+  },
+  "407": {
+    "question": "The cost of the Row Nested Loops algorithm is always lower if we do NOT have to access attributes of the inner table other than those in the index itself used by the algorithm.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If the index alone suffices (semi-join), the data blocks of S are not accessed: per outer row, k is saved with B+ (h_S + (k−1)/u_S instead of adding +k) and with Hash (1 instead of 1+k). With k > 0, it always costs less."
+  },
+  "408": {
+    "question": "The Row Nested Loops algorithm only allows using a clustered index if we require attributes of the inner table other than those in the index itself.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A clustered index can also be used to check for matches without reading attributes of S (semi-join), just like a B+ index: checking its keys is enough. Its physical advantage (contiguous rows) only matters when S's data actually needs to be accessed."
+  },
+  "409": {
+    "question": "The Block Nested Loops algorithm can always be used.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "BNL works for any θ condition (even <, >, or ≠) by comparing batches of M outer blocks against each inner block (cost B_R + B_S·⌈B_R/M⌉). It only requires M + 2 memory pages: no index, no ordering, and no table needs to fit in memory."
+  },
+  "410": {
+    "question": "The Block Nested Loops algorithm is symmetric.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With R as the outer table it costs B_R + B_S·⌈B_R/M⌉; with S as outer, B_S + B_R·⌈B_S/M⌉. These are not equal in general: with B_R = 2, B_S = 10, and M = 2 it yields 12 versus 20."
+  },
+  "411": {
+    "question": "The Block Nested Loops algorithm always has a lower cost if we place the larger table in the outer loop.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "On the contrary: placing the smaller table in the outer loop usually wins. With B_R = 2, B_S = 10, and M = 2, B_R + B_S·⌈B_R/M⌉ gives 2 + 10·1 = 12 versus 10 + 2·5 = 20. Although the ceiling ⌈B/M⌉ occasionally lets the larger table win, the smaller table is typically better and both orders should always be compared."
+  },
+  "412": {
+    "question": "The Block Nested Loops algorithm requires one of the tables to fit in memory.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "BNL does not require either table to fit entirely in memory: it loads the outer table in batches of M blocks and scans the inner table each time (B_R + B_S·⌈B_R/M⌉). For example, with B_R = B_S = 4 and M = 2, neither fits, yet it runs in 2 batches of 2 blocks."
+  },
+  "413": {
+    "question": "The Hash-Join algorithm requires a hash index to exist a priori.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Unlike RNL, Hash-Join does not require any pre-existing index on disk: in the build phase it creates a temporary in-memory hash table on the smaller table, and in the probe phase it probes it block by block with the larger table (cost B_R + B_S in one pass)."
+  },
+  "414": {
+    "question": "The Hash-Join algorithm can only be used if the join comparison is equality.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A hash function only guarantees that equal keys land in the same bucket: it does not preserve order. For joins with <, >, or ≠, matching pairs scatter across different buckets, so BNL or Sort-Match must be used instead."
+  },
+  "415": {
+    "question": "The Hash-Join algorithm is symmetric.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Although the cost may look symmetric (B_R + B_S), the role of each input is not: the smaller table builds the hash table in memory (build, requiring B_smaller ≤ M in one pass) and the larger table only probes it (probe)."
+  },
+  "416": {
+    "question": "The Hash-Join algorithm requires one of the tables to fit in memory.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Only the one-pass variant requires B_smaller ≤ M. If neither table fits, Two-pass Hash-Join partitions both into p = ⌈B_smaller/M⌉ parts so that each smaller partition fits in M (works up to B_smaller ≤ M² + M)."
+  },
+  "417": {
+    "question": "The Hash-Join algorithm requires two passes if one of the tables does NOT fit in memory.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Two passes are only used when M < B_smaller ≤ M² + M. If the larger table exceeds M but the smaller one fits (e.g., B_S = 4, B_R = 100, M = 5), one pass suffices (cost B_R + B_S); if B_smaller > M² + M, Sort-Match is preferred."
+  },
+  "418": {
+    "question": "If the smaller table does NOT fit in memory, the Hash-Join algorithm partitions both tables.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "If M < B_smaller ≤ M² + M, both tables are partitioned using the same hash function into p = ⌈B_smaller/M⌉ parts so equal keys fall into the same pair (R_i, S_i). Thus each smaller partition fits in M and each pair is joined in one pass (2B_R + 2B_S + B_R + B_S)."
+  },
+  "419": {
+    "question": "The Sort-Match algorithm can only be used if the join comparison is equality.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In addition to equi-join (=), Sort-Match supports <-join, >-join, and anti-join, because sorting both tables by the key allows comparing values in order. The classic pseudocode only shows the equality case."
+  },
+  "420": {
+    "question": "The cost of the Sort-Match algorithm depends on the join comparison.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The B_R + B_S merge cost only holds for equi-join (with a unique key in one table) and anti-join, where a single pass over both inputs suffices. In joins with < or >, a row of R may match many blocks of S, making the merge more expensive."
+  },
+  "421": {
+    "question": "The Sort-Match algorithm requires at least one of the tables to be sorted a priori.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Sort-Match sorts any unsorted table first (cost 2B_R if B_R ≤ M, or 2B_R·⌈log_M B_R⌉ otherwise). If one is already sorted by the join key, its sorting cost is 0 and that step is skipped."
+  },
+  "422": {
+    "question": "The Sort-Match algorithm requires a clustered index to exist a priori.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Having a clustered index saves the initial sort (cost 0 for that table), but it is not mandatory: Sort-Match sorts any table without an index first (2B if B ≤ M or 2B·⌈log_M B⌉ otherwise) and then merges in B_R + B_S."
+  },
+  "423": {
+    "question": "The Sort-Match algorithm leaves the result sorted by the join attribute.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Because it scans both already-sorted inputs and emits matches in sequence, the output is already sorted by the join attribute. Thus, a subsequent ORDER BY, GROUP BY, DISTINCT, or Sort-Match on that key avoids re-sorting."
+  },
+  "424": {
+    "question": "Pipelining avoids materializing the outer-loop table when we use …",
+    "options": [
+      "… Row Nested Loops.",
+      "… Block Nested Loops.",
+      "Either of them",
+      "Neither of these two algorithms"
+    ],
+    "why": "Neither RNL nor BNL needs to materialize the outer table: they consume it on the fly (row by row or in batches of M blocks) without writing it to or reading it back from disk. One-pass Hash-Join also supports this pipelining."
+  },
+  "425": {
+    "question": "What dominates the execution cost of the query when we use the pipelining technique?",
+    "options": [
+      "The size of memory",
+      "The size of the larger table",
+      "The size of the smaller table",
+      "The access paths of the tables"
+    ],
+    "why": "In a left-deep tree with pipelining, intermediate results are not materialized, so the cost is determined by the access paths (indexes or scans) of each table: for example, in a star schema, each row of the fact table is pipelined through the dimension indexes."
+  },
+  "426": {
+    "question": "Which one is NOT one of the three spaces of a DBMS?",
+    "options": [
+      "Physical",
+      "Virtual",
+      "Conceptual",
+      "Logical"
+    ],
+    "why": "\"Conceptual\" belongs to the design stages and the ANSI/SPARC architecture. To locate internal objects in a DBMS, three spaces are used: logical, virtual, and physical."
+  },
+  "427": {
+    "question": "What is NOT in the logical space of a DBMS?",
+    "options": [
+      "Tables",
+      "Rows",
+      "Views",
+      "Columns"
+    ],
+    "why": "The logical space only contains tables (relations), rows (tuples), and columns (attributes). Views—materialized or not—belong to the virtual space along with indexes, partitions, clusters, and tablespaces."
+  },
+  "428": {
+    "question": "What is NOT in the virtual space of a DBMS?",
+    "options": [
+      "Partitions",
+      "Indexes",
+      "Tables",
+      "Clusters",
+      "Views",
+      "Pages",
+      "Tablespaces"
+    ],
+    "why": "Tables (relations) belong to the logical space. Pages, partitions, views, indexes, clusters, and tablespaces are part of the virtual space used to organize tables and speed up access to them."
+  },
+  "429": {
+    "question": "What is NOT in the physical space of a DBMS?",
+    "options": [
+      "Indexes",
+      "Blocks",
+      "Extensions",
+      "Files"
+    ],
+    "why": "An index is a virtual object. The physical space contains the files, extensions, and blocks that can store that index."
+  },
+  "430": {
+    "question": "Extensions are used to ensure that the operating system allocates physically contiguous space on disk.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "An extension groups physically contiguous blocks assigned to a single file and segment, with a size that is a multiple of and much larger than the OS I/O buffer. That contiguity is not required for the entire file."
+  },
+  "431": {
+    "question": "A tablespace can be associated with more than one file.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A tablespace can span multiple files, even on different storage devices. The restriction of belonging to a single file applies to each extension."
+  },
+  "432": {
+    "question": "Tablespaces make it easier to have unlimited space in the database.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The size is theoretically unlimited because additional files can be added on other devices. Each individual device still has finite capacity."
+  },
+  "433": {
+    "question": "A tablespace must be defined for each user in the system.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Tablespaces separate objects by access pattern and physical properties—catalog, data and primary indexes, secondary indexes, temporary, rollback, or audit—not by user. Multiple users share the same tablespace."
+  },
+  "434": {
+    "question": "A tablespace must be defined for each distinct access pattern in the system.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Separating access patterns (e.g., data, secondary indexes, temporary, or rollback) lets you set dedicated physical properties—block size, logging, temporality, or I/O cost—and improve performance by avoiding interference."
+  },
+  "435": {
+    "question": "DBMS parameters are used to configure the behavior of its subsystems (such as the query manager, the planner, or the data manager).",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Parameters tune each DBMS subsystem: e.g., seq_page_cost or random_page_cost calibrate the planner, shared_buffers and work_mem control memory and resources, wal_buffers configures the WAL log, and deadlock_timeout governs locking."
+  },
+  "436": {
+    "question": "The fillfactor is the maximum percentage to which a table block can ever be filled.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The fillfactor sets the initial fill percentage when inserting or loading the table, not a permanent ceiling. With fillfactor = 60%, 40% is reserved free for future UPDATE operations, which may grow and eventually exceed 60% in the same block."
+  },
+  "437": {
+    "question": "Reducing the fillfactor always causes tables to take up more space.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "For the same data, reserving more free space (e.g., 60% vs. 100%) leaves fewer rows per block and requires more blocks. Even if future UPDATE operations use that space, the table initially always occupies more space."
+  },
+  "438": {
+    "question": "Reducing the fillfactor always makes data modifications faster.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Free space helps UPDATE operations that fit on the same page, but it does not always speed up every modification. If the space runs out, the new version does not fit, or bulk INSERT operations occur, fewer rows per block force allocating and scanning more pages."
+  },
+  "439": {
+    "question": "The number of repetitions of each value is irrelevant to the usefulness of a tree index.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A B+ tree performs well on highly selective attributes (few repetitions). With many duplicates, each entry accumulates long lists of record addresses (RID), inflating the index and increasing table access cost; in that case heuristics discard B+ and hash in favor of bitmap."
+  },
+  "440": {
+    "question": "Once a bitmap index has been created, insertions into the table can continue, but NOT of new values for the indexed attribute.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Inserting a brand-new value extends the domain by adding a new full bit vector and setting a \"1\" at the new row. It is therefore allowed, though with an extra cost of ⌈|T|/bits⌉ blocks to create that vector."
+  },
+  "441": {
+    "question": "Inserting a row into a table that has a bitmap index does NOT increase the size of the index, unless the corresponding attribute value did NOT previously exist in the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A new row adds one position to every vector: a \"1\" for its value and a \"0\" in the other ndist−1 vectors, so the index grows by ndist bits even if the value already exists. If the value is also new, an entire vector is added."
+  },
+  "442": {
+    "question": "Performing a modification (UPDATE) on a table that has a bitmap index does NOT increase the size of the index, unless the new value assigned to the corresponding attribute did NOT previously exist in the table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "When updating a row, its position already exists in every vector. If the new value is already in the domain, you only flip the previous bit to \"0\" and the new bit to \"1\" without increasing the index size; only a brand-new value requires creating an additional vector."
+  },
+  "443": {
+    "question": "For a bitmap index, the selectivity factor indicates the percentage of table blocks that will need to be accessed.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "SF measures the fraction of tuples that satisfy the predicate, not the fraction of blocks. With R independent tuples per block, the expected fraction of blocks to read is 1−(1−SF)^R: with SF = 0.1 and R = 10, about 65% of the blocks are already read."
+  },
+  "444": {
+    "question": "A bitmap index is especially useful for UNIQUE attributes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "For a UNIQUE attribute (ndist = |T|), as many vectors as rows are needed (|T|×|T| bits uncompressed), and the bitmap does not even check uniqueness. It only performs well on non-unique attributes with many repetitions (ndist < |T|/100)."
+  },
+  "445": {
+    "question": "Which type of index is best for queries involving multiple values of an attribute with repetitions?",
+    "options": [
+      "Bitmap",
+      "Hash",
+      "Clustered",
+      "Tree"
+    ],
+    "why": "Combining the vectors of the requested values with OR finds all matching blocks in one pass, without repeatedly visiting the same block. Hash and tree indexes lose effectiveness with multiple repeated values, and a table can only have one clustered index."
+  },
+  "446": {
+    "question": "Which type of index is best when the indexed attribute has many repetitions?",
+    "options": [
+      "Clustered",
+      "Tree",
+      "Bitmap",
+      "Hash"
+    ],
+    "why": "Many repetitions mean few distinct values (e.g., ndist < |T|/100): a bitmap uses only a few vectors instead of long RID lists. Heuristics discard B+ and hash in that case, and a table can only have one clustered index."
+  },
+  "447": {
+    "question": "A bitmap index improves a query’s response time when the selectivity factor is below 50%.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With SF = 10% and R = 50 rows per block, about 1−0.9^50 ≈ 99.5% of the blocks are read on top of the index: worse than a sequential scan. A bitmap provides dramatic improvements mainly when SF < 1%."
+  },
+  "448": {
+    "question": "A bitmap index increases the system’s degree of concurrency.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Because all rows are encoded in the same bit vectors, two concurrent INSERT, UPDATE, or DELETE operations on different rows contend for the same parts of the index. As a result, a bitmap degrades performance under concurrent modifications."
+  },
+  "449": {
+    "question": "A bitmap index can NOT be used if the indexed attribute contains null values.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A bitmap index handles NULL values naturally by dedicating a separate bit vector to them, just like any other value in the domain. That allows IS NULL queries to be answered directly without discarding or excluding those rows."
+  },
+  "450": {
+    "question": "A bitmap index makes it easier to check uniqueness on the corresponding attribute.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In Oracle, CREATE [{UNIQUE|BITMAP}] INDEX makes the two clauses mutually exclusive: although you can create a bitmap index on an attribute whose values happen to be unique, UNIQUE BITMAP is not allowed and it does not check or enforce uniqueness."
+  },
+  "451": {
+    "question": "Which type of user is responsible for database tuning?",
+    "options": [
+      "Application programmer",
+      "Designer",
+      "Administrator",
+      "All of the above"
+    ],
+    "why": "The administrator configures resources and parameters, the designer decides structures through DDL, and the programmer writes the DML. All three can affect the application’s cost."
+  },
+  "452": {
+    "question": "What is NOT part of the input to the system performance improvement process?",
+    "options": [
+      "List of modification operations, together with their frequencies",
+      "Available disk space",
+      "List of integrity constraints, together with their probabilities of being violated",
+      "Performance objective to be achieved",
+      "List of query operations, together with their frequencies"
+    ],
+    "why": "The process takes available space, queries and modifications with their frequencies, and a performance objective. Probabilities of violating integrity constraints are not part of these inputs."
+  },
+  "453": {
+    "question": "What is NOT part of the output of the system performance improvement process?",
+    "options": [
+      "Set of indexes",
+      "Table partitioning",
+      "Set of materialized views",
+      "Rewriting of each query (according to semantic optimization criteria)",
+      "Normalization/Denormalization of tables"
+    ],
+    "why": "The tuning output defines the physical design: indexes (B-tree, hash, clustered, bitmap), normalization/denormalization, partitioning, and materialized views. Semantic rewriting of each query belongs to the optimizer, not to this phase."
+  },
+  "454": {
+    "question": "Which item among those NOT found in the access plan is NOT relevant for tuning query execution?",
+    "options": [
+      "Number of locks",
+      "Number of deadlocks",
+      "Size of the log",
+      "Time in locking queues",
+      "Cache hits"
+    ],
+    "why": "Outside the access plan, you monitor metrics that explain waits or actual query I/O: cache hits (logical vs. physical access), locks, deadlocks, and time in locking queues. Log size does not measure any of those execution costs."
+  },
+  "455": {
+    "question": "The number of indexes we can create in a database is linear with respect to the number of existing tables and attributes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Only single-attribute indexes grow linearly (5·t·a for 5 structure types). With multi-attribute indexes where column order matters, there are a!/(a−c)! ordered variations of c columns per table—already quadratic for c = 2: a·(a−1)—causing combinatorial explosion."
+  },
+  "456": {
+    "question": "The only limitation we have when creating indexes is available disk space.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Available maintenance time and incompatibilities between structures also matter. A candidate index may fit on disk and still be infeasible because of update overhead."
+  },
+  "457": {
+    "question": "An index that is NOT a clustered index will never worsen the estimated execution time of a query.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A non-clustered index does not physically reorganize the table: if it does not help a query, the optimizer simply ignores it and keeps the previous plan. By contrast, a clustered index does alter the table, and any index can make modifications more expensive."
+  },
+  "458": {
+    "question": "It is better NOT to put indexes on small tables.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "On a table with few blocks, an index uses proportionally too much space and can generate more accesses than reading the whole table. A sequential scan is usually faster in such cases."
+  },
+  "459": {
+    "question": "It is possible that an index does NOT improve the performance of any specific DML operation, yet is still worth creating from a system performance standpoint.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "An index must improve at least one DML statement (query or modification). If it speeds up none, it yields no savings in the weighted workload while still consuming space and maintenance time."
+  },
+  "460": {
+    "question": "The query predicate is irrelevant when choosing the index type for a table.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The predicate determines which index is useful: equality suggests hash (without discarding B+ or bitmap), a range discards hash and favors B+ (or bitmap), and many repetitions suggest bitmap while discarding B+ and hash."
+  },
+  "461": {
+    "question": "The order of attributes in a multi-attribute index affects its usefulness.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A B+ index on (department, age) groups first by department and sorts ages within each group. Reversing the columns changes which lookups can exploit that ordering."
+  },
+  "462": {
+    "question": "A table can have at most one clustered index.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The clustered index fixes the single possible physical ordering of rows in the table’s blocks, so only one can exist per table. Other indexes (secondary B+, hash, or bitmap) can coexist because they only store pointers or bit vectors without reordering the data."
+  },
+  "463": {
+    "question": "The more repetitions an attribute has, the better it is to use a hash index instead of a tree index.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With many repetitions, hash suffers from value distribution problems (massive collisions in the same buckets) and performs worse than a B+ tree. When selectivity is very low and concurrent writes are rare, a bitmap outperforms both."
+  },
+  "464": {
+    "question": "The more repetitions an attribute has, the better it is to use a bitmap index instead of a tree index.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With many duplicates, a bitmap reuses a small set of vectors whereas a tree may return long lists of record addresses. This is a rule-of-thumb advantage that can be lost under heavy concurrent writes."
+  },
+  "465": {
+    "question": "The greedy algorithm for index selection is basically the same as the one for materialized view selection.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "It is the same iterative scheme (guaranteeing at least 63% improvement): it filters candidates that fit within available space and maintenance time, picks the one with the largest benefit, and recomputes marginal gains on the resulting configuration. It only replaces \"view\" with \"index\"."
+  },
+  "466": {
+    "question": "When using the greedy algorithm, we must compute the execution time considering also structures that do NOT fit, because we can free up the space they need by removing another structure chosen previously.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The greedy algorithm never undoes previous choices: at each step it only evaluates candidates that fit in the remaining space and time. After selecting Clustered (theme) (6011 blocks), only 989 of 7000 remain free, so Clustered (name) (2703) is out of budget without revisiting earlier picks."
+  },
+  "467": {
+    "question": "Regarding isolation, we want to have only serial histories.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A serial history executes transactions one after another and hurts performance by preventing concurrency. What we want is to interleave operations while keeping a result equivalent to some serial order."
+  },
+  "468": {
+    "question": "The read uncommitted isolation level only locks writes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With S/X locks, READ UNCOMMITTED acquires exclusive (X) locks on writes until the end of the transaction, preventing lost updates. For reads it does not request a shared (S) lock, so it allows reading uncommitted data."
+  },
+  "469": {
+    "question": "The read committed isolation level holds all locks until the end of the transaction.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "READ COMMITTED holds only exclusive (X) write locks until the end; the shared (S) lock is released as soon as each read ends. This prevents dirty reads, but still allows unrepeatable reads (also holding S locks until the end is REPEATABLE READ)."
+  },
+  "470": {
+    "question": "The repeatable read isolation level generates two locks for each read.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Strict 2PL has two phases—acquiring locks and releasing them at the end—not two locks per read. In REPEATABLE READ, each read requests a single shared (S) lock held until the end, preventing unrepeatable reads."
+  },
+  "471": {
+    "question": "The serializable isolation level always locks the entire table until the end of the transaction.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "With S/X locks, preventing phantoms requires going beyond the rows already read: the entire table (or the index covering the range, if one exists) must be locked until the end of the transaction. That way no concurrent insert alters the result when repeating the query."
+  },
+  "472": {
+    "question": "The more isolation guarantees we have, the better the system performance will be.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Isolation and performance are inversely related: moving up from READ UNCOMMITTED toward SERIALIZABLE increases the number, exclusivity (S→X or table/index), and duration of locks, raising waits and contention. You should relax the level to the minimum required by the application."
+  },
+  "473": {
+    "question": "Which of the following concepts does NOT affect transaction execution time?",
+    "options": [
+      "Time of timestamp assignment",
+      "Number of locks",
+      "Time of lock release",
+      "Type of locks"
+    ],
+    "why": "With S/X locks, contention depends on how many locks the transaction acquires, their type (S or X), and how long it holds them. When a timestamp is assigned belongs to multiversion concurrency control, not to lock overhead."
+  },
+  "474": {
+    "question": "Which of the following actions does NOT help improve transaction performance?",
+    "options": [
+      "Running DDL statements when there are few users",
+      "Avoiding (or deferring) access to heavily requested granules",
+      "Chopping transactions",
+      "Assigning the timestamp as late as possible",
+      "Removing unnecessary locks",
+      "Relaxing the isolation level",
+      "Configuring an appropriate deadlock detection interval"
+    ],
+    "why": "The valid technique is deferring access to heavily requested data (hot spots) to shorten the time a lock is held. Delaying timestamp assignment does not reduce contention: in MVCC it fixes the instant of the snapshot (begin for read-only, commit for read-write)."
+  },
+  "475": {
+    "question": "Multiversion concurrency control allows two concurrently executing transactions to read different data.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "One transaction may read a snapshot from before a commit and another one from after it. Both can overlap in time and see different versions of the same row."
+  },
+  "476": {
+    "question": "With multiversion concurrency control, each write operation generates a new version of the granule.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Each write creates a new version of the granule (value, row, or block) instead of overwriting the previous one. That way transactions whose snapshot is earlier keep reading the old version without waiting for locks."
+  },
+  "477": {
+    "question": "With multiversion concurrency control, the user must decide which version of the granule to read.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "The DBMS determines which version is visible based on the transaction and its snapshot. The user submits the read without manually selecting a version."
+  },
+  "478": {
+    "question": "With multiversion concurrency control, read operations do NOT ever block anything.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In MVCC, reads inspect a stable version from their snapshot without making writers wait. Even in SSI, SIREAD entries only record the reader to detect conflicts without delaying any transaction."
+  },
+  "479": {
+    "question": "With locking-based multiversion concurrency control, there are only locks between writes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Read-only transactions read from a snapshot without requesting or holding locks, avoiding delays to writers. Strictly speaking, read-write transactions do apply Strict 2PL with each other (including on their reads), not solely when writing."
+  },
+  "480": {
+    "question": "With multiversion concurrency control, rolling back a transaction is equivalent to deleting the versions generated by the transaction.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "When aborting, the versions created by the transaction are discarded. Previous versions remain available, so there is no need to reconstruct their contents from scratch."
+  },
+  "481": {
+    "question": "The main problem with multiversion concurrency control is that we have to delete obsolete versions of granules to keep the database size within limits.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In MVCC each write accumulates new versions; those no longer visible to any active transaction become obsolete. Without periodic deletion (vacuum), the database grows without bound and wastes space."
+  },
+  "482": {
+    "question": "By running vacuum, we remove obsolete data versions in multiversion concurrency control.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Vacuum reclaims space from obsolete versions. An old version that is still visible to an active transaction cannot be discarded solely because of its age."
+  },
+  "483": {
+    "question": "With snapshot isolation concurrency control, only writes lock granules.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In Snapshot Isolation (SI), nothing acquires locks: neither reads nor writes. If two concurrent transactions modify the same data, the second one to commit aborts under the first committer wins rule instead of waiting for a lock (which would be locking-based MVCC)."
+  },
+  "484": {
+    "question": "Snapshot isolation concurrency control can cause some transactions to abort.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Under the first committer wins rule, if two concurrent transactions write the same data item, the first commits and the other must abort at commit time. Snapshots avoid read locks, not write conflicts."
+  },
+  "485": {
+    "question": "Snapshot isolation concurrency control guarantees serializability.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In the doctors example, both see two doctors on call and each takes a different one off duty. Both can commit because they write different rows and leave zero doctors on call, which is impossible in any serial order of those operations."
+  },
+  "486": {
+    "question": "With locking-based multiversion concurrency control, a different concurrency control method is applied depending on whether the transaction is read-only or read-write.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Locking-based MVCC separates two protocols: read-only transactions read without locks from a snapshot fixed by a timestamp at begin time; read-write transactions use Strict 2PL (possibly locking up to the whole table), take their timestamp at commit, and publish their private copies then."
+  },
+  "487": {
+    "question": "With locking-based multiversion concurrency control, read-only transactions are assigned a timestamp …",
+    "options": [
+      "… when trying to access a locked granule.",
+      "… when the transaction ends.",
+      "… at the beginning of the transaction.",
+      "They are never assigned one"
+    ],
+    "why": "In locking-based MVCC, a read-only transaction receives its timestamp at the beginning to fix the stable snapshot it will read without locks. Assigning it at the end (or on the first write) applies to read-write transactions, which publish copies at commit."
+  },
+  "488": {
+    "question": "With locking-based multiversion concurrency control, read-write transactions are assigned a timestamp …",
+    "options": [
+      "… when the transaction ends.",
+      "… when trying to access a locked granule.",
+      "… at the beginning of the transaction.",
+      "… when performing the first write operation.",
+      "They are never assigned one"
+    ],
+    "why": "Read-write transactions operate with Strict 2PL on private copies and publish them only at commit; therefore they receive their timestamp at the end, when their changes become visible to future read-only transactions (which take theirs at the beginning)."
+  },
+  "489": {
+    "question": "Snapshot isolation concurrency control requires locks to be truly serializable.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Serializable Snapshot Isolation (SSI) does not use locks or make any transaction wait: it records readers in SIREAD and monitors consecutive RW-conflicts; if it detects a dangerous pattern, it aborts the involved transaction instead of making it wait on a lock."
+  },
+  "490": {
+    "question": "To check that snapshot isolation concurrency control is serializable, we look for two consecutive \"RW\" edges in the precedence graph.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "SSI watches for chains T1 → T2 → T3 with two consecutive RW-conflicts, where the middle transaction accumulates both inConflict and outConflict. Upon detecting that dangerous pattern, it aborts a transaction to prevent possible anomalies."
+  },
+  "491": {
+    "question": "To check that snapshot isolation concurrency control is serializable, we look for cycles in the precedence graph.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Although every anomaly requires a cycle, SSI does not search for full cycles or track WW/WR conflicts. It only detects two consecutive RW edges (T1 → T2 → T3), reducing overhead at the cost of possible false positives (unnecessary aborts)."
+  },
+  "492": {
+    "question": "Serializable snapshot isolation concurrency control may abort some transactions unnecessarily.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Because SSI only detects two consecutive RW edges without checking whether they actually close a cycle in the precedence graph, it produces false positives: it may abort a transaction whose RW path would never have caused any real anomaly."
+  },
+  "493": {
+    "question": "To verify that a history is serializable using snapshot isolation concurrency control, we need to store the list of transactions that have modified each granule.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Per granule, versions and relevant readers are kept in SIREAD. The creator is obtained through the version itself, without also maintaining a complete list of modifying transactions."
+  },
+  "494": {
+    "question": "To verify that a history is serializable using snapshot isolation concurrency control, we need to store for each transaction …",
+    "options": [
+      "… the start timestamp",
+      "… the end timestamp",
+      "… both timestamps",
+      "… neither timestamp"
+    ],
+    "why": "SSI stores two timestamps per transaction: BoT (begin) and EoT (commit, or None if not yet committed). Comparing them—such as T_reader.EoT > T.BoT in Write—determines whether two transactions overlapped and whether an RW-conflict exists."
+  },
+  "495": {
+    "question": "To verify that a history is serializable using snapshot isolation concurrency control, we need to store the end timestamp of each transaction …",
+    "options": [
+      "… that commits.",
+      "… that rolls back.",
+      "… that aborts.",
+      "… in every case."
+    ],
+    "why": "EoT is initialized to None in Begin(T) and is only set to T.EoT = time() when Commit(T) succeeds (after ruling out simultaneous inConflict and outConflict). If the transaction rolls back or aborts, it neither publishes new versions nor sets EoT."
+  },
+  "496": {
+    "question": "To verify that a history is serializable using snapshot isolation concurrency control, we store the precedence graph of read-write transactions.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "SSI does not store the full precedence graph and is not limited to read-write transactions: for each transaction (including read-only ones) it stores only its inConflict and outConflict lists of RW edges, and for each granule its versions and SIREAD list."
+  },
+  "497": {
+    "question": "Read-only transactions do NOT affect serializability when using snapshot isolation concurrency control.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A read-only transaction can read a data item that another transaction later modifies, creating an RW edge (like T1 in the receipts example). The only irrelevant thing about an RO-Tx is its commit instant, because it publishes no changes."
+  },
+  "498": {
+    "question": "Which is NOT a reason to need a reconstruction?",
+    "options": [
+      "Fire",
+      "Disk failure",
+      "Power failure",
+      "All of the above"
+    ],
+    "why": "A power failure wipes volatile buffers while leaving the disk intact: a restoration (undo/redo using the log, atomicity) is enough. Reconstruction (backup + log, durability) is only needed when physical storage is lost, as in a fire or disk failure."
+  },
+  "499": {
+    "question": "Which of the four ACID properties is primarily related to restoration?",
+    "options": [
+      "Atomicity",
+      "Consistency",
+      "Isolation",
+      "Durability"
+    ],
+    "why": "Restoration applies undo/redo using the log to guarantee \"all-or-nothing\" (no partial effects from aborted or incomplete transactions): that is atomicity. Durability corresponds to reconstruction after losing the physical storage medium."
+  },
+  "500": {
+    "question": "Which of the four ACID properties is primarily related to reconstruction?",
+    "options": [
+      "Atomicity",
+      "Consistency",
+      "Isolation",
+      "Durability"
+    ],
+    "why": "Reconstruction handles a hardware failure by loading the latest backup and redoing subsequent changes from the log. Its goal is for committed effects to survive disk loss (durability), not \"all-or-nothing\" (atomicity, restoration)."
+  },
+  "501": {
+    "question": "What does the cache manager do when it receives a Fetch request?",
+    "options": [
+      "Reads from memory and writes to disk",
+      "Writes to both disk and memory",
+      "Reads from disk and writes to memory",
+      "Reads from disk and memory"
+    ],
+    "why": "Transactions do not operate directly on disk, but on volatile buffers. Fetch (\"bring\") reads a page from disk (steady) and copies it into memory (volatile): direction disk → memory. The opposite is Flush (memory → disk)."
+  },
+  "502": {
+    "question": "What does the cache manager do when it receives a Flush request?",
+    "options": [
+      "Reads from disk and memory",
+      "Writes to both disk and memory",
+      "Reads from memory and writes to disk",
+      "Reads from disk and writes to memory"
+    ],
+    "why": "Flush (\"empty/write out\") reads modified pages (dirty pages) from the buffers in memory (volatile) and writes them to disk (steady): direction memory → disk. Under WAL, the corresponding log entry must already be on disk before that flush."
+  },
+  "503": {
+    "question": "What is NOT stored in the log?",
+    "options": [
+      "Query access plan",
+      "Object identifier",
+      "Type of operation",
+      "New value of the modified granule",
+      "Pointer to the previous operation of the transaction",
+      "Pointer to the next operation of the transaction",
+      "Old value of the modified granule"
+    ],
+    "why": "The log stores what is needed for undo/redo: BEGIN/COMMIT/ROLLBACK, operation type, object ID, old and new values, previous pointer (undo), and next pointer (redo). The access plan is chosen by the optimizer and plays no role in recovery."
+  },
+  "504": {
+    "question": "When is a flush of the DBMS buffers NOT performed?",
+    "options": [
+      "When the log is full",
+      "During a DDL operation",
+      "At regular intervals",
+      "When the number of modified memory pages exceeds a certain threshold",
+      "During a backup"
+    ],
+    "why": "According to the log rules, a flush occurs in four cases: at regular intervals, when the number of dirty pages exceeds a threshold, when the log is full, and during a backup. A DDL statement modifies the schema and is not among those triggers."
+  },
+  "505": {
+    "question": "The Write Ahead Log Protocol states that before committing any DML operation, it must be written to the log.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "WAL governs the order of disk writes: the log entry must reach the disk before the modified data page is flushed there. It does not require writing to disk before committing every DML statement, but before modifying the persistent DB."
+  },
+  "506": {
+    "question": "How does the DBMS prevent the log from filling up?",
+    "options": [
+      "By limiting the number of writes to the bare minimum",
+      "By deleting and recreating it at regular intervals",
+      "By managing the file as cyclic",
+      "By dedicating a disk exclusively to it"
+    ],
+    "why": "The file is managed in a circular fashion. Space from old entries is reused once recovery no longer needs them, without periodically deleting and recreating the entire log."
+  },
+  "507": {
+    "question": "If we perform backups regularly, we do NOT need the log to reconstruct the database.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Reconstruction formula: current DB state = backup + log. A backup (at most once or twice a day) only captures a past instant; without the subsequent log, all changes committed between the backup and the failure are lost."
+  },
+  "508": {
+    "question": "Right after completing a backup, we can delete the log.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A complete, valid backup consolidates the database state up to that instant, so earlier log entries are no longer needed and can be discarded. Subsequent changes must still continue to be recorded in the log."
+  },
+  "509": {
+    "question": "If we configure the log properly, we do NOT need to perform backups.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Reconstruction follows current DB = backup + log: it first loads the base copy and then redoes the subsequent log. Moreover, the log is cyclic and does not replace the full starting image; without a backup, data is also lost."
+  },
+  "510": {
+    "question": "While a backup is running, system performance degrades.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "A backup carries two costs: it takes up space and increases response time while running. Besides reading data and writing the copy, it triggers a buffer flush that competes with normal queries for disk and I/O."
+  },
+  "511": {
+    "question": "It is important to place the log on a disk dedicated exclusively to it, because this avoids unnecessary head movements and favors sequential writing.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "On a dedicated mechanical disk, the actuator head does not bounce back and forth between the log and the data pages. This favors sequential writing and isolates the log from data disk failures."
+  },
+  "512": {
+    "question": "Deferring flushes as much as possible improves system performance.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Postponing flushes as far as allowed makes it easier to batch changes and save writes during normal operation. The trade-off is that more work may remain when recovering from a failure."
+  },
+  "513": {
+    "question": "Which is NOT a problem caused by unnecessarily long read-write transactions?",
+    "options": [
+      "The transaction itself is likely to wait on a lock",
+      "In case of failure, the transaction will take a long time to recover",
+      "The system is more likely to fail while it is executing",
+      "Other transactions have to wait too long",
+      "All of the above"
+    ],
+    "why": "A long transaction holds resources, makes other transactions wait, and is also more likely to end up waiting on a lock itself. It also increases exposure to failures during execution and recovery effort. All four are drawbacks."
+  },
+  "514": {
+    "question": "Chopping read-write transactions improves system performance.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Splitting a long transaction allows locks to be released earlier and reduces recovery work per piece. You must verify that other transactions can observe the intermediate states without altering the required outcome."
+  },
+  "515": {
+    "question": "Whether chopping a transaction affects its isolation depends only on itself and not on any other transaction that may execute concurrently.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Chopping exposes intermediate states between fragments, so safety depends on the set of concurrent transactions. Three questions must be checked: whether others interfere with this one, whether this one interferes with others, and whether that interference matters."
+  },
+  "516": {
+    "question": "Long transactions are a problem for both concurrency control and recovery.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "They hurt on both fronts. Concurrency: they make other transactions wait too long and are more likely to end up waiting on a lock themselves. Recovery: they increase the likelihood of failure mid-execution and the time needed to undo or redo their changes."
+  },
+  "517": {
+    "question": "If we chain two transactions, the locks of the first are NOT released until the second finishes.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "COMMIT AND CHAIN and ROLLBACK AND CHAIN genuinely commit or abort the first transaction and start the next one: its locks are indeed released when the first finishes. What is not released are reusable resources (e.g., memory) and its configuration."
+  },
+  "518": {
+    "question": "If we chain two transactions, the resources (e.g., memory) of the first are NOT released and are reused in the second, which keeps the same configuration (e.g., isolation level).",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "COMMIT AND CHAIN and ROLLBACK AND CHAIN avoid the overhead of releasing and re-requesting reusable resources (such as memory) and preserve configuration (e.g., isolation level). Unlike those resources, the data locks of the first transaction are released."
+  },
+  "519": {
+    "question": "If all transactions are short enough, we do NOT need to parallelize writes and can replace concurrency control with a queuing system.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In the NewSQL architecture, very short transactions are queued and their writes execute serially. With no parallel writes, both the scheduler and locks can be eliminated."
+  },
+  "520": {
+    "question": "If we have enough memory to hold the entire database, we can perform all operations directly there and do NOT ever need to write to disk.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "Even if the entire database and log fit in RAM (eliminating the cache), main memory is volatile. The OLTP architecture keeps flushing to disk to guarantee durability against failures."
+  },
+  "521": {
+    "question": "If we have a read-only system, we can dispense with both concurrency control and recovery mechanisms.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "why": "In the strictly read-only system of the DW/OLAP example, there are no writes that interfere and no transaction changes to undo or redo. Simplifying the manager does not by itself protect against physical loss of the storage medium."
+  }
+}

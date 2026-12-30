@@ -1,4 +1,5 @@
 import { GUIDE_DEFAULTS } from '../catalog/topics.ts'
+import type { I18nController } from '../i18n/index.ts'
 import type { ScopeConfig, ScopeMode, ScopeSummary } from '../types.ts'
 
 export const SCOPE_KEY = 'tandas.scope'
@@ -76,9 +77,9 @@ export function saveScope(
   }
 }
 
-export function chapterRangeLabel(list: readonly number[]): string {
-  if (!list.length) return 'sin temas'
-  if (list.length === 1) return `tema ${list[0]}`
+export function chapterRangeLabel(list: readonly number[], i18n?: I18nController): string {
+  if (!list.length) return i18n ? i18n.t('scope.empty') : 'sin temas'
+  if (list.length === 1) return i18n ? i18n.t('scope.single', { k: list[0]! }) : `tema ${list[0]}`
   const ranges: string[] = []
   let start = list[0]!
   let prev = start
@@ -94,32 +95,37 @@ export function chapterRangeLabel(list: readonly number[]): string {
       }
     }
   }
-  return 'temas ' + ranges.join(', ')
+  const joined = ranges.join(', ')
+  return i18n ? i18n.t('scope.multi', { ranges: joined }) : 'temas ' + joined
 }
 
-export function compactRange(list: readonly number[]): string {
-  return chapterRangeLabel(list).replace(/^temas?\s+/, '')
+export function compactRange(list: readonly number[], i18n?: I18nController): string {
+  return chapterRangeLabel(list, i18n).replace(/^(temas?|temes|topics?)\s+/i, '')
 }
 
-export function scopeSummary(scope: ScopeConfig, activeList: readonly number[]): ScopeSummary {
+export function scopeSummary(
+  scope: ScopeConfig,
+  activeList: readonly number[],
+  i18n?: I18nController
+): ScopeSummary {
   const names: Record<ScopeMode, string> = {
-    all: 'Todo el temario',
-    p1: 'Parcial 1',
-    p2: 'Parcial 2',
-    custom: 'Personalizado'
+    all: i18n ? i18n.scopeName('all') : 'Todo el temario',
+    p1: i18n ? i18n.scopeName('p1') : 'Parcial 1',
+    p2: i18n ? i18n.scopeName('p2') : 'Parcial 2',
+    custom: i18n ? i18n.scopeName('custom') : 'Personalizado'
   }
   const shorts: Record<ScopeMode, string> = {
-    all: 'Todo',
-    p1: 'Parcial 1',
-    p2: 'Parcial 2',
-    custom: 'Personalizado'
+    all: i18n ? i18n.scopeShort('all') : 'Todo',
+    p1: i18n ? i18n.scopeShort('p1') : 'Parcial 1',
+    p2: i18n ? i18n.scopeShort('p2') : 'Parcial 2',
+    custom: i18n ? i18n.scopeShort('custom') : 'Personalizado'
   }
   return {
     mode: scope.mode,
     name: names[scope.mode],
     short: shorts[scope.mode],
-    range: compactRange(activeList),
-    rangeText: chapterRangeLabel(activeList),
+    range: compactRange(activeList, i18n),
+    rangeText: chapterRangeLabel(activeList, i18n),
     isPartial: scope.mode !== 'all'
   }
 }

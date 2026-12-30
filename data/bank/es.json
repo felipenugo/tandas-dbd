@@ -1,0 +1,2034 @@
+{
+  "251": {
+    "question": "View Updating consiste en propagar los cambios que se producen en una tabla a todas las vistas materializadas definidas sobre ella.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "252": {
+    "question": "¿Cuándo NO podemos propagar los cambios de una tabla a sus vistas materializadas?",
+    "options": [
+      "On commit",
+      "Next <date>",
+      "On statement",
+      "On demand",
+      "Podemos propagarlos de todas las maneras anteriores"
+    ]
+  },
+  "253": {
+    "question": "Para que se pueda mantener una vista materializada de forma incremental, solo es necesario crear el log adecuado.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "254": {
+    "question": "Debemos crear un único log en cada tabla que tenga vistas materializadas a mantener de forma incremental, independientemente de su número.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "255": {
+    "question": "Realizar el mantenimiento de una vista materializada de forma incremental siempre es lo más eficiente.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "256": {
+    "question": "Siempre se puede hacer el mantenimiento de una vista materializada de forma incremental si el log contiene los datos adecuados.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "257": {
+    "question": "Siempre podemos utilizar una vista materializada para implementar una aserción.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "258": {
+    "question": "Para implementar una aserción con una vista materializada, es necesario que la vista siempre esté vacía.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "259": {
+    "question": "Query Rewriting consiste en que el usuario reescriba su consulta aprovechando las vistas materializadas existentes, en lugar de las tablas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "260": {
+    "question": "En general, los SGBD hacen una búsqueda exhaustiva de todas las posibilidades de reescritura de una consulta empleando las vistas materializadas que se hayan definido con anterioridad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "261": {
+    "question": "¿Cuál NO es uno de los requisitos para poder reescribir una consulta en términos de una vista materializada?",
+    "options": [
+      "El predicado de la consulta debe estar subsumido por el de la vista",
+      "Las tablas utilizadas en la consulta deben ser un subconjunto de las que hay en la vista",
+      "Los agregados de la consulta deben coincidir o ser calculables a partir de los de la vista",
+      "El nivel de agregación de la consulta debe ser tan alto o más que el de la vista"
+    ]
+  },
+  "262": {
+    "question": "Si, en general, utilizar vistas materializadas mejora el rendimiento de las consultas, NO es porque …",
+    "options": [
+      "… tienen menos filas.",
+      "… generan menos contención.",
+      "… generan menos accesos a disco.",
+      "… ocupan menos espacio.",
+      "… tienen menos atributos."
+    ]
+  },
+  "263": {
+    "question": "Para decidir si vale la pena materializar o no una cierta consulta, hay que tener en cuenta …",
+    "options": [
+      "… la frecuencia con la que se ejecuta.",
+      "… el espacio que ocupará su resultado.",
+      "… la frecuencia con la que se modifican las tablas que accede.",
+      "… todas las anteriores."
+    ]
+  },
+  "264": {
+    "question": "Si nuestro SGBD no proporciona vistas materializadas, podríamos implementarlas nosotros mismos con disparadores.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "265": {
+    "question": "Las vistas materializadas que podemos materializar vienen limitadas por …",
+    "options": [
+      "… el espacio disponible en el disco.",
+      "… el tiempo disponible para realizar su mantenimiento.",
+      "… todas las anteriores.",
+      "… ninguna de las anteriores."
+    ]
+  },
+  "266": {
+    "question": "Solo teniendo en cuenta las diferentes posibilidades de agregación, el número de potenciales vistas materializadas que podemos crear ya es exponencial.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "267": {
+    "question": "¿Cuál NO es una buena heurística para elegir qué vistas materializar en un esquema multidimensional?",
+    "options": [
+      "Materializar una vista si coincide con una consulta crítica",
+      "No materializar una vista si ya se ha materializado otra que es un ancestro cercano en la jerarquía de agregación",
+      "Materializar los niveles de agregación más altos",
+      "Materializar los niveles de agregación más bajos",
+      "Todas las heurísticas anteriores son buenas"
+    ]
+  },
+  "268": {
+    "question": "Debemos considerar como vista candidata a materializar la que contiene un «GROUP BY» que es la intersección de los «GROUP BY» de dos consultas críticas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "269": {
+    "question": "Utilizando un algoritmo greedy, siempre obtendremos el conjunto óptimo de vistas materializadas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "270": {
+    "question": "Utilizando un algoritmo greedy, nunca obtendremos el conjunto óptimo de vistas materializadas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "271": {
+    "question": "Si hemos utilizado un algoritmo greedy para seleccionarlas, ya NO debemos cambiar nunca el conjunto de vistas que hemos decidido materializar.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "272": {
+    "question": "Podemos estimar la cardinalidad del resultado de una consulta con agregados sobre la tabla T(a₁, …, aₙ) como …",
+    "options": [
+      "|T|",
+      "ndist(a₁) · … · ndist(aₙ)",
+      "min(|T|, ndist(a₁) · … · ndist(aₙ))",
+      "max(|T|, ndist(a₁) · … · ndist(aₙ))"
+    ]
+  },
+  "273": {
+    "question": "El diseño físico trata de adaptar el esquema lógico a las particularidades de un SGBD y una carga de trabajo (workload) concretas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "274": {
+    "question": "¿Cuál NO es una de las tareas básicas del diseño físico?",
+    "options": [
+      "Reconsiderar los requisitos",
+      "Adaptar el esquema lógico al SGBD",
+      "Escoger las estructuras de datos",
+      "Probar el rendimiento",
+      "Reconsiderar el esquema relacional"
+    ]
+  },
+  "275": {
+    "question": "¿Cuál NO es un criterio para tomar decisiones sobre el diseño físico?",
+    "options": [
+      "Simplicidad de la administración",
+      "Beneficio económico",
+      "Disponibilidad",
+      "Escalabilidad",
+      "Integridad",
+      "Mejora de rendimiento"
+    ]
+  },
+  "276": {
+    "question": "¿Cuál NO es una dificultad en el diseño físico?",
+    "options": [
+      "Los usuarios",
+      "La normalización",
+      "Tener recursos limitados",
+      "La red",
+      "La existencia de criterios contrapuestos",
+      "Las imperfecciones del SGBD"
+    ]
+  },
+  "277": {
+    "question": "¿Qué afirmación NO es cierta respecto al catálogo?",
+    "options": [
+      "Contiene la información del sistema que el propio SGBD necesita para funcionar",
+      "Su estructura y contenidos difieren de un SGBD a otro, aunque existe un conjunto de vistas estándar",
+      "Contiene todas las modificaciones (inserciones, modificaciones y borrados) realizadas desde la última copia de seguridad",
+      "Es útil para gestionar y afinar el funcionamiento de la base de datos"
+    ]
+  },
+  "278": {
+    "question": "¿Cuál de los siguientes contenidos del catálogo NO consideramos estático?",
+    "options": [
+      "Información de las tablas, como su nombre, atributos o restricciones de integridad",
+      "Parámetros del sistema, como el tamaño del pool de buffers o el tamaño de página",
+      "Información de los usuarios, como los intentos de conexión",
+      "Información de las vistas, como su nombre o la consulta asociada",
+      "Información de los índices, como su nombre, tipo o atributos implicados"
+    ]
+  },
+  "279": {
+    "question": "¿Cuál de los siguientes contenidos del catálogo NO consideramos dinámico?",
+    "options": [
+      "Información de los usuarios, como los intentos de conexión",
+      "Información de las tablas, como su cardinalidad o el número de bloques",
+      "Información de las vistas, como si están materializadas o se pueden expandir",
+      "Información de los índices, como su altura o el rango de valores"
+    ]
+  },
+  "280": {
+    "question": "El estándar SQL’03 define cuáles deben ser las tablas del catálogo de cualquier SGBD.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "281": {
+    "question": "El estándar SQL’03 distingue entre la información del catálogo necesaria para el administrador y la necesaria para los usuarios de la base de datos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "282": {
+    "question": "Las estructuras de acceso (es decir, los índices) son … respecto a las tablas.",
+    "options": [
+      "Redundantes",
+      "Complementarias"
+    ]
+  },
+  "283": {
+    "question": "Un índice siempre tiene menos atributos que la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "284": {
+    "question": "Siempre que ponemos un índice, la tabla queda ordenada por los atributos indexados.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "285": {
+    "question": "¿Qué NO podemos encontrar en una entrada de un índice?",
+    "options": [
+      "Una dirección física del registro",
+      "Una lista de direcciones físicas de registros",
+      "El registro entero",
+      "Una función hash",
+      "Un mapa de bits"
+    ]
+  },
+  "286": {
+    "question": "Los valores null siempre se encuentran en el índice.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "287": {
+    "question": "Los bloques de la tabla contienen apuntadores a los registros.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "288": {
+    "question": "Los bloques de la tabla contienen metadatos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "289": {
+    "question": "Todos los registros contenidos en el mismo bloque tienen la misma longitud.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "290": {
+    "question": "Las entradas que encontramos en las hojas de un índice de tipo árbol siempre están ordenadas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "291": {
+    "question": "Todos los nodos de un índice de tipo árbol están normalmente llenos al 100 %.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "292": {
+    "question": "Un índice de tipo árbol incrementa el tamaño de la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "293": {
+    "question": "Las entradas que encontramos en las cubetas de un índice de tipo hash siempre están ordenadas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "294": {
+    "question": "Todas las cubetas de un índice de tipo hash están normalmente llenas al 100 %.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "295": {
+    "question": "Las cubetas de un índice de tipo hash están normalmente más llenas que los nodos de un índice de tipo árbol.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "296": {
+    "question": "Un índice de tipo hash incrementa el tamaño de la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "297": {
+    "question": "Un índice de tipo cluster mantiene ordenados los datos de la tabla según el atributo de indexación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "298": {
+    "question": "Un índice de tipo cluster incrementa el tamaño de la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "299": {
+    "question": "|T| representa el número de … de la tabla T.",
+    "options": [
+      "Atributos",
+      "Bytes",
+      "Bloques",
+      "Filas"
+    ]
+  },
+  "300": {
+    "question": "¿Cuál es típicamente el orden (normalmente representado por la letra «d») de un índice de tipo árbol?",
+    "options": [
+      "Menor que 10",
+      "Entre 10 y 50",
+      "Entre 50 y 100",
+      "Mayor que 100"
+    ]
+  },
+  "301": {
+    "question": "Los índices ocupan siempre menos espacio que la tabla y, consecuentemente, nunca generarán problemas de espacio.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "302": {
+    "question": "Un índice de tipo árbol siempre ocupa menos espacio que el índice de tipo cluster correspondiente.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "303": {
+    "question": "El número de bloques ocupados por cualquier estructura de datos siempre debe ser un número entero.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "304": {
+    "question": "El coste de utilizar un índice siempre es menor que el de leer la tabla entera.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "305": {
+    "question": "Para estimar el coste de acceder a una cierta estructura, contamos solo el coste correspondiente a acceder a los bloques de la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "306": {
+    "question": "Para estimar el coste de acceder a una cierta estructura, contamos solo el coste correspondiente a acceder a los bloques de disco.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "307": {
+    "question": "El coste de acceso estimado para una estructura de acceso siempre debe ser un número entero.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "308": {
+    "question": "Los índices de tipo árbol y hash son muy útiles cuando el atributo indexado tiene muchos repetidos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "309": {
+    "question": "Poner un índice siempre es útil, independientemente del tipo de consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "310": {
+    "question": "Poner índices nunca empeorará el tiempo de respuesta del sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "311": {
+    "question": "Lo mejor es siempre definir tantos índices como podamos, pero sin llegar a llenar el disco del todo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "312": {
+    "question": "Los índices de tipo árbol y hash son muy útiles en consultas con condiciones poco selectivas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "313": {
+    "question": "Los índices de tipo hash solo son útiles si tengo una condición de selección por igualdad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "314": {
+    "question": "Los índices son útiles en cualquier tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "315": {
+    "question": "NO debo definir un índice de tipo árbol o hash si el atributo tiene pocos valores.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "316": {
+    "question": "Index-only query answering significa que el SGBD NO accederá a la tabla correspondiente para resolver la consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "317": {
+    "question": "¿En qué posición se sitúa la optimización dentro del proceso de procesamiento de consultas que lleva a cabo el gestor de consultas?",
+    "options": [
+      "Primera",
+      "Segunda",
+      "Tercera",
+      "Última"
+    ]
+  },
+  "318": {
+    "question": "La optimización de consultas traduce de un lenguaje declarativo a uno procedural.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "319": {
+    "question": "¿Cuál NO es una de las tres fases de la optimización de consultas?",
+    "options": [
+      "Lógica",
+      "Semántica",
+      "Física",
+      "Sintáctica"
+    ]
+  },
+  "320": {
+    "question": "La optimización escanea las tablas involucradas en la consulta para calcular las estadísticas que necesita.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "321": {
+    "question": "El optimizador de consultas siempre encuentra el mejor plan de acceso.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "322": {
+    "question": "El optimizador prioriza terminar rápido la tarea de optimización por delante de encontrar el mejor plan de acceso.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "323": {
+    "question": "La optimización semántica cambia el lenguaje de representación de la consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "324": {
+    "question": "La optimización semántica considera solo la propia consulta y las leyes de la lógica.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "325": {
+    "question": "La optimización semántica puede hacer que el coste de ejecución de una consulta sea cero.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "326": {
+    "question": "La optimización semántica puede hacer más corta la cláusula WHERE.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "327": {
+    "question": "La optimización semántica puede hacer más larga la cláusula WHERE.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "328": {
+    "question": "El optimizador semántico siempre encuentra la mejor manera de reescribir una consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "329": {
+    "question": "La optimización sintáctica cambia el lenguaje de representación de la consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "330": {
+    "question": "La optimización sintáctica resuelve todas las vistas no materializadas que haya en la consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "331": {
+    "question": "La optimización sintáctica cambia el coste de la consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "332": {
+    "question": "Las dos reglas heurísticas utilizadas en la optimización sintáctica siempre mejoran el coste de la consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "333": {
+    "question": "¿Qué heurística utiliza la optimización sintáctica?",
+    "options": [
+      "Bajar las proyecciones y selecciones tanto como sea posible",
+      "Reducir el número de operaciones tanto como sea posible",
+      "Reducir el coste de la consulta tanto como sea posible",
+      "Subir las proyecciones y selecciones tanto como sea posible"
+    ]
+  },
+  "334": {
+    "question": "La optimización sintáctica siempre reduce el número de operaciones en el árbol sintáctico.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "335": {
+    "question": "La optimización sintáctica nunca deja una proyección justo encima de una hoja del árbol sintáctico.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "336": {
+    "question": "Después de la optimización sintáctica pueden quedar dos subgrafos iguales en el árbol sintáctico.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "337": {
+    "question": "El resultado de la optimización sintáctica siempre es un árbol.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "338": {
+    "question": "La optimización sintáctica nunca elimina operaciones del árbol sintáctico.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "339": {
+    "question": "Si una selección tiene un predicado complejo, siempre la podemos dividir en dos selecciones consecutivas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "340": {
+    "question": "La selección siempre conmuta (sin añadir ni quitar nada) con la join.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "341": {
+    "question": "La selección siempre conmuta (sin añadir ni quitar nada) con cualquier operación de conjuntos (es decir, unión, intersección y diferencia).",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "342": {
+    "question": "La selección siempre conmuta (sin añadir ni quitar nada) con la proyección.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "343": {
+    "question": "La proyección siempre conmuta (sin añadir ni quitar nada) con la join.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "344": {
+    "question": "La proyección siempre conmuta (sin añadir ni quitar nada) con cualquier operación de conjuntos (es decir, unión, intersección y diferencia).",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "345": {
+    "question": "¿Qué propiedades cumple la join respecto a sí misma?",
+    "options": [
+      "Conmutativa",
+      "Asociativa",
+      "Ninguna de las dos",
+      "Ambas"
+    ]
+  },
+  "346": {
+    "question": "¿Qué nombre NO recibe el algoritmo que sigue el execution manager para obtener el resultado de una consulta?",
+    "options": [
+      "Plan de ejecución de la consulta",
+      "Plan de acceso de la consulta",
+      "Árbol de proceso de la consulta",
+      "Árbol de ejecución de la consulta"
+    ]
+  },
+  "347": {
+    "question": "¿Qué NO considera la optimización física para generar el plan de ejecución de una consulta?",
+    "options": [
+      "Los caminos de acceso que permite el predicado de la consulta",
+      "Las estructuras físicas disponibles",
+      "Los algoritmos que tiene disponibles el SGBD",
+      "Las propiedades ACID"
+    ]
+  },
+  "348": {
+    "question": "¿Qué operación deja de ser explícita en el árbol de proceso?",
+    "options": [
+      "Proyección",
+      "Selección",
+      "Join",
+      "Unión"
+    ]
+  },
+  "349": {
+    "question": "El árbol de proceso nunca tiene menos operaciones que el árbol sintáctico una vez optimizado.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "350": {
+    "question": "El árbol de proceso nunca tiene más operaciones que el árbol sintáctico una vez optimizado.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "351": {
+    "question": "¿Qué NO genera alternativas en el espacio de búsqueda de la optimización basada en costes?",
+    "options": [
+      "El orden de las joins",
+      "Las estructuras de acceso disponibles",
+      "La utilización de la cache",
+      "Los algoritmos existentes para cada operación"
+    ]
+  },
+  "352": {
+    "question": "¿Qué propiedades de la join utiliza la optimización física para generar posibles alternativas de ejecución?",
+    "options": [
+      "Conmutatividad y asociatividad",
+      "Asociatividad y transitividad",
+      "Conmutatividad y transitividad",
+      "Las tres propiedades"
+    ]
+  },
+  "353": {
+    "question": "El pipelining (encadenamiento) es una técnica de ejecución de consultas que evita la materialización de resultados intermedios.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "354": {
+    "question": "El pipelining (encadenamiento) se puede usar solo cuando tenemos un esquema en estrella.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "355": {
+    "question": "Cuando hacemos pipelining (encadenamiento), el orden de las joins que da el mejor coste es …",
+    "options": [
+      "… de menos selectiva a más selectiva.",
+      "… de más selectiva a menos selectiva.",
+      "… desconocido a priori.",
+      "… el mismo que el orden de los atributos en la clave primaria de la tabla de hechos."
+    ]
+  },
+  "356": {
+    "question": "El coste de una operación del árbol de proceso es el coste de leer la entrada y de ejecutar la propia operación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "357": {
+    "question": "El coste de una consulta es la suma de los costes de todas las operaciones de su árbol de proceso.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "358": {
+    "question": "El optimizador calcula el coste de todas las alternativas de ejecución que genera.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "359": {
+    "question": "El factor de selectividad de cualquier operación es el porcentaje de filas en el resultado respecto al mínimo de filas que podemos tener.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "360": {
+    "question": "Un factor de selectividad «1» es el más selectivo que puede haber.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "361": {
+    "question": "La cardinalidad máxima de una join coincide con la del producto cartesiano.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "362": {
+    "question": "El cálculo del factor de selectividad de la UNION es el mismo que el de la UNION ALL.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "363": {
+    "question": "El cálculo del factor de selectividad de la join es el mismo que el de la intersección.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "364": {
+    "question": "Las cardinalidades de los resultados intermedios se calculan top-down en el árbol de proceso.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "365": {
+    "question": "El SGBD mantiene siempre actualizadas las estadísticas de las tablas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "366": {
+    "question": "El SGBD típicamente asume una distribución normal de los valores de cada atributo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "367": {
+    "question": "El SGBD típicamente asume la independencia estadística de todos los atributos de las tablas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "368": {
+    "question": "El SGBD siempre calcula todas las estadísticas de la base de datos de golpe.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "369": {
+    "question": "El SGBD puede calcular las estadísticas de la base de datos solo a partir de un muestreo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "370": {
+    "question": "El factor de selectividad de un predicado nunca puede ser «0».",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "371": {
+    "question": "El factor de selectividad de un predicado nunca puede ser «1».",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "372": {
+    "question": "El factor de selectividad de una cláusula «IN» es exactamente el mismo que el de un predicado complejo con la disyunción de las igualdades del mismo atributo con cada uno de los valores en el conjunto de la «IN».",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "373": {
+    "question": "¿Qué NO afecta al factor de selectividad de una join?",
+    "options": [
+      "Que uno de los atributos sea clave primaria",
+      "Que uno de los atributos acepte valores nulos",
+      "Que uno de los atributos tenga un CHECK",
+      "Que uno de los atributos sea clave foránea"
+    ]
+  },
+  "374": {
+    "question": "El factor de selectividad de la θ-join con «<>» es el mismo que el del producto cartesiano.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "375": {
+    "question": "La longitud de un registro es la suma de las longitudes de sus atributos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "376": {
+    "question": "Estimamos el número de registros en un bloque como el tamaño del bloque dividido por la longitud del registro redondeado por exceso.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "377": {
+    "question": "Estimamos el número de bloques de una tabla como la cardinalidad de la tabla dividida por el número de registros por bloque redondeado por exceso.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "378": {
+    "question": "El primer paso para procesar una selección de un predicado complejo es ponerlo en forma normal disyuntiva.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "379": {
+    "question": "Si después de poner el predicado lógico de una selección en forma normal conjuntiva una de las condiciones dentro de un paréntesis NO permite utilizar ningún índice, entonces NO podemos utilizar ninguno tampoco en las otras condiciones dentro del paréntesis.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "380": {
+    "question": "Si después de poner el predicado lógico de una selección en forma normal conjuntiva uno de los paréntesis queda negado, simplemente lo eliminamos del proceso.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "381": {
+    "question": "La resolución de predicados de selección con operaciones de listas de RID hace que NO tengamos que hacer nunca ninguna comprobación sobre los datos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "382": {
+    "question": "La resolución de predicados de selección con operaciones de listas de RID hace que NO tengamos que hacer nunca un table scan.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "383": {
+    "question": "Los índices de tipo árbol sirven para evaluar cláusulas lógicas con cualquier tipo de comparación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "384": {
+    "question": "Los índices de tipo hash sirven para evaluar cláusulas lógicas solo con comparaciones por igualdad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "385": {
+    "question": "Un bitmap guarda un bit por cada fila de la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "386": {
+    "question": "Un bitmap guarda una lista de bits por cada valor diferente de la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "387": {
+    "question": "Las operaciones con bitmaps son equivalentes a las operaciones de listas de RID.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "388": {
+    "question": "Los índices de tipo bitmap sirven para evaluar cláusulas lógicas con cualquier tipo de comparación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "389": {
+    "question": "Un índice de tipo árbol multiatributo NO necesariamente utiliza más espacio que si indexamos solo el primero de sus atributos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "390": {
+    "question": "Un índice de tipo árbol multiatributo permite resolver cualquier selección con un predicado lógico que involucre todos los atributos indexados.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "391": {
+    "question": "El orden de los atributos en un índice de tipo árbol multiatributo es irrelevante para las consultas que se puedan hacer con él.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "392": {
+    "question": "La operación de ordenación puede aparecer en el árbol de proceso de consultas que NO tengan ORDER BY.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "393": {
+    "question": "Un índice de tipo árbol se puede utilizar para ordenar los datos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "394": {
+    "question": "Un índice de tipo hash se puede utilizar para ordenar los datos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "395": {
+    "question": "¿Qué algoritmo de ordenación en memoria utiliza el External Merge Sort?",
+    "options": [
+      "Bubble Sort",
+      "Quick Sort",
+      "Ninguno",
+      "Es irrelevante"
+    ]
+  },
+  "396": {
+    "question": "El External Merge Sort requiere una zona de espacio temporal para realizar la ordenación, del orden del tamaño de la propia tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "397": {
+    "question": "El número de veces que el algoritmo External Merge Sort tiene que leer y escribir la tabla es logarítmico respecto al tamaño de la propia tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "398": {
+    "question": "La operación de proyección sin eliminación de repetidos NO tiene ningún coste asociado cuando la consulta tiene alguna otra operación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "399": {
+    "question": "La eliminación de repetidos considera las mismas alternativas de algoritmos que la ordenación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "400": {
+    "question": "Una estructura cluster incrementa el espacio requerido por las tablas que la ocupan.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "401": {
+    "question": "Una estructura cluster incrementa el coste de acceder a los datos de solo una de las tablas que la ocupan.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "402": {
+    "question": "La opción que da el coste más bajo para hacer una join es siempre tener ambas tablas en una estructura cluster.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "403": {
+    "question": "El algoritmo de Row Nested Loops es simétrico.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "404": {
+    "question": "El algoritmo de Row Nested Loops requiere la existencia de un índice a priori.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "405": {
+    "question": "El algoritmo de Row Nested Loops solo se puede utilizar si, en el árbol de proceso, la operación de join está situada directamente sobre la tabla del índice utilizado.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "406": {
+    "question": "El algoritmo de Row Nested Loops solo se puede utilizar si la comparación de la join es la igualdad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "407": {
+    "question": "El coste del algoritmo de Row Nested Loops es siempre más bajo si NO tenemos que acceder a atributos de la tabla interna que no sean los del propio índice utilizado por el algoritmo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "408": {
+    "question": "El algoritmo de Row Nested Loops solo permite utilizar un índice de tipo cluster si requerimos atributos de la tabla interna que no sean los del propio índice.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "409": {
+    "question": "El algoritmo de Block Nested Loops siempre se puede utilizar.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "410": {
+    "question": "El algoritmo de Block Nested Loops es simétrico.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "411": {
+    "question": "El algoritmo de Block Nested Loops siempre tiene un coste más bajo si ponemos la tabla más grande en el bucle externo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "412": {
+    "question": "El algoritmo de Block Nested Loops requiere que una de las tablas quepa en memoria.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "413": {
+    "question": "El algoritmo de Hash-Join requiere la existencia de un índice de tipo hash a priori.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "414": {
+    "question": "El algoritmo de Hash-Join solo se puede utilizar si la comparación de la join es la igualdad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "415": {
+    "question": "El algoritmo de Hash-Join es simétrico.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "416": {
+    "question": "El algoritmo de Hash-Join requiere que una de las tablas quepa en memoria.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "417": {
+    "question": "El algoritmo de Hash-Join requiere dos pasadas si una de las tablas NO cabe en memoria.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "418": {
+    "question": "Si la tabla más pequeña NO cabe en memoria, el algoritmo de Hash-Join particiona ambas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "419": {
+    "question": "El algoritmo de Sort-Match solo se puede utilizar si la comparación de la join es la igualdad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "420": {
+    "question": "El coste del algoritmo de Sort-Match depende de la comparación de la join.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "421": {
+    "question": "El algoritmo de Sort-Match requiere que alguna de las tablas esté ordenada a priori.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "422": {
+    "question": "El algoritmo de Sort-Match requiere la existencia de un índice cluster a priori.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "423": {
+    "question": "El algoritmo de Sort-Match deja el resultado ordenado por el atributo de join.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "424": {
+    "question": "El pipelining (encadenamiento) evita la materialización de la tabla del bucle externo cuando utilizamos …",
+    "options": [
+      "… Row Nested Loops.",
+      "… Block Nested Loops.",
+      "Cualquiera de los dos",
+      "Ninguno de estos dos algoritmos"
+    ]
+  },
+  "425": {
+    "question": "¿Qué domina el coste de ejecución de la consulta cuando utilizamos la técnica de pipelining (encadenamiento)?",
+    "options": [
+      "El tamaño de la memoria",
+      "El tamaño de la tabla más grande",
+      "El tamaño de la tabla más pequeña",
+      "Los caminos de acceso de las tablas"
+    ]
+  },
+  "426": {
+    "question": "¿Cuál NO es uno de los tres espacios de un SGBD?",
+    "options": [
+      "Físico",
+      "Virtual",
+      "Conceptual",
+      "Lógico"
+    ]
+  },
+  "427": {
+    "question": "¿Qué NO hay en el espacio lógico de un SGBD?",
+    "options": [
+      "Tablas",
+      "Filas",
+      "Vistas",
+      "Columnas"
+    ]
+  },
+  "428": {
+    "question": "¿Qué NO hay en el espacio virtual de un SGBD?",
+    "options": [
+      "Particiones",
+      "Índices",
+      "Tablas",
+      "Clusters",
+      "Vistas",
+      "Páginas",
+      "Tablespaces"
+    ]
+  },
+  "429": {
+    "question": "¿Qué NO hay en el espacio físico de un SGBD?",
+    "options": [
+      "Índices",
+      "Blocks",
+      "Extensions",
+      "Ficheros"
+    ]
+  },
+  "430": {
+    "question": "Las extensiones sirven para garantizar que el sistema operativo asigne espacio físicamente consecutivo en el disco.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "431": {
+    "question": "Un tablespace puede tener asociados más de un fichero.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "432": {
+    "question": "Los tablespaces facilitan disponer de espacio ilimitado en la base de datos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "433": {
+    "question": "Hay que definir un tablespace para cada usuario del sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "434": {
+    "question": "Hay que definir un tablespace para cada patrón de acceso diferente en el sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "435": {
+    "question": "Los parámetros del SGBD sirven para configurar el comportamiento de sus subsistemas (como el gestor de consultas, el planificador o el gestor de datos).",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "436": {
+    "question": "El fillfactor es el porcentaje máximo que puede llegar a tener lleno un bloque de la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "437": {
+    "question": "Reducir el fillfactor siempre hace que las tablas ocupen más espacio.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "438": {
+    "question": "Reducir el fillfactor hace que las modificaciones de los datos siempre sean más rápidas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "439": {
+    "question": "El número de repeticiones de cada valor es irrelevante para la utilidad de un índice de tipo árbol.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "440": {
+    "question": "Una vez creado un índice de tipo bitmap, se pueden seguir haciendo inserciones en la tabla, pero NO de valores nuevos del atributo indexado.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "441": {
+    "question": "Hacer una inserción en una tabla que tiene un índice de tipo bitmap NO incrementa el tamaño del índice, salvo que el valor del atributo correspondiente NO existiera antes en la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "442": {
+    "question": "Hacer una modificación (UPDATE) en una tabla que tiene un índice de tipo bitmap NO incrementa el tamaño del índice, salvo que el nuevo valor asignado al atributo correspondiente NO existiera antes en la tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "443": {
+    "question": "En el caso del índice bitmap, el factor de selección indica el porcentaje de bloques de la tabla a los que habrá que acceder.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "444": {
+    "question": "El índice de tipo bitmap es especialmente útil en atributos UNIQUE.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "445": {
+    "question": "¿Qué tipo de índice es mejor en caso de consultas que involucren múltiples valores de un atributo con repetidos?",
+    "options": [
+      "Bitmap",
+      "Hash",
+      "Cluster",
+      "Árbol"
+    ]
+  },
+  "446": {
+    "question": "¿Qué tipo de índice es mejor en caso de que el atributo indexado tenga muchas repeticiones?",
+    "options": [
+      "Cluster",
+      "Árbol",
+      "Bitmap",
+      "Hash"
+    ]
+  },
+  "447": {
+    "question": "El índice de tipo bitmap mejora el tiempo de respuesta de una consulta cuando el factor de selección es inferior al 50 %.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "448": {
+    "question": "El índice de tipo bitmap incrementa el grado de concurrencia del sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "449": {
+    "question": "El índice de tipo bitmap NO se puede utilizar si el atributo indexado contiene valores null.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "450": {
+    "question": "El índice de tipo bitmap facilita la comprobación de unicidad en el atributo correspondiente.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "451": {
+    "question": "¿Qué tipo de usuario se encarga del tuning de la base de datos?",
+    "options": [
+      "Programador de aplicaciones",
+      "Diseñador",
+      "Administrador",
+      "Todos los anteriores"
+    ]
+  },
+  "452": {
+    "question": "¿Qué NO forma parte de la entrada del proceso de mejora del rendimiento del sistema?",
+    "options": [
+      "Lista de operaciones de modificación, junto con sus frecuencias",
+      "Espacio de disco disponible",
+      "Lista de restricciones de integridad, junto con las probabilidades de ser violadas",
+      "Objetivo de rendimiento a alcanzar",
+      "Lista de operaciones de consulta, junto con sus frecuencias"
+    ]
+  },
+  "453": {
+    "question": "¿Qué NO forma parte de la salida del proceso de mejora del rendimiento del sistema?",
+    "options": [
+      "Conjunto de índices",
+      "Particionamiento de las tablas",
+      "Conjunto de vistas materializadas",
+      "Reescritura de cada consulta (según los criterios de la optimización semántica)",
+      "Normalización/Desnormalización de las tablas"
+    ]
+  },
+  "454": {
+    "question": "¿Qué dato de los que NO encontramos en el plan de acceso NO es relevante para hacer tuning de la ejecución de las consultas?",
+    "options": [
+      "Número de bloqueos",
+      "Número de interbloqueos (deadlocks)",
+      "Tamaño del diario (log)",
+      "Tiempo en las colas de bloqueos",
+      "Hits en la caché"
+    ]
+  },
+  "455": {
+    "question": "El número de índices que podemos crear en una base de datos es lineal respecto al número de tablas y atributos existentes.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "456": {
+    "question": "La única limitación que tenemos para crear índices es el espacio de disco disponible.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "457": {
+    "question": "Un índice que NO sea de tipo cluster nunca empeorará la estimación del tiempo de ejecución de una consulta.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "458": {
+    "question": "Es mejor NO poner índices en las tablas pequeñas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "459": {
+    "question": "Puede que un índice NO mejore el rendimiento de ninguna operación DML concreta, pero aun así sea bueno crearlo desde el punto de vista del rendimiento del sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "460": {
+    "question": "El predicado de las consultas es irrelevante para elegir el tipo de índice de una tabla.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "461": {
+    "question": "El orden de los atributos de un índice multiatributo afecta a su utilidad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "462": {
+    "question": "Una tabla puede tener como máximo un índice de tipo cluster.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "463": {
+    "question": "Cuantas más repeticiones tenga un atributo, mejor será poner un índice de tipo hash en lugar de uno de tipo árbol.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "464": {
+    "question": "Cuantas más repeticiones tenga un atributo, mejor será poner un índice de tipo bitmap en lugar de uno de tipo árbol.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "465": {
+    "question": "El algoritmo greedy de selección de índices es básicamente el mismo que el de selección de vistas materializadas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "466": {
+    "question": "Cuando utilizamos el algoritmo greedy, hay que calcular el tiempo de ejecución considerando también las estructuras que NO quepan, porque podemos ganar el espacio necesario para ellas eliminando otra estructura que hayamos elegido con anterioridad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "467": {
+    "question": "En cuanto al aislamiento, queremos tener solo historias seriales.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "468": {
+    "question": "El nivel de aislamiento read uncommitted solo bloquea escrituras.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "469": {
+    "question": "El nivel de aislamiento read committed mantiene todos los bloqueos hasta el final de la transacción.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "470": {
+    "question": "El nivel de aislamiento repeatable read genera dos bloqueos por cada lectura.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "471": {
+    "question": "El nivel de aislamiento serializable siempre bloquea toda la tabla hasta el final de la transacción.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "472": {
+    "question": "Cuantas más garantías de aislamiento tengamos, mejor será el rendimiento del sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "473": {
+    "question": "¿Cuál de los siguientes conceptos NO afecta al tiempo de ejecución de la transacción?",
+    "options": [
+      "Momento de asignación del timestamp",
+      "Número de bloqueos",
+      "Momento de liberación de los bloqueos",
+      "Tipo de bloqueos"
+    ]
+  },
+  "474": {
+    "question": "¿Cuál de las siguientes acciones NO sirve para mejorar el rendimiento de las transacciones?",
+    "options": [
+      "Utilizar las sentencias de DDL cuando haya pocos usuarios",
+      "Evitar (o retrasar) el acceso a gránulos muy demandados",
+      "Trocear las transacciones",
+      "Asignar el timestamp lo más tarde posible",
+      "Eliminar bloqueos innecesarios",
+      "Relajar el nivel de aislamiento",
+      "Configurar el intervalo de detección de deadlock adecuado"
+    ]
+  },
+  "475": {
+    "question": "El control de concurrencia multiversión hace que dos transacciones que se ejecuten concurrentemente puedan leer datos diferentes.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "476": {
+    "question": "Con control de concurrencia multiversión, cada operación de escritura genera una nueva versión del gránulo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "477": {
+    "question": "Con control de concurrencia multiversión, el usuario debe decidir qué versión del gránulo lee.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "478": {
+    "question": "Con control de concurrencia multiversión, las operaciones de lectura NO bloquean nunca nada.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "479": {
+    "question": "Con control de concurrencia multiversión basado en bloqueos, solo hay bloqueos entre escrituras.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "480": {
+    "question": "Con control de concurrencia multiversión, hacer rollback de una transacción es equivalente a eliminar las versiones generadas por la transacción.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "481": {
+    "question": "El principal problema del control de concurrencia multiversión es que tenemos que borrar las versiones obsoletas de los gránulos para mantener el tamaño de la base de datos dentro de unos límites.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "482": {
+    "question": "Haciendo vacuum, eliminamos las versiones obsoletas de los datos en el control de concurrencia multiversión.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "483": {
+    "question": "Con control de concurrencia snapshot isolation, solo las escrituras bloquean los gránulos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "484": {
+    "question": "El control de concurrencia snapshot isolation puede hacer que algunas transacciones aborten.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "485": {
+    "question": "El control de concurrencia snapshot isolation garantiza serializabilidad.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "486": {
+    "question": "Con un control de concurrencia multiversión basado en bloqueos, se aplica un control de concurrencia diferente dependiendo de si la transacción es read-only o read-write.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "487": {
+    "question": "Con un control de concurrencia multiversión basado en bloqueos, las transacciones read-only asignan un timestamp …",
+    "options": [
+      "… al intentar acceder a un gránulo bloqueado.",
+      "… al acabar la transacción.",
+      "… al inicio de la transacción.",
+      "No asignan nunca ninguno"
+    ]
+  },
+  "488": {
+    "question": "Con un control de concurrencia multiversión basado en bloqueos, las transacciones read-write asignan un timestamp …",
+    "options": [
+      "… al acabar la transacción.",
+      "… al intentar acceder a un gránulo bloqueado.",
+      "… al inicio de la transacción.",
+      "… al hacer la primera operación de escritura.",
+      "No asignan nunca ninguno"
+    ]
+  },
+  "489": {
+    "question": "El control de concurrencia snapshot isolation requiere bloqueos para ser realmente serializable.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "490": {
+    "question": "Para comprobar que el control de concurrencia snapshot isolation sea serializable buscamos dos aristas consecutivas de tipo «RW» en el grafo de precedencias.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "491": {
+    "question": "Para comprobar que el control de concurrencia snapshot isolation sea serializable buscamos ciclos en el grafo de precedencias.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "492": {
+    "question": "El control de concurrencia snapshot isolation serializable puede abortar alguna transacción de forma innecesaria.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "493": {
+    "question": "Para comprobar que una historia sea serializable utilizando el control de concurrencia snapshot isolation, necesitamos guardar la lista de transacciones que han modificado cada gránulo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "494": {
+    "question": "Para comprobar que una historia sea serializable utilizando el control de concurrencia snapshot isolation, necesitamos guardar para cada transacción …",
+    "options": [
+      "… el timestamp de inicio",
+      "… el timestamp de final",
+      "… ambos timestamps",
+      "… ninguno de los dos timestamps"
+    ]
+  },
+  "495": {
+    "question": "Para comprobar que una historia sea serializable utilizando el control de concurrencia snapshot isolation, necesitamos guardar el timestamp de final de cada transacción …",
+    "options": [
+      "… que hace commit.",
+      "… que hace rollback.",
+      "… que aborta.",
+      "… en cualquier caso."
+    ]
+  },
+  "496": {
+    "question": "Para comprobar que una historia sea serializable utilizando el control de concurrencia snapshot isolation, guardamos el grafo de precedencias de las transacciones read-write.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "497": {
+    "question": "Las transacciones read-only NO afectan a la serializabilidad cuando utilizamos control de concurrencia snapshot isolation.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "498": {
+    "question": "¿Cuál NO es una razón para necesitar una reconstrucción?",
+    "options": [
+      "Incendio",
+      "Fallo de disco",
+      "Fallo eléctrico",
+      "Todas las anteriores lo son"
+    ]
+  },
+  "499": {
+    "question": "¿Cuál de las cuatro propiedades ACID está relacionada principalmente con la restauración?",
+    "options": [
+      "Atomicidad",
+      "Consistencia",
+      "Aislamiento",
+      "Durabilidad"
+    ]
+  },
+  "500": {
+    "question": "¿Cuál de las cuatro propiedades ACID está relacionada principalmente con la reconstrucción?",
+    "options": [
+      "Atomicidad",
+      "Consistencia",
+      "Aislamiento",
+      "Durabilidad"
+    ]
+  },
+  "501": {
+    "question": "¿Qué hace el gestor de caché cuando recibe una petición de Fetch?",
+    "options": [
+      "Lee de la memoria y escribe en el disco",
+      "Escribe tanto en el disco como en la memoria",
+      "Lee del disco y escribe en la memoria",
+      "Lee del disco y de la memoria"
+    ]
+  },
+  "502": {
+    "question": "¿Qué hace el gestor de caché cuando recibe una petición de Flush?",
+    "options": [
+      "Lee del disco y de la memoria",
+      "Escribe tanto en el disco como en la memoria",
+      "Lee de la memoria y escribe en el disco",
+      "Lee del disco y escribe en la memoria"
+    ]
+  },
+  "503": {
+    "question": "¿Qué NO se guarda en el diario (log)?",
+    "options": [
+      "Plan de acceso de la consulta",
+      "Identificador del objeto",
+      "Tipo de operación",
+      "Valor nuevo del gránulo modificado",
+      "Puntero a la operación anterior de la transacción",
+      "Puntero a la operación siguiente de la transacción",
+      "Valor antiguo del gránulo modificado"
+    ]
+  },
+  "504": {
+    "question": "¿Cuándo NO se hace un flush de los buffers del SGBD?",
+    "options": [
+      "Cuando el diario (log) se llena",
+      "Durante una operación de DDL",
+      "A intervalos regulares",
+      "Cuando el número de páginas de memoria modificadas supera un cierto umbral",
+      "Durante un backup"
+    ]
+  },
+  "505": {
+    "question": "El Write Ahead Log Protocol establece que antes de confirmar cualquier operación de DML, esta debe escribirse en el diario (log).",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "506": {
+    "question": "¿Cómo evita el SGBD que se llene el diario (log)?",
+    "options": [
+      "Limitando el número de escrituras al mínimo indispensable",
+      "Borrándolo y creándolo de nuevo a intervalos regulares",
+      "Gestionando el fichero como si fuera cíclico",
+      "Dedicándole un disco de forma exclusiva"
+    ]
+  },
+  "507": {
+    "question": "Si hacemos backups de forma regular, NO nos hace falta el diario (log) para reconstruir la base de datos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "508": {
+    "question": "Justo cuando acabamos de hacer un backup, podemos borrar el diario (log).",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "509": {
+    "question": "Si configuramos de forma adecuada el diario (log), NO nos hace falta hacer backups.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "510": {
+    "question": "Mientras se ejecuta un backup, el rendimiento del sistema empeora.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "511": {
+    "question": "Es importante poner el diario (log) en un disco dedicado exclusivamente para él, porque así evitamos movimientos innecesarios del cabezal y favorecemos su escritura secuencial.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "512": {
+    "question": "Retrasar los flush todo lo posible mejora el rendimiento del sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "513": {
+    "question": "¿Cuál NO es un problema provocado por que las transacciones read-write sean innecesariamente largas?",
+    "options": [
+      "Es probable que la propia transacción se bloquee",
+      "En caso de fallo, la transacción tardará mucho en recuperarse",
+      "Es más probable que el sistema falle durante su ejecución",
+      "Otras transacciones tienen que esperar demasiado",
+      "Todas las anteriores lo son"
+    ]
+  },
+  "514": {
+    "question": "Trocear las transacciones read-write mejora el rendimiento del sistema.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "515": {
+    "question": "El hecho de que trocear una transacción afecte o no a su aislamiento depende solo de ella misma y no de ninguna otra transacción que pueda ejecutarse de forma concurrente.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "516": {
+    "question": "Las transacciones largas son un problema tanto para el control de concurrencia como para la recuperación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "517": {
+    "question": "Si concatenamos (chain) dos transacciones, NO se liberan los bloqueos de la primera hasta que acaba la segunda.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "518": {
+    "question": "Si concatenamos (chain) dos transacciones, NO se liberan los recursos (p. ej., memoria) de la primera y estos se reutilizan en la segunda, que mantiene la misma configuración (p. ej., nivel de aislamiento).",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "519": {
+    "question": "Si todas las transacciones son suficientemente cortas, NO hace falta paralelizar las escrituras y podemos sustituir el control de concurrencia por un sistema de colas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "520": {
+    "question": "Si tenemos suficiente memoria como para contener toda la base de datos, podemos hacer directamente allí todas las operaciones y NO hace falta escribir nunca en el disco.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  },
+  "521": {
+    "question": "Si tenemos un sistema que solo hace lecturas, podemos prescindir tanto de los mecanismos de control de concurrencia como de los de recuperación.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ]
+  }
+}

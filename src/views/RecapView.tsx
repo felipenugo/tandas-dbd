@@ -1,25 +1,32 @@
 import { useState } from 'react'
-import { TOPICS } from '../catalog/topics.ts'
 import { Icon } from '../components/Icons.tsx'
 import { ReasonBlock, SourceLine } from '../components/SolutionBlock.tsx'
 import { BTN_HOVER, BTN_LIGHT, SUBHEAD } from '../components/ui.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
+import { isRetryMissesLabel } from '../i18n/index.ts'
+import type { LangCode } from '../i18n/index.ts'
 import { validPlan } from '../state/storage.ts'
 import type { Question, QuizPlan, QuizRun, SectionInfo } from '../types.ts'
-import { countText, day, letter, shortDate } from '../utils/format.ts'
+import { day, letter } from '../utils/format.ts'
 
 function RecapCard({
   question,
   answer,
   pinned,
   hidden,
+  questionLang,
+  whyLang,
   onTogglePin
 }: {
   question: Question
   answer: number
   pinned: boolean
   hidden: boolean
+  questionLang: LangCode
+  whyLang: LangCode
   onTogglePin: (qid: number) => void
 }) {
+  const i18n = useI18n()
   const hit = answer === question.answer
   const [isOpen, setIsOpen] = useState(!hit)
 
@@ -32,20 +39,25 @@ function RecapCard({
     >
       <summary>
         <small className={hit ? 'text-green' : 'text-red'}>
-          #{question.id} · {hit ? 'Acierto' : answer === -1 ? 'En blanco' : 'Error'} · p.{' '}
-          {question.page}
+          #{question.id} ·{' '}
+          {hit
+            ? i18n.t('recap.statusHit')
+            : answer === -1
+              ? i18n.t('recap.statusBlank')
+              : i18n.t('recap.statusMiss')}{' '}
+          · p. {question.page}
         </small>
-        <span lang="ca">{question.question}</span>
+        <span lang={questionLang}>{question.question}</span>
       </summary>
       {question.options.map((o, j) => {
         const right = j === question.answer
         const chosen = j === answer
         const label = right
           ? chosen
-            ? 'Tu respuesta · Correcta'
-            : 'Correcta'
+            ? i18n.t('recap.yourAnswerCorrect')
+            : i18n.t('recap.correct')
           : chosen
-            ? 'Tu respuesta'
+            ? i18n.t('recap.yourAnswer')
             : ''
         return (
           <p
@@ -61,7 +73,7 @@ function RecapCard({
             <b>{letter(j)}.</b>
             <span className="flex-1 min-w-0">
               {label && <small className="font-[780] text-inherit mb-[3px]">{label}</small>}
-              <span lang="ca">{o}</span>
+              <span lang={questionLang}>{o}</span>
             </span>
             {right ? <Icon name="yes" /> : chosen ? <Icon name="close" /> : null}
           </p>
@@ -70,9 +82,9 @@ function RecapCard({
       <div className="mt-3">
         <SourceLine question={question} />
       </div>
-      <ReasonBlock question={question} />
+      <ReasonBlock question={question} whyLang={whyLang} />
       <button type="button" className={BTN_LIGHT} onClick={() => onTogglePin(question.id)}>
-        {pinned ? 'Quitar marca' : 'Guardar para repasar'}
+        {pinned ? i18n.t('common.pinRemove') : i18n.t('common.pinSaveLong')}
       </button>
     </details>
   )
@@ -84,6 +96,8 @@ export function RecapView({
   sections,
   totalQuestions,
   isPinned,
+  questionLang = 'ca',
+  whyLang = 'es',
   onTogglePin,
   onRedoMisses,
   onStartMock,
@@ -97,6 +111,8 @@ export function RecapView({
   sections: ReadonlyMap<string, SectionInfo>
   totalQuestions: number
   isPinned: (q: Question) => boolean
+  questionLang?: LangCode
+  whyLang?: LangCode
   onTogglePin: (qid: number) => void
   onRedoMisses: () => void
   onStartMock: (n: number) => void
@@ -105,15 +121,15 @@ export function RecapView({
   onStartDaily: () => void
   onGoHome: () => void
 }) {
+  const i18n = useI18n()
   const [errorsOnly, setErrorsOnly] = useState(false)
 
   const n = run.list.length
   const missed = run.list.filter((qid, i) => Q[qid]?.answer !== run.answers[i]).length
   const ok = n - missed
   const blank = run.answers.filter((v) => v === -1).length
-  const score = ((10 * ok) / n).toLocaleString('es-ES', { maximumFractionDigits: 2 })
-  const prioritizeRetry =
-    missed > 0 && (run.exam || run.label === 'Repaso de fallos' || missed > ok)
+  const score = ((10 * ok) / n).toLocaleString(i18n.locale(), { maximumFractionDigits: 2 })
+  const prioritizeRetry = missed > 0 && (run.exam || isRetryMissesLabel(run.label) || missed > ok)
 
   const primaryActionCls =
     'min-h-[54px] w-full bg-orange text-[#152139] text-[1.05rem] font-[780] hover:bg-[#ffa87c] hover:text-[#152139] focus-visible:outline-[2.5px] focus-visible:outline-ink dark:focus-visible:outline-white focus-visible:outline-offset-2 max-[365px]:text-[0.92rem] max-[365px]:px-[9px]'
@@ -122,7 +138,7 @@ export function RecapView({
 
   const nextBtn = run.exam ? (
     <button key="next" type="button" className={nextClass} onClick={() => onStartMock(n)}>
-      Otro simulacro ({n})
+      {i18n.t('recap.anotherExam', { count: n })}
     </button>
   ) : validPlan(run.plan, sections, totalQuestions) ? (
     <button
@@ -132,7 +148,7 @@ export function RecapView({
       aria-haspopup="dialog"
       onClick={() => onEditPlan(run.plan)}
     >
-      Otra tanda a medida
+      {i18n.t('recap.anotherCustom')}
     </button>
   ) : run.chapter != null ? (
     <button
@@ -141,20 +157,20 @@ export function RecapView({
       className={nextClass}
       onClick={() => onOpenChapter(run.chapter!)}
     >
-      Otra tanda de {TOPICS[run.chapter] ?? ''}
+      {i18n.t('recap.anotherChapter', { topic: i18n.topicName(run.chapter) })}
     </button>
   ) : (
     <button key="next" type="button" className={nextClass} onClick={onStartDaily}>
-      Otra tanda de 5
+      {i18n.t('recap.anotherFive')}
     </button>
   )
 
   const retryLabel =
     blank === 0
-      ? 'Repetir fallos'
+      ? i18n.t('recap.retryMisses')
       : blank === missed
-        ? 'Repetir preguntas en blanco'
-        : 'Repetir fallos y blancos'
+        ? i18n.t('recap.retryBlanks')
+        : i18n.t('recap.retryBoth')
   const retryBtn = missed ? (
     <button
       key="retry"
@@ -174,10 +190,14 @@ export function RecapView({
   return (
     <section className="min-w-0">
       <small className="mb-2">
-        {run.label} · {shortDate(day(run.started))}
+        {i18n.runLabel(run.label, run.chapter)} · {i18n.shortDate(day(run.started))}
       </small>
       <h1 className="mb-4">
-        {ok} / {n} {ok === 1 ? 'acierto' : 'aciertos'}
+        {i18n.t('recap.hitsHeading', {
+          hits: ok,
+          total: n,
+          label: ok === 1 ? i18n.t('recap.hitOne') : i18n.t('recap.hitOther')
+        })}
       </h1>
       <div
         className={`mb-2.5 ${n > 30 ? 'grid grid-cols-30 gap-[3px]' : 'flex gap-1'}`}
@@ -195,7 +215,10 @@ export function RecapView({
         })}
       </div>
       <p>
-        {countText(missed - blank, 'error', 'errores')} · {blank} en blanco
+        {i18n.t('recap.meta', {
+          errors: i18n.plural('error', missed - blank),
+          blank
+        })}
         {n === 10 ? '' : ` · ${score}/10`}
       </p>
       <div className="flex flex-wrap gap-2.5 mt-5 mb-6">
@@ -211,11 +234,11 @@ export function RecapView({
           </>
         )}
         <button type="button" className={lightActionCls} onClick={onGoHome}>
-          Volver a hoy
+          {i18n.t('recap.backHome')}
         </button>
       </div>
       <div className={SUBHEAD}>
-        <h2 className="m-0">Corrección</h2>
+        <h2 className="m-0">{i18n.t('recap.correctionTitle')}</h2>
         {missed > 0 && ok > 0 && (
           <button
             type="button"
@@ -223,7 +246,7 @@ export function RecapView({
             aria-pressed={errorsOnly}
             onClick={() => setErrorsOnly((prev) => !prev)}
           >
-            {errorsOnly ? 'Ver todas' : 'Solo fallos y blancos'}
+            {errorsOnly ? i18n.t('recap.showAll') : i18n.t('recap.onlyMistakes')}
           </button>
         )}
       </div>
@@ -239,6 +262,8 @@ export function RecapView({
             answer={ans}
             pinned={isPinned(q)}
             hidden={errorsOnly && hit}
+            questionLang={questionLang}
+            whyLang={whyLang}
             onTogglePin={onTogglePin}
           />
         )

@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { sectionCode } from '../catalog/topics.ts'
 import { Icon } from '../components/Icons.tsx'
 import { FocusButton, ThemeButton } from '../components/Shell.tsx'
 import { SolutionCard } from '../components/SolutionBlock.tsx'
 import { BTN_ICON, BTN_LIGHT, BTN_PRIMARY, CONTAINER_NARROW } from '../components/ui.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
+import type { LangCode } from '../i18n/index.ts'
 import type { Question, QuizRun } from '../types.ts'
 import { letter } from '../utils/format.ts'
 
@@ -15,6 +18,8 @@ export function QuizView({
   focusNextSignal,
   isPinned,
   mainRef,
+  questionLang = 'ca',
+  whyLang = 'es',
   onPause,
   onToggleFocus,
   onToggleTheme,
@@ -31,6 +36,8 @@ export function QuizView({
   focusNextSignal: number
   isPinned: (q: Question) => boolean
   mainRef: React.RefObject<HTMLElement | null>
+  questionLang?: LangCode
+  whyLang?: LangCode
   onPause: () => void
   onToggleFocus: () => void
   onToggleTheme: () => void
@@ -39,6 +46,7 @@ export function QuizView({
   onPrev: () => void
   onNext: () => void
 }) {
+  const i18n = useI18n()
   const feedbackRef = useRef<HTMLDivElement>(null)
   const nextBtnRef = useRef<HTMLButtonElement>(null)
   const prevDoneRef = useRef<boolean>(false)
@@ -88,17 +96,17 @@ export function QuizView({
             className={`${BTN_LIGHT} ${focusMode ? 'inline-flex' : 'hidden max-[780px]:inline-flex'} max-[365px]:p-1.5 max-[365px]:gap-0.5 ${
               isLongRun ? 'max-[365px]:text-[0px] max-[365px]:gap-0 max-[365px]:min-w-[44px]' : ''
             }`}
-            aria-label="Inicio"
-            title="Volver al inicio y guardar la tanda (Esc)"
+            aria-label={i18n.t('quiz.home')}
+            title={i18n.t('quiz.homeTitle')}
             aria-keyshortcuts="Escape"
             onClick={onPause}
           >
             <Icon name="back" />
-            Inicio
+            {i18n.t('quiz.home')}
           </button>
           {!focusMode && (
             <span className="block text-[0.9rem] font-bold text-muted whitespace-nowrap overflow-hidden text-ellipsis max-w-full max-[780px]:hidden">
-              {run.label}
+              {i18n.runLabel(run.label, run.chapter)}
             </span>
           )}
         </div>
@@ -119,7 +127,7 @@ export function QuizView({
           <button
             type="button"
             className={`${BTN_ICON}${pinned ? ' text-blue' : ''}`}
-            aria-label={pinned ? 'Quitar marca' : 'Guardar pregunta'}
+            aria-label={pinned ? i18n.t('common.pinRemove') : i18n.t('common.pinSave')}
             aria-pressed={pinned}
             onClick={() => onTogglePin(q.id)}
           >
@@ -172,11 +180,11 @@ export function QuizView({
 
       {!focusMode && (
         <small>
-          {q.section} · #{q.id}
+          {sectionCode(q)} {i18n.sectionTitle(sectionCode(q), q.section)} · #{q.id}
         </small>
       )}
       <h1
-        lang="ca"
+        lang={questionLang}
         className={`text-[clamp(1.32rem,3vw,1.74rem)] font-[740] tracking-[-0.02em] leading-[1.36] mb-5 text-pretty ${
           focusMode ? 'mt-[18px]' : 'mt-2.5'
         }`}
@@ -220,7 +228,7 @@ export function QuizView({
               >
                 {letter(i)}
               </span>
-              <b lang="ca" className="flex-1 min-w-0 font-[580]">
+              <b lang={questionLang} className="flex-1 min-w-0 font-[580]">
                 {o}
               </b>
               {isCorrect && <Icon name="yes" />}
@@ -232,13 +240,14 @@ export function QuizView({
 
       {!focusMode && (
         <small className="mb-[18px]">
-          TestQuestions.pdf · p. {q.page} · {run.exam ? 'Simulacro' : 'Práctica'}
+          TestQuestions.pdf · p. {q.page} ·{' '}
+          {run.exam ? i18n.t('quiz.modeExam') : i18n.t('quiz.modePractice')}
         </small>
       )}
 
       {done && (
         <div ref={feedbackRef} id="feedback" className="mt-4 scroll-mt-3" aria-live="polite">
-          <SolutionCard question={q} choice={v} />
+          <SolutionCard question={q} choice={v} questionLang={questionLang} whyLang={whyLang} />
         </div>
       )}
 
@@ -250,7 +259,7 @@ export function QuizView({
             aria-keyshortcuts="ArrowLeft"
             onClick={onPrev}
           >
-            Anterior
+            {i18n.t('quiz.prev')}
           </button>
         )}
         {!done && (
@@ -261,12 +270,12 @@ export function QuizView({
                 ? 'text-blue bg-blue-soft dark:bg-[#233f69] dark:hover:bg-[#294875] shadow-[inset_0_0_0_2px_var(--blue)]'
                 : BTN_LIGHT
             }`}
-            title="Dejar en blanco (tecla 0)"
+            title={i18n.t('quiz.leaveBlankTitle')}
             aria-keyshortcuts="0"
             aria-pressed={v === -1}
             onClick={(e) => onAnswer(-1, e.detail === 0)}
           >
-            {v === -1 ? 'En blanco' : 'Dejar en blanco'}
+            {v === -1 ? i18n.t('quiz.blank') : i18n.t('quiz.leaveBlank')}
           </button>
         )}
         {(done || run.exam) && (
@@ -281,9 +290,9 @@ export function QuizView({
           >
             {run.i + 1 === run.list.length
               ? run.exam
-                ? 'Corregir'
-                : 'Ver resultado'
-              : 'Siguiente'}
+                ? i18n.t('quiz.grade')
+                : i18n.t('quiz.seeResult')
+              : i18n.t('quiz.next')}
           </button>
         )}
       </div>
