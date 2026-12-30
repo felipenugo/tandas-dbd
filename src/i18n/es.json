@@ -136,7 +136,7 @@
     "title": "Configuración",
     "buttonAria": "Configuración ({short} · {range})",
     "languageLabel": "Idioma",
-    "languageNote": "Traduce la interfaz. Preguntas y explicaciones mantienen su idioma original.",
+    "languageNote": "Traduce interfaz, preguntas y explicaciones (el banco original es en catalán).",
     "syllabusLabel": "Temario",
     "modeGroupAria": "Modo de temario",
     "allSub": "{range} · {count} preg.",
@@ -251,7 +251,7 @@
     "importAdded": "Intentos añadidos: {count}.",
     "importError": "No se ha podido leer esta copia. Usa un archivo exportado desde Tandas.",
     "methodSummary": "Fuentes y método",
-    "methodSource": "TestQuestions.pdf · FIB, 11/07/2026. Claves oficiales en pp. 75–76. Las explicaciones en castellano son propias, elaboradas con IA a partir de las transparencias numeradas. Comprueba los matices con la teoría.",
+    "methodSource": "TestQuestions.pdf · FIB, 11/07/2026 (original en catalán). Claves oficiales en pp. 75–76. Las traducciones y explicaciones son propias, elaboradas con IA a partir de las diapositivas de la asignatura y sin revisión del profesorado. Comprueba los matices con la teoría.",
     "methodBody": "La meta y el acierto global cuentan las preguntas de los temas activos en tu configuración ({range}). Repetir una pregunta no suma otra a la meta diaria. Un error o blanco reinicia la secuencia. Tras un acierto se programa el siguiente repaso en 1, 3, 7 y después 14 días. Los intentos anticipados no adelantan el intervalo. Una pregunta se considera retenida tras tres aciertos espaciados mientras siga al día. Puedes cambiar el temario en cualquier momento sin perder tu historial."
   },
   "quiz": {
@@ -309,7 +309,7 @@
     "creditsBankLead": "Preguntas y respuestas.",
     "creditsBankRest": ", 11 de julio de 2026, preguntas 251–521.",
     "creditsWhyLead": "Explicaciones.",
-    "creditsWhyBody": "Elaboradas con ayuda de IA a partir de las diapositivas de la asignatura, temas 6 a 12. Pueden contener errores y no han sido revisadas por el profesorado.",
+    "creditsWhyBody": "Traducciones y explicaciones elaboradas con ayuda de IA a partir de las diapositivas de la asignatura, temas 6 a 12. Pueden contener errores y no han sido revisadas por el profesorado.",
     "creditsThanksBefore": "Gracias a ",
     "creditsThanksAnd": " y ",
     "creditsThanksAfter": " por inspirar Tandas con "

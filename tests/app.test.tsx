@@ -1,7 +1,7 @@
 import { GlobalWindow } from 'happy-dom'
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import type { Attempt, Question } from '../src/types.ts'
+import type { Attempt, BankLocalePack, Question } from '../src/types.ts'
 
 // Set up happy-dom globals before importing @testing-library/react
 const happyWindow = new GlobalWindow({ url: 'http://127.0.0.1:8765/' })
@@ -68,6 +68,18 @@ const { App } = await import('../src/App.tsx')
 const bank = JSON.parse(
   readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')
 ) as Question[]
+
+const packs = {
+  ca: JSON.parse(
+    readFileSync(new URL('../data/bank/ca.json', import.meta.url), 'utf8')
+  ) as BankLocalePack,
+  es: JSON.parse(
+    readFileSync(new URL('../data/bank/es.json', import.meta.url), 'utf8')
+  ) as BankLocalePack,
+  en: JSON.parse(
+    readFileSync(new URL('../data/bank/en.json', import.meta.url), 'utf8')
+  ) as BankLocalePack
+}
 
 const realNow = Date.now
 
@@ -367,4 +379,70 @@ test('Language switcher translates the home chrome, persists tandas.lang, and re
   fireEvent.click(getByRole('radio', { name: 'Català' }))
   expect(getByText("Objectiu d'avui")).not.toBeNull()
   expect(document.documentElement.lang).toBe('ca')
+})
+
+test('Trilingual bank packs translate quiz content, lang attributes, subtitle, and Review search', () => {
+  const q251 = bank[0]!
+  const run = {
+    id: 'i18ntest',
+    list: [q251.id],
+    i: 0,
+    label: 'Tanda rápida',
+    exam: false,
+    answers: [q251.answer],
+    started: Date.now()
+  }
+  happyWindow.localStorage.setItem('tandas.dbd.2026.1', JSON.stringify({ log: [], pins: {}, run }))
+  happyWindow.location.hash = '#hoy'
+
+  const { container, getByRole } = render(<App questions={bank} initialPacks={packs} />)
+
+  // Default ES with pack: resume paused run from Hoy
+  fireEvent.click(getByRole('button', { name: /Continuar tanda rápida/i }))
+  expect(container.querySelector('h1')?.getAttribute('lang')).toBe('es')
+  expect(container.querySelector('h1')?.textContent).toBe(packs.es[String(q251.id)]!.question)
+  expect(container.querySelector('.reason p')?.getAttribute('lang')).toBe('es')
+  expect(container.querySelector('.reason p')?.textContent).toBe(q251.why)
+  expect(container.textContent).toContain('6.4 Actualización de vistas · #251')
+  expect(container.textContent).toContain('Verdadero')
+
+  // Switch to EN via Settings
+  act(() => {
+    happyWindow.location.hash = '#hoy'
+    happyWindow.dispatchEvent(new happyWindow.HashChangeEvent('hashchange'))
+  })
+  fireEvent.click(container.querySelector('.settings-btn')!)
+  fireEvent.click(getByRole('radio', { name: 'English' }))
+  fireEvent.click(getByRole('button', { name: 'Close' }))
+
+  fireEvent.click(getByRole('button', { name: /Resume tanda rápida/i }))
+  expect(container.querySelector('h1')?.getAttribute('lang')).toBe('en')
+  expect(container.querySelector('h1')?.textContent).toBe(packs.en[String(q251.id)]!.question)
+  expect(container.querySelector('.reason p')?.getAttribute('lang')).toBe('en')
+  expect(container.querySelector('.reason p')?.textContent).toBe(packs.en[String(q251.id)]!.why)
+  expect(container.textContent).toContain('6.4 View maintenance · #251')
+  expect(container.textContent).toContain('True')
+
+  // Review search works in EN and still matches original CA PDF text
+  act(() => {
+    happyWindow.location.hash = '#repaso'
+    happyWindow.dispatchEvent(new happyWindow.HashChangeEvent('hashchange'))
+  })
+  const search = container.querySelector('#find') as HTMLInputElement
+  fireEvent.change(search, { target: { value: 'materialized views' } })
+  expect(container.querySelectorAll('#review-list details').length).toBeGreaterThan(0)
+  fireEvent.change(search, { target: { value: 'vistes materialitzades' } })
+  expect(container.querySelectorAll('#review-list details').length).toBeGreaterThan(0)
+
+  // Switch to CA: original Catalan PDF question & options, Catalan explanation
+  fireEvent.click(container.querySelector('.settings-btn')!)
+  fireEvent.click(getByRole('radio', { name: 'Català' }))
+  fireEvent.click(getByRole('button', { name: 'Tanca' }))
+  fireEvent.click(getByRole('button', { name: 'Continua' }))
+  expect(container.querySelector('h1')?.getAttribute('lang')).toBe('ca')
+  expect(container.querySelector('h1')?.textContent).toBe(q251.question)
+  expect(container.querySelector('.reason p')?.getAttribute('lang')).toBe('ca')
+  expect(container.querySelector('.reason p')?.textContent).toBe(packs.ca[String(q251.id)]!.why)
+  expect(container.textContent).toContain('6.4 Actualització de vistes · #251')
+  expect(container.textContent).toContain('Cert')
 })

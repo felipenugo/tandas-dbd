@@ -136,7 +136,7 @@
     "title": "Configuració",
     "buttonAria": "Configuració ({short} · {range})",
     "languageLabel": "Idioma",
-    "languageNote": "Tradueix la interfície. Preguntes i explicacions mantenen l'idioma original.",
+    "languageNote": "Tradueix la interfície i les explicacions; les preguntes mantenen el català original del PDF.",
     "syllabusLabel": "Temari",
     "modeGroupAria": "Mode de temari",
     "allSub": "{range} · {count} preg.",
@@ -251,7 +251,7 @@
     "importAdded": "Intents afegits: {count}.",
     "importError": "No s'ha pogut llegir aquesta còpia. Fes servir un fitxer exportat des de Tandas.",
     "methodSummary": "Fonts i mètode",
-    "methodSource": "TestQuestions.pdf · FIB, 11/07/2026. Claus oficials a pp. 75–76. Les explicacions en castellà són pròpies, elaborades amb IA a partir de les transparències numerades. Comprova els matisos amb la teoria.",
+    "methodSource": "TestQuestions.pdf · FIB, 11/07/2026 (original en català). Claus oficials a pp. 75–76. Les traduccions i explicacions són pròpies, elaborades amb IA a partir de les diapositives de l'assignatura i sense revisió del professorat. Comprova els matisos amb la teoria.",
     "methodBody": "La meta i l'encert global compten les preguntes dels temes actius a la configuració ({range}). Repetir una pregunta no en suma una altra a la meta diària. Un error o blanc reinicia la seqüència. Després d'un encert es programa el següent repàs en 1, 3, 7 i després 14 dies. Els intents anticipats no avancen l'interval. Una pregunta es considera retinguda després de tres encerts espaiats mentre continuï al dia. Pots canviar el temari en qualsevol moment sense perdre l'historial."
   },
   "quiz": {
@@ -309,7 +309,7 @@
     "creditsBankLead": "Preguntes i respostes.",
     "creditsBankRest": ", 11 de juliol de 2026, preguntes 251–521.",
     "creditsWhyLead": "Explicacions.",
-    "creditsWhyBody": "Elaborades amb ajuda d'IA a partir de les diapositives de l'assignatura, temes 6 a 12. Poden contenir errors i no han estat revisades pel professorat.",
+    "creditsWhyBody": "Traduccions i explicacions elaborades amb ajuda d'IA a partir de les diapositives de l'assignatura, temes 6 a 12. Poden contenir errors i no han estat revisades pel professorat.",
     "creditsThanksBefore": "Gràcies a ",
     "creditsThanksAnd": " i ",
     "creditsThanksAfter": " per inspirar Tandas amb "

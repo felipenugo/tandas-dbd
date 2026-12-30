@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { sectionCode } from '../catalog/topics.ts'
 import { Icon } from '../components/Icons.tsx'
 import { FocusButton, ThemeButton } from '../components/Shell.tsx'
 import { SolutionCard } from '../components/SolutionBlock.tsx'
 import { BTN_ICON, BTN_LIGHT, BTN_PRIMARY, CONTAINER_NARROW } from '../components/ui.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import type { LangCode } from '../i18n/index.ts'
 import type { Question, QuizRun } from '../types.ts'
 import { letter } from '../utils/format.ts'
 
@@ -16,6 +18,8 @@ export function QuizView({
   focusNextSignal,
   isPinned,
   mainRef,
+  questionLang = 'ca',
+  whyLang = 'es',
   onPause,
   onToggleFocus,
   onToggleTheme,
@@ -32,6 +36,8 @@ export function QuizView({
   focusNextSignal: number
   isPinned: (q: Question) => boolean
   mainRef: React.RefObject<HTMLElement | null>
+  questionLang?: LangCode
+  whyLang?: LangCode
   onPause: () => void
   onToggleFocus: () => void
   onToggleTheme: () => void
@@ -174,11 +180,11 @@ export function QuizView({
 
       {!focusMode && (
         <small>
-          {q.section} · #{q.id}
+          {sectionCode(q)} {i18n.sectionTitle(sectionCode(q), q.section)} · #{q.id}
         </small>
       )}
       <h1
-        lang="ca"
+        lang={questionLang}
         className={`text-[clamp(1.32rem,3vw,1.74rem)] font-[740] tracking-[-0.02em] leading-[1.36] mb-5 text-pretty ${
           focusMode ? 'mt-[18px]' : 'mt-2.5'
         }`}
@@ -222,7 +228,7 @@ export function QuizView({
               >
                 {letter(i)}
               </span>
-              <b lang="ca" className="flex-1 min-w-0 font-[580]">
+              <b lang={questionLang} className="flex-1 min-w-0 font-[580]">
                 {o}
               </b>
               {isCorrect && <Icon name="yes" />}
@@ -241,7 +247,7 @@ export function QuizView({
 
       {done && (
         <div ref={feedbackRef} id="feedback" className="mt-4 scroll-mt-3" aria-live="polite">
-          <SolutionCard question={q} choice={v} />
+          <SolutionCard question={q} choice={v} questionLang={questionLang} whyLang={whyLang} />
         </div>
       )}
 

@@ -4,6 +4,7 @@ import { ReasonBlock, SourceLine } from '../components/SolutionBlock.tsx'
 import { BTN_HOVER, BTN_LIGHT, SUBHEAD } from '../components/ui.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { isRetryMissesLabel } from '../i18n/index.ts'
+import type { LangCode } from '../i18n/index.ts'
 import { validPlan } from '../state/storage.ts'
 import type { Question, QuizPlan, QuizRun, SectionInfo } from '../types.ts'
 import { day, letter } from '../utils/format.ts'
@@ -13,12 +14,16 @@ function RecapCard({
   answer,
   pinned,
   hidden,
+  questionLang,
+  whyLang,
   onTogglePin
 }: {
   question: Question
   answer: number
   pinned: boolean
   hidden: boolean
+  questionLang: LangCode
+  whyLang: LangCode
   onTogglePin: (qid: number) => void
 }) {
   const i18n = useI18n()
@@ -42,7 +47,7 @@ function RecapCard({
               : i18n.t('recap.statusMiss')}{' '}
           · p. {question.page}
         </small>
-        <span lang="ca">{question.question}</span>
+        <span lang={questionLang}>{question.question}</span>
       </summary>
       {question.options.map((o, j) => {
         const right = j === question.answer
@@ -68,7 +73,7 @@ function RecapCard({
             <b>{letter(j)}.</b>
             <span className="flex-1 min-w-0">
               {label && <small className="font-[780] text-inherit mb-[3px]">{label}</small>}
-              <span lang="ca">{o}</span>
+              <span lang={questionLang}>{o}</span>
             </span>
             {right ? <Icon name="yes" /> : chosen ? <Icon name="close" /> : null}
           </p>
@@ -77,7 +82,7 @@ function RecapCard({
       <div className="mt-3">
         <SourceLine question={question} />
       </div>
-      <ReasonBlock question={question} />
+      <ReasonBlock question={question} whyLang={whyLang} />
       <button type="button" className={BTN_LIGHT} onClick={() => onTogglePin(question.id)}>
         {pinned ? i18n.t('common.pinRemove') : i18n.t('common.pinSaveLong')}
       </button>
@@ -91,6 +96,8 @@ export function RecapView({
   sections,
   totalQuestions,
   isPinned,
+  questionLang = 'ca',
+  whyLang = 'es',
   onTogglePin,
   onRedoMisses,
   onStartMock,
@@ -104,6 +111,8 @@ export function RecapView({
   sections: ReadonlyMap<string, SectionInfo>
   totalQuestions: number
   isPinned: (q: Question) => boolean
+  questionLang?: LangCode
+  whyLang?: LangCode
   onTogglePin: (qid: number) => void
   onRedoMisses: () => void
   onStartMock: (n: number) => void
@@ -253,6 +262,8 @@ export function RecapView({
             answer={ans}
             pinned={isPinned(q)}
             hidden={errorsOnly && hit}
+            questionLang={questionLang}
+            whyLang={whyLang}
             onTogglePin={onTogglePin}
           />
         )

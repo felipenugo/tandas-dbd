@@ -42,6 +42,7 @@ import {
 } from './state/storage.ts'
 import type { StorageNoticeCode } from './state/storage.ts'
 import type {
+  BankLocalePack,
   Question,
   QuizPlan,
   QuizRun,
@@ -51,6 +52,8 @@ import type {
   ViewName
 } from './types.ts'
 import { day, id, mix, normalize } from './utils/format.ts'
+import { applyBankPack, buildLocalizedSearchIndex } from './i18n/bank.ts'
+import type { LangCode } from './i18n/index.ts'
 import { I18nProvider, useI18n } from './i18n/I18nProvider.tsx'
 import { ExamView } from './views/ExamView.tsx'
 import { HomeView } from './views/HomeView.tsx'
@@ -69,29 +72,77 @@ interface BeginOptions {
   chapter?: number | null
 }
 
-export function App({ questions }: { questions: readonly Question[] }) {
+export function App({
+  questions,
+  initialPacks,
+  loadBankPack
+}: {
+  questions: readonly Question[]
+  initialPacks?: Partial<Record<LangCode, BankLocalePack>>
+  loadBankPack?: (lang: LangCode) => Promise<BankLocalePack | null>
+}) {
   return (
     <I18nProvider>
-      <AppShell questions={questions} />
+      <AppShell questions={questions} initialPacks={initialPacks} loadBankPack={loadBankPack} />
     </I18nProvider>
   )
 }
 
-function AppShell({ questions }: { questions: readonly Question[] }) {
+function AppShell({
+  questions,
+  initialPacks,
+  loadBankPack
+}: {
+  questions: readonly Question[]
+  initialPacks?: Partial<Record<LangCode, BankLocalePack>>
+  loadBankPack?: (lang: LangCode) => Promise<BankLocalePack | null>
+}) {
   const i18n = useI18n()
-  const { Q, availableChapters, hasP1, sections, chapterQuestions, chapters, searchIndex } =
-    useMemo(() => buildCatalog(questions), [questions])
+  const lang = i18n.lang()
+  const [packs, setPacks] = useState<Partial<Record<LangCode, BankLocalePack>>>(
+    () => initialPacks ?? {}
+  )
+  const loadSeqRef = useRef<number>(0)
+
+  useEffect(() => {
+    if (packs[lang] || !loadBankPack) return
+    const seq = ++loadSeqRef.current
+    void loadBankPack(lang).then((pack) => {
+      if (!pack || seq !== loadSeqRef.current) return
+      setPacks((prev) => (prev[lang] ? prev : { ...prev, [lang]: pack }))
+    })
+  }, [lang, packs, loadBankPack])
+
+  const activePack = packs[lang]
+  const questionLang: LangCode = activePack ? lang : 'ca'
+  const whyLang: LangCode = activePack ? lang : 'es'
+
+  const baseCatalog = useMemo(() => buildCatalog(questions), [questions])
+  const localizedQuestions = useMemo(
+    () => applyBankPack(questions, activePack),
+    [questions, activePack]
+  )
+  const { Q, availableChapters, hasP1, sections, chapterQuestions, chapters } = useMemo(
+    () => buildCatalog(localizedQuestions),
+    [localizedQuestions]
+  )
+  const searchIndex = useMemo(
+    () => buildLocalizedSearchIndex(localizedQuestions, questions, i18n),
+    [localizedQuestions, questions, i18n]
+  )
 
   const [dark, setDark] = useState<boolean>(readInitialDark)
   const [focusMode, setFocusMode] = useState<boolean>(readInitialFocus)
-  const [scope, setScope] = useState<ScopeConfig>(() => loadStoredScope(availableChapters, hasP1))
+  const [scope, setScope] = useState<ScopeConfig>(() =>
+    loadStoredScope(baseCatalog.availableChapters, baseCatalog.hasP1)
+  )
   const [qty, setQty] = useState<number>(readInitialQty)
 
   const initialLoaded = useMemo(() => {
     const nextDb: StoredDb = { log: [], pins: {}, run: null }
-    const msg = loadDbFromStorage(nextDb, Q, sections, questions.length)
+    const msg = loadDbFromStorage(nextDb, baseCatalog.Q, baseCatalog.sections, questions.length)
     return { db: nextDb, msg }
-  }, [Q, sections, questions.length])
+  }, [baseCatalog, questions.length])
 
   const [db, setDb] = useState<StoredDb>(initialLoaded.db)
   const [notice, setNotice] = useState<StorageNoticeCode>(initialLoaded.msg)
@@ -122,8 +173,8 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
 
   const activePool = useMemo(() => {
     const set = new Set(activeChapters)
-    return questions.filter((q) => set.has(q.chapter))
-  }, [questions, activeChapters])
+    return localizedQuestions.filter((q) => set.has(q.chapter))
+  }, [localizedQuestions, activeChapters])
 
   const goal = Math.min(30, activePool.length)
   const info = useMemo(
@@ -132,8 +183,8 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
   )
 
   const { map, daily } = useMemo(
-    () => computeProgress(questions, Q, db.log, activeChapters, currentDay),
-    [questions, Q, db.log, activeChapters, currentDay]
+    () => computeProgress(localizedQuestions, Q, db.log, activeChapters, currentDay),
+    [localizedQuestions, Q, db.log, activeChapters, currentDay]
   )
 
   const due = useCallback((q: Question) => isDue(q, map, currentDay), [map, currentDay])
@@ -496,6 +547,8 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
             focusNextSignal={focusNextSignal}
             isPinned={pinned}
             mainRef={mainRef}
+            questionLang={questionLang}
+            whyLang={whyLang}
             onPause={() => navigate('home')}
             onToggleFocus={toggleFocus}
             onToggleTheme={toggleTheme}
@@ -567,7 +620,7 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
 
             {effectiveView === 'errors' && (
               <ReviewView
-                data={questions}
+                data={localizedQuestions}
                 pool={activePool}
                 filter={filter}
                 query={query}
@@ -577,6 +630,8 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
                 countFor={(f) => itemsOf(f).length}
                 isSeen={seen}
                 isPinned={pinned}
+                questionLang={questionLang}
+                whyLang={whyLang}
                 onQueryChange={setQuery}
                 onFilterChange={(f) => {
                   setQuery('')
@@ -643,8 +698,10 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
                 run={db.last}
                 Q={Q}
                 sections={sections}
-                totalQuestions={questions.length}
+                totalQuestions={localizedQuestions.length}
                 isPinned={pinned}
+                questionLang={questionLang}
+                whyLang={whyLang}
                 onTogglePin={handleTogglePin}
                 onRedoMisses={() => {
                   if (!db.last) return
@@ -695,7 +752,7 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
 
       {builderState && (
         <BuilderDialog
-          data={questions}
+          data={localizedQuestions}
           chapters={chapters}
           chapterQuestions={chapterQuestions}
           sections={sections}
@@ -710,7 +767,7 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
 
       {__TANDAS_DEV__ && (
         <DevTools
-          allQuestions={questions}
+          allQuestions={localizedQuestions}
           activePool={activePool}
           db={db}
           dailyCount={daily.size}

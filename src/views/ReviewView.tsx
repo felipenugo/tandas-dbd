@@ -14,6 +14,7 @@ import {
   SEGMENTS_WRAP
 } from '../components/ui.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import type { LangCode } from '../i18n/index.ts'
 import { getEntry } from '../state/progress.ts'
 import type { ProgressMap, Question, ReviewFilter } from '../types.ts'
 
@@ -30,6 +31,8 @@ export function ReviewView({
   countFor,
   isSeen,
   isPinned,
+  questionLang = 'ca',
+  whyLang = 'es',
   onQueryChange,
   onFilterChange,
   onRetryItems,
@@ -47,6 +50,8 @@ export function ReviewView({
   countFor: (f: ReviewFilter) => number
   isSeen: (q: Question) => boolean
   isPinned: (q: Question) => boolean
+  questionLang?: LangCode
+  whyLang?: LangCode
   onQueryChange: (val: string) => void
   onFilterChange: (f: ReviewFilter) => void
   onRetryItems: () => void
@@ -201,10 +206,16 @@ export function ReviewView({
                   {section}
                   {pinned ? ` · ${i18n.t('review.pinnedTag')}` : ''}
                 </small>
-                <span lang="ca">{q.question}</span>
+                <span lang={questionLang}>{q.question}</span>
               </summary>
               {seenQ ? (
-                <SolutionCard question={q} choice={v} review />
+                <SolutionCard
+                  question={q}
+                  choice={v}
+                  review
+                  questionLang={questionLang}
+                  whyLang={whyLang}
+                />
               ) : (
                 <p>{i18n.t('review.unanswered')}</p>
               )}

@@ -136,7 +136,7 @@
     "title": "Settings",
     "buttonAria": "Settings ({short} · {range})",
     "languageLabel": "Language",
-    "languageNote": "Translates the UI. Questions and explanations stay in their original language.",
+    "languageNote": "Translates the UI, questions, and explanations (the official exam bank is in Catalan).",
     "syllabusLabel": "Syllabus",
     "modeGroupAria": "Syllabus mode",
     "allSub": "{range} · {count} q.",
@@ -251,7 +251,7 @@
     "importAdded": "Attempts added: {count}.",
     "importError": "Could not read this backup. Use a file exported from Tandas.",
     "methodSummary": "Sources and method",
-    "methodSource": "TestQuestions.pdf · FIB, 11/07/2026. Official answer keys on pp. 75–76. Explanations in Spanish are AI-assisted notes grounded in the numbered slides. Double-check nuances against course materials.",
+    "methodSource": "TestQuestions.pdf · FIB, 11/07/2026 (original in Catalan). Official answer keys on pp. 75–76. Translations and explanations are AI-assisted notes grounded in the course slides and have not been reviewed by the teaching staff. Double-check nuances against course materials.",
     "methodBody": "The daily target and global accuracy count only active syllabus topics ({range}). Repeating a question does not add another to today's target. A wrong or blank answer resets its streak. Correct answers schedule the next review in 1, 3, 7, then 14 days. Early attempts do not advance the interval. A question counts as retained after three spaced correct answers while still up to date. You can switch the active syllabus anytime without losing history."
   },
   "quiz": {
@@ -309,7 +309,7 @@
     "creditsBankLead": "Questions and answers.",
     "creditsBankRest": ", 11 July 2026, questions 251–521.",
     "creditsWhyLead": "Explanations.",
-    "creditsWhyBody": "Written with AI from the course slides, chapters 6 to 12. They may contain errors and have not been reviewed by the teaching staff.",
+    "creditsWhyBody": "Translations and explanations written with AI from the course slides, chapters 6 to 12. They may contain errors and have not been reviewed by the teaching staff.",
     "creditsThanksBefore": "Thanks to ",
     "creditsThanksAnd": " and ",
     "creditsThanksAfter": " for inspiring Tandas with "
