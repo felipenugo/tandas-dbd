@@ -290,6 +290,19 @@
     "statusBlank": "En blanco",
     "statusMiss": "Error"
   },
+  "easter": {
+    "inspectAria": "Inspeccionar sobrecarga EXPLAIN ANALYZE",
+    "subtitle": "El optimizador estima 10/10 — dale un respiro al disco.",
+    "commit": "COMMIT y seguir",
+    "committing": "COMMIT",
+    "committed": "Transacción confirmada · Estado legendario activo",
+    "share": "Compartir",
+    "sharing": "Generando...",
+    "shared": "Imagen lista",
+    "skipHint": "Pulsa para saltar",
+    "viewExplain": "Ver EXPLAIN",
+    "backToCard": "Volver a tarjeta"
+  },
   "footer": {
     "brand": "Tandas DBD · UPC FIB",
     "creditsSummary": "Fuentes y créditos",

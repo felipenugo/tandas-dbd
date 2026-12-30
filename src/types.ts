@@ -130,7 +130,7 @@ export interface Totals {
   total: number
 }
 
-export type LoadStage = 'normal' | 'goal'
+export type LoadStage = 'normal' | 'goal' | 'overload' | 'critical' | 'legend'
 
 export type IconKey =
   | 'download'
@@ -145,6 +145,7 @@ export type IconKey =
   | 'test'
   | 'play'
   | 'loop'
+  | 'share'
 
 export type StampKind = 'wrong' | 'due' | 'pins' | 'all' | 'search'
 

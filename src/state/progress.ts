@@ -113,6 +113,25 @@ export function buildQueue(
     .slice(0, n)
 }
 
+export function countDaily(
+  log: readonly Attempt[],
+  Q: Record<number, Question>,
+  activeChapterList: readonly number[],
+  nowDay = day(Date.now())
+): number {
+  const activeSet = new Set(activeChapterList)
+  const seen = new Set<number>()
+  for (const a of log) {
+    const q = Q[a.q]
+    if (q && activeSet.has(q.chapter) && day(a.t) === nowDay) seen.add(q.id)
+  }
+  return seen.size
+}
+
 export function loadStage(count: number, goal = 30): LoadStage {
-  return count >= goal ? 'goal' : 'normal'
+  if (count >= 100) return 'legend'
+  if (count >= 75) return 'critical'
+  if (count >= 50) return 'overload'
+  if (count >= goal) return 'goal'
+  return 'normal'
 }

@@ -3,6 +3,7 @@ import { buildCatalog } from './catalog/topics.ts'
 import { BuilderDialog } from './components/BuilderDialog.tsx'
 import type { BuilderStartOptions } from './components/BuilderDialog.tsx'
 import { DevTools } from './components/DevTools.tsx'
+import { EasterEggDialog, maybeTriggerEasterEgg } from './components/EasterEggDialog.tsx'
 import { SettingsDialog } from './components/SettingsDialog.tsx'
 import { Footer, Header, PausedBanner } from './components/Shell.tsx'
 import { CONTAINER_NARROW, CONTAINER_WIDE } from './components/ui.ts'
@@ -20,6 +21,7 @@ import {
 import {
   buildQueue,
   computeProgress,
+  countDaily,
   isDue,
   isSeen,
   isWrong,
@@ -137,6 +139,7 @@ function AppShell({
     loadStoredScope(baseCatalog.availableChapters, baseCatalog.hasP1)
   )
   const [qty, setQty] = useState<number>(readInitialQty)
+  const [easterOpen, setEasterOpen] = useState(false)
 
   const initialLoaded = useMemo(() => {
     const nextDb: StoredDb = { log: [], pins: {}, run: null }
@@ -322,8 +325,12 @@ function AppShell({
       setView(dest)
       if (push && dest !== 'quiz') syncHash(dest, filter)
       window.scrollTo(0, 0)
+      if (view === 'quiz' && dest !== 'quiz') {
+        const currentDaily = countDaily(dbRef.current.log, Q, activeChapters, currentDay)
+        if (maybeTriggerEasterEgg(currentDaily, currentDay)) setEasterOpen(true)
+      }
     },
-    [filter]
+    [Q, activeChapters, currentDay, filter, view]
   )
 
   const toggleTheme = useCallback(() => {
@@ -442,6 +449,8 @@ function AppShell({
           setView('result')
           syncHash('result', filter, true)
           window.scrollTo(0, 0)
+          const nextDaily = countDaily(nextLog, Q, activeChapters, currentDay)
+          if (maybeTriggerEasterEgg(nextDaily, currentDay)) setEasterOpen(true)
           return
         }
       }
@@ -450,7 +459,7 @@ function AppShell({
       setDirection(step === 1 ? 'forward' : 'backward')
       window.scrollTo(0, 0)
     },
-    [commitDb, filter]
+    [Q, activeChapters, commitDb, currentDay, filter]
   )
 
   const handleTogglePin = useCallback(
@@ -489,7 +498,7 @@ function AppShell({
   const quizDone = Boolean(db.run && !db.run.exam && currentAnswer !== undefined)
 
   useQuizShortcuts({
-    active: isQuiz && !settingsOpen && !builderState,
+    active: isQuiz && !settingsOpen && !builderState && !easterOpen,
     optionCount: currentQ?.options.length ?? 0,
     done: quizDone,
     canPrev: Boolean(db.run?.exam && db.run.i > 0),
@@ -608,6 +617,7 @@ function AppShell({
                 onCancelRun={handleCancelRun}
                 onCustomize={(ch) => setBuilderState({ chapter: ch ?? null, previous: db.plan })}
                 onOpenSettings={() => setSettingsOpen(true)}
+                onOpenEaster={() => setEasterOpen(true)}
                 onOpenFilter={(f) => {
                   setQuery('')
                   setFilter(f)
@@ -747,6 +757,16 @@ function AppShell({
             saveStoredScope(next)
           }}
           onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {easterOpen && (
+        <EasterEggDialog
+          daily={daily}
+          map={map}
+          goal={goal}
+          dark={dark}
+          onClose={() => setEasterOpen(false)}
         />
       )}
 

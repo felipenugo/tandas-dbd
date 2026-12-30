@@ -103,7 +103,7 @@ afterEach(() => {
   Date.now = realNow
 })
 
-test('Home renders Topic 6 normally (no Extra) and MVP has no overload/easter egg at 105 answers', () => {
+test('Home renders Topic 6 normally (no Extra) and triggers Brasa 100+ EXPLAIN ANALYZE easter egg', () => {
   const now = Date.now()
   const log: Attempt[] = bank.slice(0, 105).map((q, i) => ({
     id: `run01-${q.id}`,
@@ -122,12 +122,47 @@ test('Home renders Topic 6 normally (no Extra) and MVP has no overload/easter eg
   expect(container.textContent).toContain('Vistas materializadas')
   expect(container.textContent).not.toContain('Extra')
   expect(container.textContent).toContain('105 / 30')
-  expect(container.querySelector('.stack--goal')).not.toBeNull()
-  expect(container.querySelector('.stack--overload')).toBeNull()
-  expect(container.querySelector('.stack--critical')).toBeNull()
-  expect(container.querySelector('.stack--legend')).toBeNull()
-  expect(container.querySelector('[data-a="easter-egg"]')).toBeNull()
+  expect(container.querySelector('.stack--legend')).not.toBeNull()
+  expect(container.querySelector('[data-a="easter-egg"]')).not.toBeNull()
   expect(container.querySelector('.dev-fab')).toBeNull()
+  expect(container.querySelector('dialog[open]')).toBeNull()
+
+  fireEvent.click(container.querySelector('[data-a="easter-egg"]')!)
+  const opened = container.querySelector('dialog[open]')
+  expect(opened?.textContent).toContain('EXPLAIN (ANALYZE, BUFFERS)')
+  const term = opened!.querySelector('[role="button"]')!
+  fireEvent.click(term)
+  expect(opened?.textContent).toContain('105')
+  expect(opened?.textContent).toContain('Compartir')
+  expect(opened?.textContent).toContain('COMMIT y seguir')
+  const viewLogBtn = [...opened!.querySelectorAll('button')].find((b) =>
+    b.textContent?.includes('Ver EXPLAIN')
+  )!
+  expect(viewLogBtn).not.toBeUndefined()
+  fireEvent.click(viewLogBtn)
+  expect(opened?.textContent).toContain('actual rows=105')
+  expect(opened?.textContent).toContain('Execution Time: 0.00 ms (pinned in RAM)')
+  expect(opened?.textContent).toContain('Volver a tarjeta')
+  fireEvent.click(opened!.querySelector('button[aria-label="Cerrar"]')!)
+  expect(container.querySelector('dialog[open]')).toBeNull()
+
+  const start = [...container.querySelectorAll('button')].find((b) =>
+    b.textContent?.includes('Practicar 5 más')
+  )
+  fireEvent.click(start!)
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(happyWindow.localStorage.getItem('tandas.easter.day')).not.toBeNull()
+  expect(container.querySelector('dialog[open]')?.textContent).toContain(
+    'EXPLAIN (ANALYZE, BUFFERS)'
+  )
+  fireEvent.click(container.querySelector('dialog[open] button[aria-label="Cerrar"]')!)
+
+  const resume = [...container.querySelectorAll('button')].find((b) =>
+    b.textContent?.includes('Continuar')
+  )
+  fireEvent.click(resume!)
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(container.querySelector('dialog[open]')).toBeNull()
 })
 
 test('Syllabus settings filters Parcial 2 (7-12, 249 q.) and preserves progress', () => {
@@ -446,4 +481,76 @@ test('Trilingual bank packs translate quiz content, lang attributes, subtitle, a
   expect(container.querySelector('.reason p')?.textContent).toBe(packs.ca[String(q251.id)]!.why)
   expect(container.textContent).toContain('6.4 Actualització de vistes · #251')
   expect(container.textContent).toContain('Cert')
+})
+
+test('Finishing a Mock exam or Practice run that crosses 100 daily questions opens the EXPLAIN modal once', () => {
+  const now = Date.now()
+  // Case 1: Practice run crossing 98 -> 103
+  const practiceLog: Attempt[] = bank.slice(0, 98).map((q, i) => ({
+    id: `prac0-${q.id}`,
+    q: q.id,
+    v: q.answer,
+    t: now - (98 - i) * 1000,
+    run: 'prac0',
+    exam: false
+  }))
+  happyWindow.localStorage.setItem(
+    'tandas.dbd.2026.1',
+    JSON.stringify({ log: practiceLog, pins: {}, run: null })
+  )
+  happyWindow.location.hash = '#hoy'
+
+  const first = render(<App questions={bank} />)
+  const startPractice = [...first.container.querySelectorAll('button')].find((b) =>
+    b.textContent?.includes('Practicar 5 más')
+  )!
+  fireEvent.click(startPractice)
+  for (let i = 0; i < 5; i++) {
+    fireEvent.click(first.container.querySelector('[data-option="0"]')!)
+    const advBtn = [...first.container.querySelectorAll('button')].find((b) =>
+      /Siguiente|Ver resultado/.test(b.textContent ?? '')
+    )!
+    fireEvent.click(advBtn)
+  }
+  expect(first.container.querySelector('dialog[open]')?.textContent).toContain(
+    'EXPLAIN (ANALYZE, BUFFERS)'
+  )
+  first.unmount()
+
+  // Case 2: Mock exam (Simulacro) crossing 95 -> 105 (exam logs all answers on submit)
+  happyWindow.localStorage.clear()
+  happyWindow.localStorage.setItem('tandas.lang', 'es')
+  const examSeedLog: Attempt[] = bank.slice(0, 95).map((q, i) => ({
+    id: `exam0-${q.id}`,
+    q: q.id,
+    v: q.answer,
+    t: now - (95 - i) * 1000,
+    run: 'exam0',
+    exam: false
+  }))
+  happyWindow.localStorage.setItem(
+    'tandas.dbd.2026.1',
+    JSON.stringify({ log: examSeedLog, pins: {}, run: null })
+  )
+  happyWindow.location.hash = '#simulacro'
+
+  const second = render(<App questions={bank} />)
+  const qty10 = [...second.container.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === '10'
+  )
+  if (qty10) fireEvent.click(qty10)
+  const startExam = [...second.container.querySelectorAll('button')].find((b) =>
+    /Empezar 10 preguntas/.test(b.textContent ?? '')
+  )!
+  fireEvent.click(startExam)
+  for (let i = 0; i < 10; i++) {
+    fireEvent.click(second.container.querySelector('[data-option="0"]')!)
+    const advBtn = [...second.container.querySelectorAll('button')].find((b) =>
+      /Siguiente|Corregir/.test(b.textContent ?? '')
+    )!
+    fireEvent.click(advBtn)
+  }
+  expect(second.container.querySelector('dialog[open]')?.textContent).toContain(
+    'EXPLAIN (ANALYZE, BUFFERS)'
+  )
 })

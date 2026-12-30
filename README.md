@@ -82,6 +82,7 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |-- components/
 |   |   |-- BuilderDialog.tsx
 |   |   |-- DevTools.tsx      # dev-only (__TANDAS_DEV__), tree-shaken in prod
+|   |   |-- EasterEggDialog.tsx
 |   |   |-- Icons.tsx
 |   |   |-- ModalDialog.tsx
 |   |   |-- SettingsDialog.tsx
@@ -96,7 +97,8 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |   |-- ReviewView.tsx
 |   |   `-- StatsView.tsx
 |   `-- utils/
-|       `-- format.ts
+|       |-- format.ts
+|       `-- shareCard.ts
 |-- data/
 |   |-- questions.json
 |   `-- bank/
@@ -111,7 +113,8 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |-- tests/
 |   |-- app.test.tsx
 |   |-- bank.test.ts
-|   `-- core.test.ts
+|   |-- core.test.ts
+|   `-- i18n.test.ts
 `-- README.md
 ```
 
