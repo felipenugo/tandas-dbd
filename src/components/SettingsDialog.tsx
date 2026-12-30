@@ -151,13 +151,13 @@ export function SettingsDialog({
       onClose={onClose}
     >
       <div className="pick-scroll min-h-0 flex-[0_1_auto] overflow-y-auto overscroll-contain [scrollbar-width:thin] px-(--gutter) py-3.5">
-        <div className="flex items-center justify-between gap-3 flex-wrap mb-4 pb-3.5 border-b border-line">
-          <div>
-            <b className="block text-[0.94rem]">{i18n.t('settings.languageLabel')}</b>
+        <div className="mb-4 pb-3.5 border-b border-line">
+          <div className="flex items-baseline justify-between gap-2 flex-wrap mb-2">
+            <b className="text-[0.92rem] font-[720] text-ink">{i18n.t('settings.languageLabel')}</b>
             <small className="text-muted text-[0.8rem]">{i18n.t('settings.languageNote')}</small>
           </div>
           <div
-            className="flex gap-1 p-1 rounded-[12px] bg-surface-2"
+            className="grid grid-cols-3 gap-1 p-1 rounded-[12px] bg-surface-2"
             role="radiogroup"
             aria-label={i18n.t('settings.languageLabel')}
           >
@@ -183,7 +183,9 @@ export function SettingsDialog({
             })}
           </div>
         </div>
-        <div className="mb-2 text-[0.92rem] font-[720]">{i18n.t('settings.syllabusLabel')}</div>
+        <b className="block mb-2 text-[0.92rem] font-[720] text-ink">
+          {i18n.t('settings.syllabusLabel')}
+        </b>
         <div
           className={`grid gap-2.5 max-[480px]:grid-cols-1 ${
             modes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
