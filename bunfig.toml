@@ -1,0 +1,10 @@
+[lint]
+
+[lint.rules]
+# Keep repo-appropriate defaults; enable typeAware once src/ migrates to TypeScript.
+
+[fmt]
+printWidth = 100
+semi = false
+singleQuote = true
+trailingComma = "none"

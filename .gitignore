@@ -1,7 +1,7 @@
 bank.js
-*.json
 Tandas_DBD.html
 *.pdf
 *.mp3
-!data/questions.json
 node_modules/
+dist/
+tandas-dbd-*.json
