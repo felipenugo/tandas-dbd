@@ -133,8 +133,8 @@
     "topicDesc": "Preguntes vistes d'aquest tema. Personalitza la tanda."
   },
   "settings": {
-    "title": "Configuració del temari",
-    "buttonAria": "Configuració del temari ({short} · {range})",
+    "title": "Configuració",
+    "buttonAria": "Configuració ({short} · {range})",
     "languageLabel": "Idioma",
     "languageNote": "Tradueix la interfície. Preguntes i explicacions mantenen l'idioma original.",
     "syllabusLabel": "Temari",
@@ -174,7 +174,6 @@
     "sizeAll": "Totes",
     "otherPlaceholder": "Altra",
     "otherAria": "Altra quantitat",
-    "goEmpty": "Tria almenys un subtema",
     "goSelectPrompt": "Selecciona un tema o subtema",
     "goInvalid": "Revisa la quantitat",
     "goStart": "Comença {questions}",
@@ -264,7 +263,7 @@
     "prev": "Anterior",
     "next": "Següent",
     "grade": "Corregeix",
-    "seeResult": "Veure resultat",
+    "seeResult": "Mostra el resultat",
     "modeExam": "Simulacre",
     "modePractice": "Pràctica",
     "sourceKey": "Clau oficial · TestQuestions.pdf · p. {page}",
@@ -301,10 +300,6 @@
   "footer": {
     "brand": "Tandas DBD · UPC FIB",
     "creditsSummary": "Fonts i crèdits",
-    "creditsIntro": "Eina d'estudi independent per a <a href=\"https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/pla-destudis/assignatures/DBD\" target=\"_blank\" rel=\"noopener noreferrer\" lang=\"ca\">Disseny de Bases de Dades</a> de la Facultat d’Informàtica de Barcelona (FIB), Universitat Politècnica de Catalunya (UPC).",
-    "creditsBank": "<strong>Preguntes i respostes.</strong> <cite lang=\"ca\">Preguntes test. Disseny de Bases de Dades (DBD)</cite>, 11 de juliol de 2026, preguntes 251–521.",
-    "creditsWhy": "<strong>Explicacions.</strong> Elaborades amb ajuda d'IA a partir de les diapositives de l'assignatura, temes 6 a 12. Poden contenir errors i no han estat revisades pel professorat.",
-    "creditsThanks": "Gràcies a <a href=\"https://github.com/HugoNienhausen/Aprueba-DBD\" target=\"_blank\" rel=\"noopener noreferrer\">Hugo Nienhausen</a> i <a href=\"https://github.com/joelng25/Aprueba-DBD\" target=\"_blank\" rel=\"noopener noreferrer\">Joel Novio</a> per inspirar Tandas amb <a href=\"https://aprueba-dbd-nine.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">ApruebaDBD</a>.",
     "author": "Per Felipe Núñez",
     "githubAria": "GitHub de Felipe Núñez",
     "linkedinAria": "LinkedIn de Felipe Núñez",
@@ -317,7 +312,7 @@
     "creditsWhyBody": "Elaborades amb ajuda d'IA a partir de les diapositives de l'assignatura, temes 6 a 12. Poden contenir errors i no han estat revisades pel professorat.",
     "creditsThanksBefore": "Gràcies a ",
     "creditsThanksAnd": " i ",
-    "creditsThanksAfter": " per inspirar Tandes amb "
+    "creditsThanksAfter": " per inspirar Tandas amb "
   },
   "plurals": {
     "correct": {

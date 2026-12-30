@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+import { createI18n, isRetryMissesLabel } from '../src/i18n/index.ts'
 import type { I18nDict, LangCode } from '../src/i18n/index.ts'
 
 const load = (lang: LangCode): I18nDict =>
@@ -56,10 +57,30 @@ test('All i18n values are non-empty strings with matching placeholders', () => {
   }
 })
 
-test('Locales stay valid and credits cite the course slides', () => {
+test('Locales stay valid, credits stay neutral, and sectionTitle handles dotted codes', () => {
   expect(dicts.es.locale).toBe('es-ES')
   expect(dicts.ca.locale).toBe('ca-ES')
   expect(dicts.en.locale).toBe('en-GB')
   expect(dicts.es.footer.creditsWhyBody).toContain('diapositivas de la asignatura')
-  expect(dicts.es.footer.creditsWhyBody).not.toContain('Abelló')
+
+  for (const lang of ['es', 'ca', 'en'] as const) {
+    const joined = Object.values(flat[lang]).join('\n')
+    expect(joined).not.toMatch(/Abell[oó]|Gamazo|Alberto/i)
+    expect(joined).not.toContain('Tandes')
+    expect(isRetryMissesLabel(dicts[lang].labels.retryMisses)).toBe(true)
+  }
+
+  expect(createI18n('es').sectionTitle('6.4')).toBe('Actualización de vistas')
+  expect(createI18n('ca').sectionTitle('6.4')).toBe('Actualització de vistes')
+  expect(createI18n('en').sectionTitle('6.4')).toBe('View maintenance')
+  expect(createI18n('es').sectionTitle('12.5')).toBe(
+    'Arquitecturas alternativas del gestor de transacciones'
+  )
+  expect(createI18n('ca').sectionTitle('12.5')).toBe(
+    'Arquitectures alternatives del gestor de transaccions'
+  )
+  expect(createI18n('en').sectionTitle('12.5')).toBe(
+    'Alternative transaction manager architectures'
+  )
+  expect(createI18n('en').sectionTitle('99.9', 'Fallback')).toBe('Fallback')
 })

@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { createI18n, detectLang } from './index.ts'
 import type { I18nController, LangCode } from './index.ts'
 
@@ -8,7 +8,6 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<LangCode>(() => detectLang())
   const i18n = useMemo(() => {
     const controller = createI18n(lang)
-    controller.syncDocLang()
     return {
       ...controller,
       setLanguage(next: LangCode) {
@@ -18,6 +17,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, [lang])
+
+  useEffect(() => {
+    i18n.syncDocLang()
+  }, [i18n])
 
   return <I18nContext.Provider value={i18n}>{children}</I18nContext.Provider>
 }

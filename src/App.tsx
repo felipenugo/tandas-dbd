@@ -40,6 +40,7 @@ import {
   saveDbToStorage,
   validChoice
 } from './state/storage.ts'
+import type { StorageNoticeCode } from './state/storage.ts'
 import type {
   Question,
   QuizPlan,
@@ -93,7 +94,7 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
   }, [Q, sections, questions.length])
 
   const [db, setDb] = useState<StoredDb>(initialLoaded.db)
-  const [notice, setNotice] = useState<string>(initialLoaded.msg)
+  const [notice, setNotice] = useState<StorageNoticeCode>(initialLoaded.msg)
   const [safe, setSafe] = useState<boolean>(true)
   const [transferStatus, setTransferStatus] = useState<string>('')
   const [currentDay, setCurrentDay] = useState<number>(() => day(Date.now()))
@@ -451,11 +452,11 @@ function AppShell({ questions }: { questions: readonly Question[] }) {
 
   const noticeMsg =
     (!safe ? i18n.t('common.noStorage') : '') +
-    (notice.startsWith('Se ha recuperado')
+    (notice === 'recovered'
       ? i18n.t('common.recovered')
-      : notice.startsWith('No se ha podido leer')
+      : notice === 'loadError'
         ? i18n.t('common.loadError')
-        : notice)
+        : '')
 
   return (
     <>

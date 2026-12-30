@@ -109,6 +109,21 @@ export function SettingsDialog({
     )
   }
 
+  function handleLangKeyDown(e: React.KeyboardEvent, idx: number): void {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+    e.preventDefault()
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1
+    const langs = i18n.supportedLangs
+    const nextLang = langs[(idx + step + langs.length) % langs.length]
+    if (!nextLang) return
+    i18n.setLanguage(nextLang)
+    requestAnimationFrame(() => {
+      dialogRef.current
+        ?.querySelector<HTMLElement>(`[data-lang="${nextLang}"]`)
+        ?.focus({ preventScroll: true })
+    })
+  }
+
   function handleRadioKeyDown(e: React.KeyboardEvent, idx: number): void {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
     e.preventDefault()
@@ -146,19 +161,21 @@ export function SettingsDialog({
             role="radiogroup"
             aria-label={i18n.t('settings.languageLabel')}
           >
-            {i18n.supportedLangs.map((code) => {
+            {i18n.supportedLangs.map((code, idx) => {
               const on = i18n.lang() === code
               return (
                 <button
                   key={code}
                   type="button"
                   role="radio"
+                  data-lang={code}
                   lang={code}
                   aria-checked={on}
-                  className={`min-h-[40px] px-3 rounded-[9px] text-[0.86rem] font-[680] ${
-                    on ? 'bg-surface text-blue shadow-sm' : 'text-muted'
+                  className={`min-h-[44px] px-3 rounded-[9px] text-[0.86rem] font-[680] ${
+                    on ? 'bg-surface text-blue shadow-sm' : `text-muted ${BTN_HOVER}`
                   }`}
                   onClick={() => i18n.setLanguage(code)}
+                  onKeyDown={(e) => handleLangKeyDown(e, idx)}
                 >
                   {i18n.langLabels[code]}
                 </button>

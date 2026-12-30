@@ -56,7 +56,7 @@ export function SolutionCard({
           lang="ca"
           className={`text-inherit ${chosenOpt !== undefined ? 'border-t border-current pt-3' : ''}`}
         >
-          {!ok && <strong lang="es">{i18n.t('quiz.correctPrefix')}</strong>}
+          {!ok && <strong lang={i18n.lang()}>{i18n.t('quiz.correctPrefix')}</strong>}
           <strong>{letter(question.answer)}.</strong> {question.options[question.answer] ?? ''}
         </p>
         <small className="text-inherit">

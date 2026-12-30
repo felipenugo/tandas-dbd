@@ -133,8 +133,8 @@
     "topicDesc": "Preguntas vistas de este tema. Personalizar tanda."
   },
   "settings": {
-    "title": "Configuración de temario",
-    "buttonAria": "Configuración de temario ({short} · {range})",
+    "title": "Configuración",
+    "buttonAria": "Configuración ({short} · {range})",
     "languageLabel": "Idioma",
     "languageNote": "Traduce la interfaz. Preguntas y explicaciones mantienen su idioma original.",
     "syllabusLabel": "Temario",
@@ -174,7 +174,6 @@
     "sizeAll": "Todas",
     "otherPlaceholder": "Otra",
     "otherAria": "Otra cantidad",
-    "goEmpty": "Elige al menos un subtema",
     "goSelectPrompt": "Selecciona un tema o subtema",
     "goInvalid": "Revisa la cantidad",
     "goStart": "Empezar {questions}",
@@ -301,10 +300,6 @@
   "footer": {
     "brand": "Tandas DBD · UPC FIB",
     "creditsSummary": "Fuentes y créditos",
-    "creditsIntro": "Herramienta de estudio independiente para <a href=\"https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/pla-destudis/assignatures/DBD\" target=\"_blank\" rel=\"noopener noreferrer\" lang=\"ca\">Disseny de Bases de Dades</a> de la Facultat d’Informàtica de Barcelona (FIB), Universitat Politècnica de Catalunya (UPC).",
-    "creditsBank": "<strong>Preguntas y respuestas.</strong> <cite lang=\"ca\">Preguntes test. Disseny de Bases de Dades (DBD)</cite>, 11 de julio de 2026, preguntas 251–521.",
-    "creditsWhy": "<strong>Explicaciones.</strong> Elaboradas con ayuda de IA a partir de las diapositivas de la asignatura, temas 6 a 12. Pueden contener errores y no han sido revisadas por el profesorado.",
-    "creditsThanks": "Gracias a <a href=\"https://github.com/HugoNienhausen/Aprueba-DBD\" target=\"_blank\" rel=\"noopener noreferrer\">Hugo Nienhausen</a> y <a href=\"https://github.com/joelng25/Aprueba-DBD\" target=\"_blank\" rel=\"noopener noreferrer\">Joel Novio</a> por inspirar Tandas con <a href=\"https://aprueba-dbd-nine.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">ApruebaDBD</a>.",
     "author": "Por Felipe Núñez",
     "githubAria": "GitHub de Felipe Núñez",
     "linkedinAria": "LinkedIn de Felipe Núñez",

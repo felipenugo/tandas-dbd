@@ -90,6 +90,14 @@ function lookupRaw(dict: object, path: string): unknown {
   return cur
 }
 
+export function isRetryMissesLabel(label: string): boolean {
+  return (
+    label === DICTS.es.labels.retryMisses ||
+    label === DICTS.ca.labels.retryMisses ||
+    label === DICTS.en.labels.retryMisses
+  )
+}
+
 export function createI18n(initial: LangCode = detectLang()): I18nController {
   let currentLang: LangCode = isLangCode(initial) ? initial : 'es'
   let dict: I18nDict = DICTS[currentLang]
@@ -122,7 +130,8 @@ export function createI18n(initial: LangCode = detectLang()): I18nController {
       return interpolate(tpl, { n, ...vars })
     },
     topicName: (k) => lookup(`topics.${k}`),
-    sectionTitle: (code, fallback = '') => lookup(`sections.${code}`) || fallback,
+    sectionTitle: (code, fallback = '') =>
+      (dict.sections as Record<string, string>)[code] || fallback,
     scopeName: (mode) => lookup(`scope.names.${mode}`),
     scopeShort: (mode) => lookup(`scope.shorts.${mode}`),
     reviewTab: (filter) => lookup(`review.tabs.${filter}`),

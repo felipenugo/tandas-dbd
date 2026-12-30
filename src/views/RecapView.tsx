@@ -3,6 +3,7 @@ import { Icon } from '../components/Icons.tsx'
 import { ReasonBlock, SourceLine } from '../components/SolutionBlock.tsx'
 import { BTN_HOVER, BTN_LIGHT, SUBHEAD } from '../components/ui.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { isRetryMissesLabel } from '../i18n/index.ts'
 import { validPlan } from '../state/storage.ts'
 import type { Question, QuizPlan, QuizRun, SectionInfo } from '../types.ts'
 import { day, letter } from '../utils/format.ts'
@@ -119,8 +120,7 @@ export function RecapView({
   const ok = n - missed
   const blank = run.answers.filter((v) => v === -1).length
   const score = ((10 * ok) / n).toLocaleString(i18n.locale(), { maximumFractionDigits: 2 })
-  const prioritizeRetry =
-    missed > 0 && (run.exam || run.label === i18n.t('labels.retryMisses') || missed > ok)
+  const prioritizeRetry = missed > 0 && (run.exam || isRetryMissesLabel(run.label) || missed > ok)
 
   const primaryActionCls =
     'min-h-[54px] w-full bg-orange text-[#152139] text-[1.05rem] font-[780] hover:bg-[#ffa87c] hover:text-[#152139] focus-visible:outline-[2.5px] focus-visible:outline-ink dark:focus-visible:outline-white focus-visible:outline-offset-2 max-[365px]:text-[0.92rem] max-[365px]:px-[9px]'

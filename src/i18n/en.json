@@ -133,8 +133,8 @@
     "topicDesc": "Seen questions for this topic. Customize set."
   },
   "settings": {
-    "title": "Syllabus settings",
-    "buttonAria": "Syllabus settings ({short} · {range})",
+    "title": "Settings",
+    "buttonAria": "Settings ({short} · {range})",
     "languageLabel": "Language",
     "languageNote": "Translates the UI. Questions and explanations stay in their original language.",
     "syllabusLabel": "Syllabus",
@@ -174,7 +174,6 @@
     "sizeAll": "All",
     "otherPlaceholder": "Other",
     "otherAria": "Custom amount",
-    "goEmpty": "Choose at least one section",
     "goSelectPrompt": "Select a topic or section",
     "goInvalid": "Check the amount",
     "goStart": "Start {questions}",
@@ -301,10 +300,6 @@
   "footer": {
     "brand": "Tandas DBD · UPC FIB",
     "creditsSummary": "Sources and credits",
-    "creditsIntro": "Independent study tool for <a href=\"https://www.fib.upc.edu/ca/graus/grau-en-enginyeria-informatica/pla-destudis/assignatures/DBD\" target=\"_blank\" rel=\"noopener noreferrer\" lang=\"ca\">Disseny de Bases de Dades</a> at Facultat d’Informàtica de Barcelona (FIB), Universitat Politècnica de Catalunya (UPC).",
-    "creditsBank": "<strong>Questions and answers.</strong> <cite lang=\"ca\">Preguntes test. Disseny de Bases de Dades (DBD)</cite>, 11 July 2026, questions 251–521.",
-    "creditsWhy": "<strong>Explanations.</strong> Written with AI from the course slides, chapters 6 to 12. They may contain errors and have not been reviewed by the teaching staff.",
-    "creditsThanks": "Thanks to <a href=\"https://github.com/HugoNienhausen/Aprueba-DBD\" target=\"_blank\" rel=\"noopener noreferrer\">Hugo Nienhausen</a> and <a href=\"https://github.com/joelng25/Aprueba-DBD\" target=\"_blank\" rel=\"noopener noreferrer\">Joel Novio</a> for inspiring Tandas with <a href=\"https://aprueba-dbd-nine.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">ApruebaDBD</a>.",
     "author": "By Felipe Núñez",
     "githubAria": "Felipe Núñez on GitHub",
     "linkedinAria": "Felipe Núñez on LinkedIn",

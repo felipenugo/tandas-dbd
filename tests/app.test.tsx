@@ -350,13 +350,21 @@ test('RecapView preserves manual <details> open/closed state across pin and filt
   expect(solvedCard.open).toBe(true)
 })
 
-test('Language switcher translates the home chrome and persists tandas.lang', () => {
+test('Language switcher translates the home chrome, persists tandas.lang, and resolves dotted subtopics', () => {
   const { container, getByRole, getByText } = render(<App questions={bank} />)
   fireEvent.click(container.querySelector('.settings-btn')!)
   fireEvent.click(getByRole('radio', { name: 'English' }))
   expect(happyWindow.localStorage.getItem('tandas.lang')).toBe('en')
   expect(getByText("Today's goal")).not.toBeNull()
   expect(document.documentElement.lang).toBe('en')
+  fireEvent.click(getByRole('button', { name: 'Close' }))
+  fireEvent.click(getByRole('button', { name: /Materialized views/i }))
+  expect(getByText('View maintenance')).not.toBeNull()
+  expect(container.textContent).not.toContain('sections.6.4')
+  fireEvent.click(getByRole('button', { name: 'Close' }))
+
+  fireEvent.click(container.querySelector('.settings-btn')!)
   fireEvent.click(getByRole('radio', { name: 'Català' }))
   expect(getByText("Objectiu d'avui")).not.toBeNull()
+  expect(document.documentElement.lang).toBe('ca')
 })
