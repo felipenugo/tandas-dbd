@@ -115,7 +115,7 @@ export function HomeView({
             <Icon name="play" filled />
             {run
               ? i18n.t('home.continueRun', {
-                  label: run.label.toLowerCase(),
+                  label: i18n.runLabel(run.label, run.chapter).toLowerCase(),
                   current: run.i + 1,
                   total: run.list.length
                 })

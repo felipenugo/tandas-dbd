@@ -415,7 +415,7 @@ test('Trilingual bank packs translate quiz content, lang attributes, subtitle, a
   fireEvent.click(getByRole('radio', { name: 'English' }))
   fireEvent.click(getByRole('button', { name: 'Close' }))
 
-  fireEvent.click(getByRole('button', { name: /Resume tanda rápida/i }))
+  fireEvent.click(getByRole('button', { name: /Resume quick set/i }))
   expect(container.querySelector('h1')?.getAttribute('lang')).toBe('en')
   expect(container.querySelector('h1')?.textContent).toBe(packs.en[String(q251.id)]!.question)
   expect(container.querySelector('.reason p')?.getAttribute('lang')).toBe('en')

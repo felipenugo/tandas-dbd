@@ -190,7 +190,7 @@ export function RecapView({
   return (
     <section className="min-w-0">
       <small className="mb-2">
-        {run.label} · {i18n.shortDate(day(run.started))}
+        {i18n.runLabel(run.label, run.chapter)} · {i18n.shortDate(day(run.started))}
       </small>
       <h1 className="mb-4">
         {i18n.t('recap.hitsHeading', {

@@ -106,7 +106,7 @@ export function QuizView({
           </button>
           {!focusMode && (
             <span className="block text-[0.9rem] font-bold text-muted whitespace-nowrap overflow-hidden text-ellipsis max-w-full max-[780px]:hidden">
-              {run.label}
+              {i18n.runLabel(run.label, run.chapter)}
             </span>
           )}
         </div>

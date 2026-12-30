@@ -231,7 +231,7 @@ function AppShell({
   }, [])
 
   const applyHashRoute = useCallback(() => {
-    const parsed = parseHashRoute(location.hash, Q, Boolean(dbRef.current.last))
+    const parsed = parseHashRoute(location.hash, baseCatalog.Q, Boolean(dbRef.current.last))
     if (!parsed) return
     if (parsed.view === 'errors') {
       if (parsed.query) {
@@ -243,7 +243,7 @@ function AppShell({
     }
     setView(parsed.view)
     setDirection('')
-  }, [Q])
+  }, [baseCatalog.Q])
 
   useEffect(() => {
     applyHashRoute()

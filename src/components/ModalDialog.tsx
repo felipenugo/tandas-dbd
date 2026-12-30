@@ -23,18 +23,20 @@ export function ModalDialog({
   const i18n = useI18n()
   const internalRef = useRef<HTMLDialogElement>(null)
   const ref = dialogRef ?? internalRef
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
     if (!dialog.open) dialog.showModal()
-    const handleClose = () => onClose()
+    const handleClose = () => onCloseRef.current()
     dialog.addEventListener('close', handleClose)
     return () => {
       dialog.removeEventListener('close', handleClose)
       if (dialog.open) dialog.close()
     }
-  }, [ref, onClose])
+  }, [ref])
 
   return (
     <dialog

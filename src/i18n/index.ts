@@ -62,6 +62,7 @@ export interface I18nController {
   plural(keyName: PluralKey, n: number, vars?: Record<string, string | number>): string
   topicName(k: number): string
   sectionTitle(code: string, fallback?: string): string
+  runLabel(label: string, chapter?: number): string
   scopeName(mode: ScopeMode): string
   scopeShort(mode: ScopeMode): string
   reviewTab(filter: ReviewFilter): string
@@ -132,6 +133,22 @@ export function createI18n(initial: LangCode = detectLang()): I18nController {
     topicName: (k) => lookup(`topics.${k}`),
     sectionTitle: (code, fallback = '') =>
       (dict.sections as Record<string, string>)[code] || fallback,
+    runLabel(label, chapter) {
+      if (chapter != null && chapter in dict.topics) {
+        return lookup(`topics.${chapter}`)
+      }
+      const presetKeys = ['quick', 'review', 'custom', 'exam', 'retryMisses'] as const
+      for (const k of presetKeys) {
+        if (
+          label === DICTS.es.labels[k] ||
+          label === DICTS.ca.labels[k] ||
+          label === DICTS.en.labels[k]
+        ) {
+          return dict.labels[k]
+        }
+      }
+      return label
+    },
     scopeName: (mode) => lookup(`scope.names.${mode}`),
     scopeShort: (mode) => lookup(`scope.shorts.${mode}`),
     reviewTab: (filter) => lookup(`review.tabs.${filter}`),

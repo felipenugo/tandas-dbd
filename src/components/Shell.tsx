@@ -163,7 +163,7 @@ export function Header({
             <button
               key={key}
               type="button"
-              className={`text-[0.94rem] min-[781px]:flex-1 min-[781px]:px-2 min-[781px]:max-[999px]:text-[0.865rem] min-[781px]:max-[999px]:gap-1 min-[781px]:max-[999px]:px-1 min-[781px]:max-[999px]:[&_svg]:w-[17px] max-[780px]:flex-1 max-[780px]:flex-col max-[780px]:gap-0.5 max-[780px]:py-[7px] max-[780px]:px-0 max-[780px]:text-[0.79rem] ${
+              className={`text-[0.94rem] min-[781px]:flex-1 min-[781px]:whitespace-nowrap min-[781px]:px-2 min-[781px]:max-[999px]:text-[0.865rem] min-[781px]:max-[999px]:gap-1 min-[781px]:max-[999px]:px-1 min-[781px]:max-[999px]:[&_svg]:w-[17px] max-[780px]:flex-1 max-[780px]:flex-col max-[780px]:gap-0.5 max-[780px]:py-[7px] max-[780px]:px-0 max-[780px]:text-[0.79rem] ${
                 active
                   ? 'active text-blue bg-blue-soft font-[775] max-[780px]:bg-transparent'
                   : 'text-muted'
@@ -194,7 +194,7 @@ export function PausedBanner({
   return (
     <div className="flex items-center justify-between gap-2.5 bg-blue-soft rounded-[14px] px-3.5 py-3 mb-6 max-[780px]:text-[0.86rem] max-[780px]:p-2.5 max-[780px]:gap-1">
       <div className="flex-1 min-w-0 max-[780px]:wrap-anywhere">
-        <b>{i18n.t('common.pausedRun', { label: run.label })}</b>
+        <b>{i18n.t('common.pausedRun', { label: i18n.runLabel(run.label, run.chapter) })}</b>
         <small>{i18n.t('common.pausedMeta', { current: run.i + 1, total: run.list.length })}</small>
       </div>
       <button
