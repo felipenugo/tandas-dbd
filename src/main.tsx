@@ -1,4 +1,5 @@
-import { startApp } from './app.ts'
+import { createRoot } from 'react-dom/client'
+import { App } from './App.tsx'
 import type { Question } from './types.ts'
 
 const url = new URL('../data/questions.json', import.meta.url)
@@ -22,4 +23,8 @@ const questions = await loadQuestions().catch((error: unknown) => {
   return null
 })
 
-if (questions) startApp(questions)
+if (questions) {
+  const root = document.getElementById('app')
+  if (!root) throw new Error('Missing #app root element')
+  createRoot(root).render(<App questions={questions} />)
+}

@@ -1,0 +1,224 @@
+import { TOPICS } from '../catalog/topics.ts'
+import { Icon, SlidersIcon, StackSvg } from '../components/Icons.tsx'
+import { ScopePill } from '../components/Shell.tsx'
+import { BTN_HOVER, BTN_PRIMARY, SUBHEAD, TRACK } from '../components/ui.ts'
+import { getEntry, loadStage } from '../state/progress.ts'
+import { chapterRangeLabel } from '../state/scope.ts'
+import type { ProgressMap, Question, QuizRun, ReviewFilter, ScopeSummary } from '../types.ts'
+import { countText } from '../utils/format.ts'
+
+export function HomeView({
+  pool,
+  activeChapters,
+  goal,
+  daily,
+  map,
+  run,
+  info,
+  chapterQuestions,
+  isDue,
+  isSeen,
+  isPinned,
+  onStartDaily,
+  onResume,
+  onCancelRun,
+  onCustomize,
+  onOpenSettings,
+  onOpenFilter
+}: {
+  pool: readonly Question[]
+  activeChapters: readonly number[]
+  goal: number
+  daily: ReadonlySet<number>
+  map: ProgressMap
+  run: QuizRun | null
+  info: ScopeSummary
+  chapterQuestions: ReadonlyMap<number, Question[]>
+  isDue: (q: Question) => boolean
+  isSeen: (q: Question) => boolean
+  isPinned: (q: Question) => boolean
+  onStartDaily: () => void
+  onResume: () => void
+  onCancelRun: () => void
+  onCustomize: (chapter?: number) => void
+  onOpenSettings: () => void
+  onOpenFilter: (filter: ReviewFilter) => void
+}) {
+  const ids = [...daily]
+  const count = ids.length
+  const h = ids.filter((k) => !getEntry(map, k).fail).length
+  const left = pool.filter((q) => !isSeen(q)).length
+  const stage = loadStage(count, goal)
+  const groupsCount = Math.ceil(goal / 5)
+  const todayLabel = new Date().toLocaleDateString('es-ES', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short'
+  })
+  const statusLine = !count
+    ? `Meta diaria · ${chapterRangeLabel(activeChapters)}.`
+    : `${countText(h, 'correcta')} · ${count - h} por corregir`
+
+  return (
+    <div className="grid grid-cols-2 gap-(--home-gap) max-[780px]:block">
+      <section className="min-w-0">
+        <div
+          className={`hero${stage !== 'normal' ? ' ' + stage : ''} bg-hero-bg text-white p-[clamp(24px,3vw,34px)] rounded-[24px] min-[781px]:[@media(max-height:840px)]:py-6 max-[780px]:rounded-[18px] max-[780px]:p-[22px] max-[365px]:p-[17px]`}
+        >
+          <div className={SUBHEAD}>
+            <b>Objetivo de hoy</b>
+            <time className="text-[#dbe5f6] max-[450px]:text-[0.84rem]">{todayLabel}</time>
+          </div>
+          <div className="flex items-center justify-between mt-[9px] mb-[15px] min-[781px]:[@media(max-height:840px)]:mt-1.5 min-[781px]:[@media(max-height:840px)]:mb-3 max-[450px]:mt-2.5 max-[450px]:mb-3.5">
+            <h1 className="text-[clamp(3.35rem,6.6vw,5.3rem)] m-0 leading-[1.07] font-bold whitespace-nowrap tracking-[-0.04em] max-[450px]:text-[clamp(2.6rem,14vw,4.1rem)]">
+              {count}
+              <span className="text-[0.42em] text-[#bed0e6] font-medium"> / {goal}</span>
+            </h1>
+            <StackSvg count={count} goal={goal} />
+          </div>
+          <div
+            aria-hidden="true"
+            className="flex gap-[clamp(6px,1vw,12px)] mb-3.5 min-[781px]:[@media(max-height:840px)]:mb-2.5"
+          >
+            {Array.from({ length: groupsCount }, (_, i) => {
+              const cells = Math.min(5, goal - i * 5)
+              return (
+                <span key={i} className="flex-1 flex gap-[3px] max-[365px]:gap-[2px]">
+                  {Array.from({ length: cells }, (_cell, j) => {
+                    const r = ids[i * 5 + j]
+                    const state =
+                      r !== undefined
+                        ? getEntry(map, r).fail
+                          ? 'bg-[#e3657d]'
+                          : 'bg-[#49c496]'
+                        : 'bg-[#415474]'
+                    return (
+                      <i
+                        key={j}
+                        className={`flex-1 h-[25px] rounded-[3px] max-[780px]:h-[21px] ${state}`}
+                      />
+                    )
+                  })}
+                </span>
+              )
+            })}
+          </div>
+          <p className="text-[#dbe5f6] max-[780px]:text-[0.94rem]">{statusLine}</p>
+          <button
+            type="button"
+            className={`${BTN_PRIMARY} mt-5 font-[780] min-h-[56px] min-[781px]:[@media(max-height:840px)]:mt-2 max-[780px]:mt-3 max-[450px]:text-[1rem]`}
+            onClick={run ? onResume : onStartDaily}
+          >
+            <Icon name="play" filled />
+            {run
+              ? `Continuar ${run.label.toLowerCase()} (${run.i + 1}/${run.list.length})`
+              : count >= goal
+                ? 'Practicar 5 más'
+                : 'Empezar 5 preguntas'}
+          </button>
+          <button
+            type="button"
+            className="w-full mt-2.5 border border-[#536985] text-[#f2f6ff] text-[0.95rem] hover:bg-[#2c4364] hover:text-white"
+            aria-haspopup="dialog"
+            onClick={() => onCustomize()}
+          >
+            <SlidersIcon />
+            Personalizar tanda
+          </button>
+          {run && (
+            <div className="mt-2 text-center">
+              <button
+                type="button"
+                className="min-h-[44px] py-1.5 px-3 text-[0.86rem] font-semibold text-[#b8cbe6] hover:bg-[#ffffff1a] hover:text-white"
+                onClick={onCancelRun}
+              >
+                Descartar tanda en pausa
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-3 mt-4 max-[780px]:gap-[9px]">
+          <button
+            type="button"
+            className={`flex-1 border border-line bg-surface text-left justify-start gap-3 p-3.5 leading-[1.5] [&_svg]:text-blue min-[781px]:[@media(max-height:840px)]:py-2.5 max-[780px]:py-3 max-[780px]:px-1.5 max-[780px]:gap-2 max-[450px]:text-[0.93rem] max-[365px]:[&_svg]:hidden ${BTN_HOVER}`}
+            onClick={() => onOpenFilter('due')}
+          >
+            <Icon name="loop" />
+            <span>
+              Para hoy
+              <small className="mt-0.5 max-[450px]:text-[0.84rem]">
+                {countText(pool.filter(isDue).length, 'repaso')}
+              </small>
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`flex-1 border border-line bg-surface text-left justify-start gap-3 p-3.5 leading-[1.5] [&_svg]:text-blue min-[781px]:[@media(max-height:840px)]:py-2.5 max-[780px]:py-3 max-[780px]:px-1.5 max-[780px]:gap-2 max-[450px]:text-[0.93rem] max-[365px]:[&_svg]:hidden ${BTN_HOVER}`}
+            onClick={() => onOpenFilter('pins')}
+          >
+            <Icon name="pin" />
+            <span>
+              Guardadas
+              <small className="mt-0.5 max-[450px]:text-[0.84rem]">
+                {countText(pool.filter(isPinned).length, 'pregunta')}
+              </small>
+            </span>
+          </button>
+        </div>
+
+        <div className="mt-7 max-w-[55ch] text-muted min-[781px]:[@media(max-height:840px)]:mt-[19px] max-[780px]:mt-6">
+          <h2 className="text-ink max-[780px]:mt-0 max-[780px]:mb-[3px]">
+            {pool.length - left} de {pool.length} vistas
+          </h2>
+          <p className="max-[780px]:m-0 max-[450px]:text-[0.95rem]">
+            {left
+              ? '15 nuevas al día; después fallos y repasos pendientes.'
+              : 'Temario recorrido. Consigue dos simulacros perfectos y justifica cada duda.'}
+          </p>
+        </div>
+      </section>
+
+      <section className="min-w-0 max-[780px]:mt-[26px]">
+        <div className={SUBHEAD}>
+          <h2 className="m-0 max-[365px]:text-[1.04rem]">Temas y subtemas</h2>
+          {info.isPartial ? (
+            <ScopePill info={info} onOpen={onOpenSettings} />
+          ) : (
+            <span className="text-[0.875rem] text-muted max-[365px]:text-[0.8rem]">
+              Vistas / total
+            </span>
+          )}
+        </div>
+        {activeChapters.map((k) => {
+          const all = chapterQuestions.get(k) ?? []
+          const v = all.filter(isSeen).length
+          const width = all.length ? (100 * v) / all.length : 0
+          return (
+            <button
+              key={k}
+              type="button"
+              className={`font-[740] flex gap-3.5 py-4 px-2.5 -mx-2.5 w-[calc(100%+20px)] border-b border-line rounded-[12px] text-left justify-start leading-[1.32] max-[780px]:mx-0 max-[780px]:w-full max-[780px]:px-0.5 max-[780px]:rounded-none ${BTN_HOVER}`}
+              aria-haspopup="dialog"
+              aria-description="Preguntas vistas de este tema. Personalizar tanda."
+              onClick={() => onCustomize(k)}
+            >
+              <span className="text-[0.89rem] font-[650] text-blue bg-blue-soft grid place-items-center w-[37px] h-[37px] rounded-[11px] shrink-0">
+                {String(k).padStart(2, '0')}
+              </span>
+              <span className="flex-1 min-w-0">
+                {TOPICS[k] ?? ''}
+                <span className={`${TRACK} mt-2 h-1`}>
+                  <i className="block bg-blue h-full" style={{ width: `${width}%` }} />
+                </span>
+              </span>
+              <span className="block text-muted text-[0.875rem] font-medium leading-[1.45] text-right min-w-[54px]">
+                {v} / {all.length}
+              </span>
+            </button>
+          )
+        })}
+      </section>
+    </div>
+  )
+}

@@ -1,9 +1,11 @@
 import { mkdir, rm, cp } from 'node:fs/promises'
 import path from 'node:path'
+import { compileTailwindCss } from './css.ts'
 
 const root = path.resolve(import.meta.dir, '..')
 const args = process.argv.slice(2)
 const isStandalone = args.includes('--standalone')
+const isDev = process.env.TANDAS_DEV === '1'
 const outFlagIdx = args.indexOf('--out')
 const customOut = outFlagIdx >= 0 ? args[outFlagIdx + 1] : undefined
 
@@ -15,6 +17,12 @@ async function assertRelativePaths(filePath: string): Promise<void> {
   }
 }
 
+function assertNoDevTools(bundleText: string, label: string): void {
+  if (bundleText.includes('tandas.devtools')) {
+    throw new Error(`DevTools leaked into production bundle: ${label}`)
+  }
+}
+
 async function buildPages(): Promise<void> {
   const distDir = path.join(root, 'dist')
   await rm(distDir, { recursive: true, force: true })
@@ -22,12 +30,16 @@ async function buildPages(): Promise<void> {
   await mkdir(path.join(distDir, 'data'), { recursive: true })
 
   const result = await Bun.build({
-    entrypoints: [path.join(root, 'src', 'main.ts')],
+    entrypoints: [path.join(root, 'src', 'main.tsx')],
     outdir: path.join(distDir, 'assets'),
     naming: 'app.js',
     target: 'browser',
     format: 'esm',
-    minify: true
+    minify: true,
+    define: {
+      __TANDAS_DEV__: isDev ? 'true' : 'false',
+      'process.env.NODE_ENV': '"production"'
+    }
   })
   if (!result.success) {
     for (const msg of result.logs) console.error(msg)
@@ -39,24 +51,25 @@ async function buildPages(): Promise<void> {
   }
   await cp(path.join(root, 'data', 'questions.json'), path.join(distDir, 'data', 'questions.json'))
 
-  const rawCss = await Bun.file(path.join(root, 'src', 'style.css')).text()
-  const css = rawCss.replaceAll('../assets/manrope.woff2', './manrope.woff2')
+  const css = compileTailwindCss(true)
   const stylePath = path.join(distDir, 'assets', 'style.css')
   await Bun.write(stylePath, css)
 
   const rawHtml = await Bun.file(path.join(root, 'index.html')).text()
-  const html = rawHtml
-    .replace('./src/style.css', './assets/style.css')
-    .replace('./src/main.ts', './assets/app.js')
+  const html = rawHtml.replace('./src/main.tsx', './assets/app.js')
   const htmlPath = path.join(distDir, 'index.html')
   await Bun.write(htmlPath, html)
   await Bun.write(path.join(distDir, '.nojekyll'), '')
 
+  const appJsPath = path.join(distDir, 'assets', 'app.js')
   await assertRelativePaths(htmlPath)
   await assertRelativePaths(stylePath)
-  await assertRelativePaths(path.join(distDir, 'assets', 'app.js'))
+  await assertRelativePaths(appJsPath)
+  if (!isDev) {
+    assertNoDevTools(await Bun.file(appJsPath).text(), appJsPath)
+  }
 
-  console.log('OK: GitHub Pages bundle ready in dist/ (all asset paths relative ./)')
+  console.log('OK: GitHub Pages bundle ready in dist/ (all asset paths relative ./, zero DevTools)')
 }
 
 async function buildStandalone(): Promise<void> {
@@ -64,11 +77,15 @@ async function buildStandalone(): Promise<void> {
   await mkdir(distDir, { recursive: true })
   const outPath = customOut ? path.resolve(root, customOut) : path.join(distDir, 'Tandas_DBD.html')
 
-  const wrapper = `import { startApp } from ${JSON.stringify(path.join(root, 'src', 'app.ts'))}
+  const wrapper = `import { createRoot } from 'react-dom/client'
+import { App } from ${JSON.stringify(path.join(root, 'src', 'App.tsx'))}
 const bank = (window as unknown as { BANK?: unknown }).BANK
-if (Array.isArray(bank)) startApp(bank)
+const rootEl = document.getElementById('app')
+if (rootEl && Array.isArray(bank)) {
+  createRoot(rootEl).render(<App questions={bank} />)
+}
 `
-  const tmpEntry = path.join(distDir, '.standalone-entry.ts')
+  const tmpEntry = path.join(distDir, '.standalone-entry.tsx')
   await Bun.write(tmpEntry, wrapper)
   let bundledJs: string
   try {
@@ -76,7 +93,11 @@ if (Array.isArray(bank)) startApp(bank)
       entrypoints: [tmpEntry],
       target: 'browser',
       format: 'iife',
-      minify: true
+      minify: true,
+      define: {
+        __TANDAS_DEV__: 'false',
+        'process.env.NODE_ENV': '"production"'
+      }
     })
     if (!result.success) {
       for (const msg of result.logs) console.error(msg)
@@ -87,14 +108,19 @@ if (Array.isArray(bank)) startApp(bank)
     await rm(tmpEntry, { force: true })
   }
 
+  assertNoDevTools(bundledJs, 'standalone IIFE')
+
   const questionsJson = (
     await Bun.file(path.join(root, 'data', 'questions.json')).text()
   ).replaceAll('<', '\\u003c')
   const fontBytes = await Bun.file(path.join(root, 'assets', 'manrope.woff2')).arrayBuffer()
   const fontB64 = Buffer.from(fontBytes).toString('base64')
   const ofl = await Bun.file(path.join(root, 'assets', 'OFL.txt')).text()
-  const rawCss = await Bun.file(path.join(root, 'src', 'style.css')).text()
-  const css = rawCss.replaceAll('../assets/manrope.woff2', `data:font/woff2;base64,${fontB64}`)
+  const rawCss = compileTailwindCss(true)
+  const css = rawCss.replace(
+    /url\(["']?\.\/manrope\.woff2["']?\)/g,
+    `url(data:font/woff2;base64,${fontB64})`
+  )
   const faviconSvg = await Bun.file(path.join(root, 'assets', 'favicon.svg')).text()
   const faviconUri = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`
 
