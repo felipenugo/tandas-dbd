@@ -33,7 +33,9 @@ all 11 questions from those sections in a single round.
   You can change answers before submitting. The practice score is the
   proportion of correct answers scaled to 10.
 
-## Project structure
+## Tech stack & project structure
+
+Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**.
 
 ```text
 .
@@ -47,30 +49,38 @@ all 11 questions from those sections in a single round.
 |-- bunfig.toml
 |-- scripts/
 |   |-- build.ts
+|   |-- css.ts
 |   `-- dev.ts
 |-- src/
-|   |-- main.ts
-|   |-- app.ts
+|   |-- main.tsx
+|   |-- App.tsx
+|   |-- env.d.ts
 |   |-- types.ts
-|   |-- style.css
+|   |-- styles/
+|   |   |-- index.css
+|   |   |-- tokens.css
+|   |   |-- base.css
+|   |   `-- components.css
 |   |-- catalog/
 |   |   `-- topics.ts
 |   |-- state/
 |   |   |-- progress.ts
 |   |   |-- scope.ts
 |   |   `-- storage.ts
-|   |-- ui/
-|   |   `-- icons.ts
+|   |-- components/
+|   |   |-- BuilderDialog.tsx
+|   |   |-- DevTools.tsx      # dev-only (__TANDAS_DEV__), tree-shaken in prod
+|   |   |-- Icons.tsx
+|   |   |-- SettingsDialog.tsx
+|   |   |-- Shell.tsx
+|   |   `-- SolutionBlock.tsx
 |   |-- views/
-|   |   |-- builder.ts
-|   |   |-- exam.ts
-|   |   |-- home.ts
-|   |   |-- quiz.ts
-|   |   |-- recap.ts
-|   |   |-- review.ts
-|   |   |-- settings.ts
-|   |   |-- shell.ts
-|   |   `-- stats.ts
+|   |   |-- ExamView.tsx
+|   |   |-- HomeView.tsx
+|   |   |-- QuizView.tsx
+|   |   |-- RecapView.tsx
+|   |   |-- ReviewView.tsx
+|   |   `-- StatsView.tsx
 |   `-- utils/
 |       `-- format.ts
 |-- data/
@@ -80,16 +90,16 @@ all 11 questions from those sections in a single round.
 |   |-- manrope.woff2
 |   `-- OFL.txt
 |-- tests/
-|   |-- app.test.ts
+|   |-- app.test.tsx
 |   |-- bank.test.ts
 |   `-- core.test.ts
 `-- README.md
 ```
 
-[`src/main.ts`](src/main.ts) loads [the question bank](data/questions.json)
-once per page load and starts [`src/app.ts`](src/app.ts), which coordinates
-the modular catalog, state, storage and UI helpers in strict TypeScript.
-Answering a question requires no network request.
+[`src/main.tsx`](src/main.tsx) loads [the question bank](data/questions.json)
+once per page load and mounts [`src/App.tsx`](src/App.tsx), which delegates
+pure domain logic to `src/catalog/`, `src/state/` and `src/utils/`. Answering a
+question requires no network request.
 
 ## Running locally
 
@@ -100,8 +110,12 @@ bun install
 bun run dev
 ```
 
-Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). To produce the
-production bundles:
+Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). The dev server
+compiles TypeScript/TSX and Tailwind CSS v4 on the fly with `TANDAS_DEV=1`
+(enabling the floating DevTools panel). Set `TANDAS_DEV=0` to preview without
+DevTools.
+
+To produce production bundles (with DevTools completely tree-shaken out):
 
 ```bash
 bun run build             # GitHub Pages output in dist/ (relative ./ paths)
@@ -115,8 +129,9 @@ bun run check
 ```
 
 This runs formatting (`bun fmt --check`), type-aware linting (`bun lint`),
-strict TypeScript checking (`bun check`), unit/regression tests (`bun test`),
-and the GitHub Pages production build (`bun run build`).
+strict TypeScript checking (`bun check`), unit/component tests (`bun test` with
+`happy-dom` and `@testing-library/react`), and the GitHub Pages production
+build (including relative-path and zero-DevTools assertions).
 
 GitHub Actions runs `ci.yml` on pushes and pull requests to `main`, and
 `deploy.yml` builds and publishes `dist/` (plus the downloadable standalone

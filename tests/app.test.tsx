@@ -1,0 +1,283 @@
+import { GlobalWindow } from 'happy-dom'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import type { Attempt, Question } from '../src/types.ts'
+
+// Set up happy-dom globals before importing @testing-library/react
+const happyWindow = new GlobalWindow({ url: 'http://127.0.0.1:8765/' })
+const g = globalThis as Record<string, unknown>
+g.window = happyWindow
+g.document = happyWindow.document
+g.navigator = happyWindow.navigator
+g.location = happyWindow.location
+g.history = happyWindow.history
+g.localStorage = happyWindow.localStorage
+g.sessionStorage = happyWindow.sessionStorage
+g.HTMLElement = happyWindow.HTMLElement
+g.Element = happyWindow.Element
+g.Node = happyWindow.Node
+g.Event = happyWindow.Event
+g.MouseEvent = happyWindow.MouseEvent
+g.KeyboardEvent = happyWindow.KeyboardEvent
+g.StorageEvent = happyWindow.StorageEvent
+g.HTMLInputElement = happyWindow.HTMLInputElement
+g.HTMLButtonElement = happyWindow.HTMLButtonElement
+g.HTMLDialogElement = happyWindow.HTMLDialogElement
+g.HTMLMetaElement = happyWindow.HTMLMetaElement
+g.HTMLTemplateElement = happyWindow.HTMLTemplateElement
+g.SVGElement = happyWindow.SVGElement
+g.getComputedStyle = happyWindow.getComputedStyle.bind(happyWindow)
+g.requestAnimationFrame = (cb: FrameRequestCallback) => setTimeout(() => cb(Date.now()), 0)
+g.cancelAnimationFrame = (id: number) => clearTimeout(id)
+g.__TANDAS_DEV__ = false
+
+// Polyfill native <dialog> methods for happy-dom
+const dialogProto = happyWindow.HTMLDialogElement.prototype
+if (typeof dialogProto.showModal !== 'function') {
+  dialogProto.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+    this.open = true
+  }
+}
+if (typeof dialogProto.close !== 'function') {
+  dialogProto.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute('open')
+    this.open = false
+    this.dispatchEvent(new happyWindow.Event('close') as unknown as Event)
+  }
+}
+
+// Polyfill matchMedia / scrollTo / scrollBy / confirm
+happyWindow.matchMedia = (() => ({
+  matches: false,
+  media: '',
+  onchange: null,
+  addListener() {},
+  removeListener() {},
+  addEventListener() {},
+  removeEventListener() {},
+  dispatchEvent: () => false
+})) as unknown as typeof happyWindow.matchMedia
+happyWindow.scrollTo = () => {}
+happyWindow.scrollBy = () => {}
+g.confirm = () => true
+
+const { act, cleanup, fireEvent, render, waitFor } = await import('@testing-library/react')
+const { App } = await import('../src/App.tsx')
+
+const bank = JSON.parse(
+  readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')
+) as Question[]
+
+const realNow = Date.now
+
+beforeEach(() => {
+  happyWindow.localStorage.clear()
+  happyWindow.sessionStorage.clear()
+  happyWindow.document.body.innerHTML = ''
+  happyWindow.document.head.innerHTML = '<meta name="theme-color" content="#f6f8fc">'
+  const importInput = happyWindow.document.createElement('input')
+  importInput.type = 'file'
+  importInput.id = 'import'
+  importInput.hidden = true
+  happyWindow.document.body.appendChild(importInput)
+  happyWindow.location.hash = '#hoy'
+  Date.now = () => Date.UTC(2026, 11, 30, 12, 0, 0)
+})
+
+afterEach(() => {
+  cleanup()
+  Date.now = realNow
+})
+
+test('Home renders Topic 6 normally (no Extra) and MVP has no overload/easter egg at 105 answers', () => {
+  const now = Date.now()
+  const log: Attempt[] = bank.slice(0, 105).map((q, i) => ({
+    id: `run01-${q.id}`,
+    q: q.id,
+    v: q.answer,
+    t: now - (105 - i) * 1000,
+    run: 'run01',
+    exam: false
+  }))
+  happyWindow.localStorage.setItem(
+    'tandas.dbd.2026.1',
+    JSON.stringify({ log, pins: {}, run: null })
+  )
+
+  const { container } = render(<App questions={bank} />)
+  expect(container.textContent).toContain('Vistas materializadas')
+  expect(container.textContent).not.toContain('Extra')
+  expect(container.textContent).toContain('105 / 30')
+  expect(container.querySelector('.stack--goal')).not.toBeNull()
+  expect(container.querySelector('.stack--overload')).toBeNull()
+  expect(container.querySelector('.stack--critical')).toBeNull()
+  expect(container.querySelector('.stack--legend')).toBeNull()
+  expect(container.querySelector('[data-a="easter-egg"]')).toBeNull()
+  expect(container.querySelector('.dev-fab')).toBeNull()
+})
+
+test('Syllabus settings filters Parcial 2 (7-12, 249 q.) and preserves progress', () => {
+  const now = Date.now()
+  const q6 = bank.find((q) => q.chapter === 6)!
+  const q7 = bank.find((q) => q.chapter === 7)!
+  const log: Attempt[] = [
+    { id: `seed1-${q6.id}`, q: q6.id, v: q6.answer, t: now - 2000, run: 'seed1', exam: false },
+    { id: `seed1-${q7.id}`, q: q7.id, v: q7.answer, t: now - 1000, run: 'seed1', exam: false }
+  ]
+  happyWindow.localStorage.setItem(
+    'tandas.dbd.2026.1',
+    JSON.stringify({ log, pins: {}, run: null })
+  )
+
+  const { container, getByRole, getByText } = render(<App questions={bank} />)
+  fireEvent.click(container.querySelector('.settings-btn')!)
+
+  expect(getByRole('dialog')).not.toBeNull()
+  fireEvent.click(getByRole('radio', { name: /Parcial 2/ }))
+  fireEvent.click(getByText('Aplicar temario'))
+
+  const scope = JSON.parse(happyWindow.localStorage.getItem('tandas.scope') ?? '{}') as {
+    mode?: string
+  }
+  expect(scope.mode).toBe('p2')
+  expect(container.textContent).toContain('1 de 249 vistas')
+  expect(container.textContent).not.toContain('Vistas materializadas')
+
+  const stored = JSON.parse(happyWindow.localStorage.getItem('tandas.dbd.2026.1') ?? '{}') as {
+    log: Attempt[]
+  }
+  expect(stored.log.length).toBe(2)
+  expect(stored.log[0]?.q).toBe(q6.id)
+})
+
+test('SRS scheduling: 3 spaced hits marks retained, wrong resets streak', () => {
+  const dayMs = 86400000
+  const d0 = Date.UTC(2026, 11, 20, 12, 0, 0)
+  Date.now = () => d0 + 5 * dayMs
+  const qA = bank[0]!
+  const qB = bank[1]!
+  const log: Attempt[] = [
+    { id: `s1run-${qA.id}`, q: qA.id, v: qA.answer, t: d0, run: 's1run', exam: false },
+    { id: `s2run-${qA.id}`, q: qA.id, v: qA.answer, t: d0 + 1 * dayMs, run: 's2run', exam: false },
+    { id: `s3run-${qA.id}`, q: qA.id, v: qA.answer, t: d0 + 4 * dayMs, run: 's3run', exam: false },
+    { id: `s1run-${qB.id}`, q: qB.id, v: qB.answer, t: d0, run: 's1run', exam: false },
+    { id: `s2run-${qB.id}`, q: qB.id, v: qB.answer, t: d0 + 1 * dayMs, run: 's2run', exam: false },
+    {
+      id: `s3run-${qB.id}`,
+      q: qB.id,
+      v: (qB.answer + 1) % qB.options.length,
+      t: d0 + 4 * dayMs,
+      run: 's3run',
+      exam: false
+    }
+  ]
+  happyWindow.location.hash = '#progreso'
+  happyWindow.localStorage.setItem(
+    'tandas.dbd.2026.1',
+    JSON.stringify({ log, pins: {}, run: null })
+  )
+
+  const { container } = render(<App questions={bank} />)
+  expect(container.textContent).toContain('Retenidas1')
+  expect(container.textContent).toContain('Preguntas vistas2 / 271')
+})
+
+test('Corrupted localStorage recovery & v1 import deduplication invariant', async () => {
+  const now = Date.now()
+  const q1 = bank[0]!
+  const validEv: Attempt = {
+    id: `abcde-${q1.id}`,
+    q: q1.id,
+    v: q1.answer,
+    t: now - 5000,
+    run: 'abcde',
+    exam: false
+  }
+  const badEv = { id: 'bad', q: 9999, v: 0, t: now, run: 'bad', exam: false }
+  happyWindow.location.hash = '#progreso'
+  happyWindow.localStorage.setItem(
+    'tandas.dbd.2026.1',
+    JSON.stringify({
+      log: [validEv, badEv],
+      pins: { [String(q1.id)]: { on: true, t: now - 5000 } },
+      run: null
+    })
+  )
+
+  const { container } = render(<App questions={bank} />)
+  expect(container.textContent).toContain('Se ha recuperado el progreso válido.')
+
+  const q2 = bank[1]!
+  const newEv: Attempt = {
+    id: `fghij-${q2.id}`,
+    q: q2.id,
+    v: q2.answer,
+    t: now - 2000,
+    run: 'fghij',
+    exam: false
+  }
+  const payload = JSON.stringify({
+    version: 1,
+    log: [validEv, newEv],
+    pins: { [String(q1.id)]: { on: false, t: now - 1000 } }
+  })
+  const importEl = happyWindow.document.getElementById('import')!
+  const fakeFile = new happyWindow.File([payload], 'backup.json', { type: 'application/json' })
+  Object.defineProperty(importEl, 'files', { value: [fakeFile], configurable: true })
+  fireEvent.change(importEl as unknown as Element)
+
+  await waitFor(() => {
+    const merged = JSON.parse(happyWindow.localStorage.getItem('tandas.dbd.2026.1') ?? '{}') as {
+      log: Attempt[]
+      pins: Record<string, { on: boolean }>
+    }
+    expect(merged.log.length).toBe(2)
+    expect(merged.pins[String(q1.id)]?.on).toBe(false)
+  })
+})
+
+test('Hash routing switches views and quiz keeps lang="ca" on question/options & lang="es" on explanation', () => {
+  const { container, getByText } = render(<App questions={bank} />)
+  expect(container.textContent).toContain('Objetivo de hoy')
+
+  act(() => {
+    happyWindow.location.hash = '#repaso/fallos'
+    happyWindow.dispatchEvent(new happyWindow.Event('hashchange'))
+  })
+  expect(container.querySelector('h1')?.textContent).toBe('Repaso')
+  expect(container.textContent).toContain('Sin fallos pendientes')
+
+  act(() => {
+    happyWindow.location.hash = '#simulacro'
+    happyWindow.dispatchEvent(new happyWindow.Event('hashchange'))
+  })
+  expect(container.querySelector('h1')?.textContent).toBe('Simulacro')
+
+  act(() => {
+    happyWindow.location.hash = '#progreso'
+    happyWindow.dispatchEvent(new happyWindow.Event('hashchange'))
+  })
+  expect(container.querySelector('h1')?.textContent).toBe('Progreso')
+
+  act(() => {
+    happyWindow.location.hash = '#hoy'
+    happyWindow.dispatchEvent(new happyWindow.Event('hashchange'))
+  })
+  fireEvent.click(getByText('Empezar 5 preguntas'))
+
+  const qHeading = container.querySelector('.quiz h1')
+  expect(qHeading?.getAttribute('lang')).toBe('ca')
+  const firstOpt = container.querySelector('[data-a="answer:0"]')!
+  expect(firstOpt.querySelector('b')?.getAttribute('lang')).toBe('ca')
+
+  fireEvent.click(firstOpt)
+  expect(container.querySelector('.reason p')?.getAttribute('lang')).toBe('es')
+
+  // Focus mode toggle hides .quiz-top and .quiz-foot
+  expect(container.querySelector('.quiz-top')).not.toBeNull()
+  fireEvent.click(container.querySelector('.focus-btn')!)
+  expect(container.querySelector('.quiz.focused')).not.toBeNull()
+  expect(container.querySelector('.quiz-top')).toBeNull()
+  expect(container.querySelector('.quiz-foot')).toBeNull()
+})

@@ -1,0 +1,106 @@
+@font-face {
+  font-family: Manrope;
+  src: url('./manrope.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --home-gap: clamp(32px, 5vw, 68px);
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #e9eef6;
+  --surface-3: #dce5f2;
+  --ink: #12233f;
+  --muted: #52647a;
+  --line: #d5dde6;
+  --orange: #ff8753;
+  --orange-hover: #ff9d6e;
+  --orange-ink: #12233f;
+  --blue: #2452bf;
+  --blue-soft: #e5edfc;
+  --blue-line: #a9c3f2;
+  --blue-hover: #d5e4fc;
+  --green: #0b6e4f;
+  --green-bg: #e4f6ee;
+  --green-line: #2a9470;
+  --green-bar: #1f8a65;
+  --red: #a8203a;
+  --red-bg: #fdecef;
+  --red-line: #d64b65;
+  --red-bar: #c93852;
+  --tint: #eef3fb;
+  --accent-bg: #e4edff;
+  --hero-bg: #12233f;
+  --overview-bg: #142844;
+  --ring-track: #405371;
+  --overview-secondary: #c8d8ee;
+  --notice-bg: #ffe2cc;
+  scrollbar-color: #97a9bf var(--bg);
+  caret-color: var(--blue);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c1422;
+  --surface: #152236;
+  --surface-2: #22344d;
+  --surface-3: #2d4363;
+  --ink: #eef3ff;
+  --muted: #a8bbd4;
+  --line: #334763;
+  --orange: #ff8753;
+  --orange-hover: #ff9d6e;
+  --orange-ink: #12233f;
+  --blue: #8eb8ff;
+  --blue-soft: #1f375c;
+  --blue-line: #4a73b8;
+  --blue-hover: #284674;
+  --green: #8ee8c0;
+  --green-bg: #113a31;
+  --green-line: #3ca37c;
+  --green-bar: #49c496;
+  --red: #ff9eb0;
+  --red-bg: #441c28;
+  --red-line: #d95d75;
+  --red-bar: #e3657d;
+  --tint: #1d2c43;
+  --accent-bg: #223e68;
+  --hero-bg: #192d4c;
+  --overview-bg: #192d4c;
+  --ring-track: #475f7f;
+  --notice-bg: #52341f;
+  scrollbar-color: #506684 var(--bg);
+}
+
+@theme inline {
+  --font-sans: Manrope, 'Segoe UI', sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-orange: var(--orange);
+  --color-orange-hover: var(--orange-hover);
+  --color-orange-ink: var(--orange-ink);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-line: var(--blue-line);
+  --color-blue-hover: var(--blue-hover);
+  --color-green: var(--green);
+  --color-green-bg: var(--green-bg);
+  --color-green-line: var(--green-line);
+  --color-green-bar: var(--green-bar);
+  --color-red: var(--red);
+  --color-red-bg: var(--red-bg);
+  --color-red-line: var(--red-line);
+  --color-red-bar: var(--red-bar);
+  --color-tint: var(--tint);
+  --color-accent-bg: var(--accent-bg);
+  --color-hero-bg: var(--hero-bg);
+  --color-overview-bg: var(--overview-bg);
+  --color-ring-track: var(--ring-track);
+  --color-notice-bg: var(--notice-bg);
+}
