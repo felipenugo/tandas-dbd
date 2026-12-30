@@ -81,7 +81,7 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |   `-- storage.ts
 |   |-- components/
 |   |   |-- BuilderDialog.tsx
-|   |   |-- DevTools.tsx      # dev-only (__TANDAS_DEV__), tree-shaken in prod
+|   |   |-- DevTools.tsx
 |   |   |-- EasterEggDialog.tsx
 |   |   |-- Icons.tsx
 |   |   |-- ModalDialog.tsx
@@ -102,13 +102,13 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |-- data/
 |   |-- questions.json
 |   `-- bank/
-|       |-- ca.json           # Catalan explanations only (questions stay 1:1 PDF)
-|       |-- en.json           # English questions, options and explanations
-|       `-- es.json           # Spanish questions and options (explanations stay in questions.json)
+|       |-- ca.json
+|       |-- en.json
+|       `-- es.json
 |-- assets/
 |   |-- favicon.svg
 |   |-- manrope.woff2
-|   |-- og-image.png          # link preview, rendered from scripts/og-image.html
+|   |-- og-image.png
 |   `-- OFL.txt
 |-- tests/
 |   |-- app.test.tsx
