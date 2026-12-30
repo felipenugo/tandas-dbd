@@ -27,7 +27,7 @@
       "Podem propagar-los de totes les maneres anteriors"
     ],
     "answer": 4,
-    "why": "Son los cuatro momentos de refresco válidos: on statement (tras cada DML) y on commit (al confirmar) sincronizan dentro de la transacción con más coste de escritura; on demand y next <date> aplazan el refresco y admiten inconsistencias temporales.",
+    "why": "Los cuatro son momentos de refresco válidos: on statement (tras cada DML; evita el log pero penaliza toda escritura y su rollback) y on commit (al confirmar) evitan inconsistencias; on demand y next <date> aplazan el refresco y admiten inconsistencias temporales.",
     "ref": "06 · p. 25"
   },
   {
@@ -55,7 +55,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "El log pertenece a la tabla origen. Si tres vistas se mantienen a partir de esa tabla, comparten un único log que debe proporcionar la información necesaria para las tres.",
+    "why": "En Oracle solo se permite un log por tabla origen. Si varias vistas materializadas se mantienen de forma incremental sobre ella, comparten ese único log, que debe incluir PK o ROWID y los atributos necesarios para refrescarlas todas.",
     "ref": "06 · p. 27"
   },
   {
@@ -69,7 +69,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El refresco incremental solo compensa cuando cambian pocas filas. Ante una modificación masiva (o si una misma fila de la vista se actualiza varias veces en la transacción), mantener y aplicar el log puede resultar más caro que recalcular toda la vista de golpe.",
+    "why": "El refresco incremental solo compensa cuando cambian pocas filas. Ante una modificación masiva, mantener y aplicar el log puede resultar más caro que recalcular toda la vista (refresco completo). En on statement, además, una misma fila puede actualizarse varias veces.",
     "ref": "06 · pp. 25–26"
   },
   {
@@ -125,7 +125,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El usuario consulta las tablas. El SGBD reconoce que una vista materializada puede proporcionar el resultado y decide si aprovecha el trabajo ya calculado.",
+    "why": "El query rewriting es automático y transparente: el usuario consulta las tablas base y es el SGBD quien decide aprovechar una vista materializada. No debe confundirse con view expansion, donde se consulta una vista y el SGBD la traduce a las tablas.",
     "ref": "06 · pp. 32–33"
   },
   {
@@ -202,7 +202,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Un disparador puede mantener una tabla auxiliar con el resultado precalculado. Esta alternativa exige programar la sincronización y adaptar las consultas para aprovecharla.",
+    "why": "Sí: un disparador puede mantener una tabla auxiliar precalculada. Permite flexibilidad y reescribir cualquier consulta, pero complica la gestión del SGBD y obliga a programar el mantenimiento y una reescritura ad hoc que ata a los usuarios a herramientas propias.",
     "ref": "06 · p. 39"
   },
   {
@@ -232,7 +232,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Con D dimensiones y L niveles por dimensión más el nivel All, hay (L + 1)^D combinaciones. Por ejemplo, con cuatro dimensiones y un único nivel además de All hay 16.",
+    "why": "Con D dimensiones y L niveles por dimensión (sin contar All), hay (L + 1)^D combinaciones. En el ejemplo de clase, cuatro dimensiones con un nivel propio más All generan (1 + 1)^4 = 16 vistas (de GROUP BY D1, D2, D3, D4 hasta GROUP BY ()).",
     "ref": "06 · p. 41"
   },
   {
@@ -277,7 +277,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Greedy elige en cada paso la vista que más mejora el coste y cabe en los límites, pero eso puede agotar espacio que habría permitido una combinación global mejor. Solo garantiza al menos el 63% de la mejora óptima, no el óptimo absoluto.",
+    "why": "Greedy elige en cada paso la vista que más mejora el coste y cabe en los límites, pero eso puede agotar espacio que habría permitido una combinación global mejor. Solo garantiza al menos el 63 % de la mejora óptima, no el óptimo absoluto.",
     "ref": "06 · p. 44"
   },
   {
@@ -321,7 +321,7 @@
       "max(|T|, ndist(a₁) · … · ndist(aₙ))"
     ],
     "answer": 2,
-    "why": "Los grupos no pueden superar las filas de la tabla (|T|) ni el máximo de combinaciones de los atributos del GROUP BY (ndist(a₁)·…·ndist(aₙ)). Por eso se toma el mínimo: con |T|=100.000, ndist(cand)=10 y ndist(edat)=100 salen min(100.000, 1.000) = 1.000 filas.",
+    "why": "Los grupos no pueden superar |T| ni las combinaciones del GROUP BY (ndist(a₁) · … · ndist(aₙ)). El mínimo evita sobrestimar si el producto supera |T| (max toma la cota peor). En clase: con |T| = 100.000, ndist(cand) = 10 y ndist(edat) = 100 → min(100.000, 1.000) = 1.000.",
     "ref": "06 · p. 47"
   },
   {
@@ -352,7 +352,7 @@
       "Reconsiderar l’esquema relacional"
     ],
     "answer": 0,
-    "why": "Las tareas físicas incluyen adaptar el esquema, reconsiderar su organización, elegir estructuras y medir el rendimiento. Los requisitos del usuario ya son una entrada del diseño.",
+    "why": "Las cuatro tareas físicas son adaptar el esquema lógico al SGBD, reconsiderar el relacional (p. ej., particionado), elegir estructuras (índices, vistas materializadas) y probar el rendimiento. Los requisitos ya se cerraron antes y son una entrada previa, no una tarea física.",
     "ref": "07 · p. 7"
   },
   {
@@ -465,7 +465,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "SQL’03 separa DEFINITION_SCHEMA (61 \"tablas\" orientadas al administrador) e INFORMATION_SCHEMA (71+43 vistas orientadas a usuarios). La mayoría coinciden en contenido, pero sirven a perfiles distintos.",
+    "why": "SQL’03 separa DEFINITION_SCHEMA (61 «tablas» orientadas al administrador) e INFORMATION_SCHEMA (71+43 vistas orientadas a usuarios). La mayoría coinciden en contenido, pero sirven a perfiles distintos.",
     "ref": "07 · p. 14"
   },
   {
@@ -552,7 +552,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "El esquema del bloque muestra una cabecera y referencias que permiten localizar los registros dentro del bloque, incluso cuando varía su longitud.",
+    "why": "Cada bloque incluye una cabecera con apuntadores internos a sus registros. Esas referencias permiten localizar cada fila dentro de la página aunque haya espacio libre o registros de longitud variable.",
     "ref": "07 · p. 19"
   },
   {
@@ -566,7 +566,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "Además de las filas, el bloque reserva espacio de control. La cabecera y las referencias a registros son ejemplos de metadatos internos.",
+    "why": "Además de las tuplas y el espacio libre, cada bloque almacena su cabecera y los apuntadores a los registros. Esos datos de control son metadatos internos del bloque, distintos de los metadatos globales del catálogo.",
     "ref": "07 · p. 19"
   },
   {
@@ -580,7 +580,7 @@
       "False"
     ],
     "answer": 1,
-    "why": "El formato de almacenamiento contempla registros tanto de longitud fija como variable. Dos filas de un mismo bloque pueden ocupar cantidades distintas de bytes.",
+    "why": "Un mismo bloque admite registros tanto de longitud fija como variable (p. ej., por columnas VARCHAR). Así, dos filas de una misma página pueden ocupar distintos bytes y se localizan mediante los apuntadores de la cabecera.",
     "ref": "07 · p. 19"
   },
   {
@@ -594,7 +594,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "Las hojas del B+ mantienen las entradas en orden de clave. Eso permite recorrer un rango de claves aunque las filas a las que apuntan estén repartidas por la tabla.",
+    "why": "Las hojas del B+ mantienen las entradas ordenadas por clave (p. ej., 2, 3, 6, 8, 14, 18), aunque las filas de la tabla estén desordenadas (14, 8, 3, 18, 2, 6). Así permite búsquedas por rango sin reordenar la tabla.",
     "ref": "07 · p. 20"
   },
   {
@@ -664,7 +664,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "Con la misma capacidad de 2d entradas por bloque, el modelo asigna al hash una carga de 4/5 y al B+ una de 2/3. El hash guarda más entradas por bloque en promedio.",
+    "why": "Con la misma capacidad de 2d entradas por bloque, el modelo asume una carga del 80 % (4/5) para los buckets hash frente al 66 % (2/3) para los nodos B+. Así, cada bucket almacena más entradas de media.",
     "ref": "07 · pp. 20, 22"
   },
   {
@@ -692,7 +692,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "En el modelo clustered se ordenan físicamente las filas según la clave indexada. Por eso recorrer valores próximos permite aprovechar la cercanía de las filas.",
+    "why": "En un índice clustered, las filas de la tabla se ordenan físicamente por la clave indexada (por ello solo puede haber uno por tabla). Así, las tuplas con valores próximos comparten bloques, abaratando los rangos y agrupaciones.",
     "ref": "07 · p. 21"
   },
   {
@@ -706,7 +706,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "El modelo deja libre un tercio de cada bloque de datos para mantener el orden. Para almacenar B bloques llenos se necesitan ⌈1,5B⌉ bloques físicos, además del árbol.",
+    "why": "Para conservar el orden ante inserciones, cada bloque de datos solo se llena a 2/3 (un tercio libre). Por eso los B bloques llenos pasan a ocupar ⌈B / (2/3)⌉ = ⌈1,5B⌉ bloques físicos, además de los nodos del árbol.",
     "ref": "07 · pp. 21, 25"
   },
   {
@@ -752,7 +752,7 @@
       "False"
     ],
     "answer": 1,
-    "why": "El índice puede almacenar datos amplios e incluso registros enteros. Además, cada índice adicional ocupa bloques. El espacio disponible sí puede limitar la elección.",
+    "why": "Un índice puede ocupar tanto o más que la tabla si almacena registros enteros o muchos atributos. Además, en tablas grandes definir varios índices acumula bloques rápidamente (p. ej., cada B+ añade ∑ ⌈|T|/uⁱ⌉ bloques) y sí puede agotar el espacio disponible.",
     "ref": "07 · pp. 17–18, 36"
   },
   {
@@ -808,7 +808,7 @@
       "False"
     ],
     "answer": 1,
-    "why": "También cuentan los bloques de la estructura de acceso. Por ejemplo, buscar una fila con B+ cuesta h + 1 en el modelo, incluyendo el recorrido del índice y el acceso al dato.",
+    "why": "También cuentan los bloques del propio índice, no solo los de la tabla. Buscar una tupla en el modelo cuesta h + 1 accesos con B+ o clustered (árbol más bloque de datos) y 1 + 1 con hash (bucket más bloque de datos).",
     "ref": "07 · pp. 30–32"
   },
   {
@@ -864,7 +864,7 @@
       "False"
     ],
     "answer": 1,
-    "why": "La utilidad depende de la operación. Una condición selectiva puede aprovechar el índice y una consulta que procesa la tabla entera puede preferir un barrido.",
+    "why": "Depende de la consulta: B+ y hash brillan con selecciones muy selectivas (y hash solo por igualdad), pero pierden frente a un barrido en procesamientos masivos o con baja selectividad. Además, aplicar una función al atributo indexado suele impedir usar el índice.",
     "ref": "07 · pp. 36–38"
   },
   {
@@ -934,7 +934,7 @@
       "False"
     ],
     "answer": 1,
-    "why": "En tablas pequeñas puede bastar con leer unos pocos bloques. El coste de recorrer el índice y después leer los datos puede superar el de ese barrido.",
+    "why": "En tablas con muy pocos bloques (p. ej., B = 1 o B = 2), un barrido completo cuesta B accesos y no compensa pagar además el acceso al índice (h + 1 en B+, o 1 + 1 en hash). Tampoco conviene indexar tablas muy volátiles o de acceso siempre masivo.",
     "ref": "07 · pp. 36–38"
   },
   {
@@ -962,7 +962,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "La consulta obtiene del propio índice todo lo que necesita. Por ejemplo, si las claves de edad relevantes están en las hojas, se puede calcular MIN(age) sin recuperar las filas de la tabla.",
+    "why": "Todos los atributos que necesita la consulta ya están en el índice, evitando acceder a la tabla. Con un índice sobre age se resuelven solo con sus hojas consultas como MIN(age), AVG(age), DISTINCT age o GROUP BY age (y también ciertos joins).",
     "ref": "07 · p. 39"
   },
   {
@@ -992,7 +992,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "SQL especifica qué filas se quieren. El plan de acceso concreta cómo obtenerlas, con algoritmos y estructuras físicas.",
+    "why": "SQL (declarativo, de alto nivel e independiente del físico) dice «qué» filas se buscan. El plan de acceso (procedural, de bajo nivel y dependiente de las estructuras físicas) detalla «cómo» obtenerlas con algoritmos y rutas de acceso.",
     "ref": "08 · p. 7"
   },
   {
@@ -1036,7 +1036,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El espacio de planes posibles puede ser enorme. En un tiempo razonable se obtiene una aproximación y puede quedar fuera una alternativa mejor.",
+    "why": "El espacio de búsqueda (órdenes de join, algoritmos y caminos de acceso) crece de forma combinatoria. Para no demorar la respuesta, el optimizador busca solo una buena aproximación en tiempo razonable y puede descartar el plan óptimo.",
     "ref": "08 · p. 8"
   },
   {
@@ -1064,7 +1064,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "La entrada y la salida de esta fase son sentencias SQL equivalentes. El cambio a un árbol algebraico llega en la fase sintáctica.",
+    "why": "La fase semántica transforma una sentencia SQL en otra sentencia SQL equivalente usando lógica y restricciones de integridad; el lenguaje no cambia. El paso de SQL a árbol de álgebra relacional ocurre en la fase sintáctica.",
     "ref": "08 · p. 10"
   },
   {
@@ -1106,7 +1106,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "En mark < 6 AND mark < 7 basta la primera condición. Todo valor que la cumple satisface también la segunda.",
+    "why": "Puede eliminar predicados redundantes: en mark < 6 AND mark < 7 basta mark < 6. También compacta disyunciones largas de valores enteros consecutivos (mark = 5 OR … OR mark = 10 → mark BETWEEN 5 AND 10).",
     "ref": "08 · p. 11"
   },
   {
@@ -1120,7 +1120,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Si e.dpt = d.code y d.code > 5, también se deduce e.dpt > 5. Añadir ese filtro permite reducir las filas de empleados antes del join.",
+    "why": "Por transitividad, de e.dpt = d.code AND d.code > 5 se deduce y añade AND e.dpt > 5. Aunque el WHERE se alarga, permite filtrar empleados antes del join y bajar el coste total.",
     "ref": "08 · p. 12"
   },
   {
@@ -1148,7 +1148,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "En esta fase el SQL se convierte en un árbol de álgebra relacional. Las hojas representan tablas y los nodos internos representan operaciones.",
+    "why": "A diferencia de la fase semántica (SQL → SQL), la sintáctica traduce el SQL a un árbol de álgebra relacional: las hojas son tablas base (tras expandir vistas), los nodos internos son operaciones y la raíz es el resultado.",
     "ref": "08 · p. 16"
   },
   {
@@ -1220,7 +1220,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Separar un AND en dos selecciones puede añadir nodos para aplicar cada filtro en una rama distinta. Importa el tamaño de los resultados intermedios, aunque haya más operaciones.",
+    "why": "Separar un AND en varias selecciones y bajar proyecciones a distintas ramas suele añadir nodos al árbol (además de claves de enlace o PK si hacen falta). El objetivo es achicar los resultados intermedios, no minimizar el número de operaciones.",
     "ref": "08 · p. 21"
   },
   {
@@ -1234,7 +1234,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "La regla tiene una excepción. Si al bajar la proyección una rama la deja sobre la tabla y la otra no, la primera puede conservarla justo encima de la hoja.",
+    "why": "La regla tiene una excepción: si al bajar la proyección una rama la deja justo sobre la tabla base y la otra sobre una selección, la primera la conserva encima de la hoja (como en la rama Wines frente a Vintages y Producers).",
     "ref": "08 · p. 21"
   },
   {
@@ -1248,7 +1248,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "La simplificación fusiona subárboles idénticos. Dos ramas que necesitan el mismo resultado pasan a compartir un único cálculo.",
+    "why": "El paso de simplificación fusiona subárboles idénticos: dos ramas iguales (p. ej., filtrar R con A > 10) se unifican en un solo nodo compartido para no recalcularlo, dejando un grafo en lugar de un árbol estricto.",
     "ref": "08 · p. 22"
   },
   {
@@ -1262,7 +1262,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Al compartir un subárbol, un nodo puede alimentar a dos padres. Esa estructura es un grafo y deja de cumplir la definición estricta de árbol.",
+    "why": "Al fusionar subárboles comunes (p. ej., dos ramas que aplican A > 10 sobre R), un mismo nodo tiene dos padres. Deja de ser un árbol estricto y pasa a ser un grafo acíclico dirigido, donde la salida compartida se calcula una sola vez.",
     "ref": "08 · p. 22"
   },
   {
@@ -1318,7 +1318,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Se aplica el mismo filtro a las dos entradas de la unión, intersección o diferencia. Para cada fila que pasa el filtro, su pertenencia a cada conjunto sigue siendo la misma.",
+    "why": "Por la regla III, σ(Ai = a) sobre R ∪ S, R ∩ S o R − S equivale a aplicar ese filtro a las dos ramas antes de operar: no hace falta añadir atributos. A diferencia de la proyección, aquí nunca se pierden ni inventan filas.",
     "ref": "08 · p. 26"
   },
   {
@@ -1332,7 +1332,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Para evaluar A = 5 después de proyectar, A tiene que seguir disponible. Si la proyección lo elimina, hay que conservarlo provisionalmente y quitarlo al final.",
+    "why": "Solo conmuta libremente si el atributo del filtro sigue en la proyección (regla IV). Si se descarta (p. ej., filtrar Ai = a y proyectar solo Ap, Aq), hay que añadir Ai provisionalmente antes de filtrar y eliminarlo con otra proyección después (regla V).",
     "ref": "08 · pp. 27–28"
   },
   {
@@ -1346,7 +1346,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Aunque la salida solo pida nombres, un join por id necesita los identificadores. Si se proyectan antes, hay que añadir las claves de enlace y retirarlas después.",
+    "why": "Si los atributos de enlace (Ai, Bj) están en la proyección, conmuta libremente (regla VI). Si la salida solo pide nombres pero el join enlaza por id, hay que conservar esos id antes de unir y quitarlos después (regla VII).",
     "ref": "08 · pp. 29–30"
   },
   {
@@ -1376,7 +1376,7 @@
       "Totes dues"
     ],
     "answer": 3,
-    "why": "En los joins internos estudiados se pueden intercambiar ramas y cambiar la agrupación de tres tablas conservando sus condiciones. Son conmutatividad y asociatividad.",
+    "why": "En joins internos se cumplen ambas: conmutatividad (R ⋈ S ≡ S ⋈ R, regla XI), que permite intercambiar ramas, y asociatividad ((R ⋈ S) ⋈ T ≡ R ⋈ (S ⋈ T), regla XII), que permite reagrupar tres o más tablas. Ambas amplían el espacio de planes físicos.",
     "ref": "08 · pp. 34–35"
   },
   {
@@ -1452,7 +1452,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Un join puede necesitar ordenar previamente una entrada y DISTINCT puede exigir eliminación de duplicados. Esos pasos físicos añaden nodos al plan.",
+    "why": "La fase física puede añadir nodos inexistentes en el árbol sintáctico: ordenaciones previas (p. ej., para un Sort-Match), eliminación de duplicados (DISTINCT) o cálculo de agrupaciones y agregados.",
     "ref": "08 · pp. 47–50"
   },
   {
@@ -1528,7 +1528,7 @@
       "… el mateix que l’ordre dels atributs a la clau primària de la taula de fets."
     ],
     "answer": 1,
-    "why": "En el esquema de pipelining estudiado conviene empezar por el join que más filas descarta, es decir, el de menor SF. Así llegan menos filas a los accesos posteriores.",
+    "why": "«Más selectivo» significa menor factor de selectividad (SF), es decir, más filas descartadas. Poner primero el join más selectivo y al final el menos selectivo evita propagar tuplas inútiles a las búsquedas posteriores (esquema Sales–Product–Place–Time).",
     "ref": "08 · p. 51"
   },
   {
@@ -1542,7 +1542,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Falta el coste de escribir el resultado cuando se materializa. Leer las entradas y resolver la operación solo cubre la primera parte del cálculo.",
+    "why": "Falta sumar el coste de escribir la salida cuando se materializa: coste(op) = coste(resolverla, incluida la lectura de entradas) + coste(escribir el resultado). Estos costes dependen de CPU, acceso a memoria y acceso a disco.",
     "ref": "08 · p. 52"
   },
   {
@@ -1570,7 +1570,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "El procedimiento estima cardinalidad, tamaño y coste de cada alternativa generada para compararlas. «Generada» es la palabra clave, porque la búsqueda puede dejar fuera planes posibles.",
+    "why": "El optimizador evalúa cardinalidad, tamaño y coste de cada alternativa que genera en el espacio de búsqueda (orden de joins, algoritmos y accesos) para elegir la mejor; no necesariamente genera todos los planes posibles.",
     "ref": "09 · p. 5"
   },
   {
@@ -1584,7 +1584,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El denominador es el máximo de filas posibles. Para una selección sobre R se divide por |R| y para un join de R y S, por |R|·|S|.",
+    "why": "Doble error: el denominador es el máximo posible (no el mínimo) y el SF (0 ≤ SF ≤ 1) solo se define para selección (sobre |R|) y join (sobre |R|·|S|), no para cualquier operación.",
     "ref": "09 · p. 6"
   },
   {
@@ -1824,7 +1824,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Solo caben registros completos. Si 1000 bytes se dividen entre 300 bytes por registro, entran tres y sobran 100 bytes. Se redondea hacia abajo.",
+    "why": "Solo caben registros completos, así que se redondea por defecto (suelo), no por exceso: RR = ⌊block_size/record_length⌋. Con bloques de 1000 B y filas de 300 B caben 3 (sobran 100 B); el redondeo por exceso se usa al calcular BR.",
     "ref": "09 · p. 13"
   },
   {
@@ -1838,7 +1838,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Cuando la división deja resto, las filas sobrantes necesitan un bloque adicional. Por ejemplo, 21 registros a 10 por bloque ocupan 3 bloques.",
+    "why": "El modelo usa el redondeo por exceso (techo): BR = ⌈|R|/RR⌉. Si la división deja resto, las filas sobrantes requieren un bloque adicional; por ejemplo, 21 registros a 10 por bloque ocupan ⌈21/10⌉ = 3 bloques.",
     "ref": "09 · p. 13"
   },
   {
@@ -1852,7 +1852,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El algoritmo de listas de RID empieza por la forma normal conjuntiva, una conjunción de grupos OR. Así puede unir candidatos dentro de cada grupo y después intersectar los grupos.",
+    "why": "Se transforma a forma normal conjuntiva (FNC), no disjuntiva (FND): una conjunción de paréntesis OR, como (A OR C) AND (B OR C). Así se unen listas de RID dentro de cada grupo y luego se intersectan los resultados entre grupos.",
     "ref": "09 · p. 15"
   },
   {
@@ -1964,7 +1964,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Cada valor distinto del atributo indexado tiene su propia lista. La posición de cada bit identifica la fila y el 1 indica que contiene ese valor.",
+    "why": "Cada valor distinto del atributo indexado tiene su propia lista de |T| bits (ndist(A)·|T| en total). La posición identifica la fila y cada bit marca 1 (presente) o 0 (ausente) para ese valor.",
     "ref": "09 · p. 19"
   },
   {
@@ -1978,7 +1978,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "El OR bit a bit reúne las filas de cualquiera de las dos listas y el AND conserva las comunes. Son respectivamente unión e intersección de RID.",
+    "why": "Las operaciones de conjuntos sobre RID se traducen a lógica bit a bit: la unión (∪) equivale a OR y la intersección (∩) a AND, como en (Ballpoint OR Pencil) AND Catalunya. Da el mismo conjunto de filas, pero operando mucho más rápido.",
     "ref": "09 · pp. 19–21"
   },
   {
@@ -1992,7 +1992,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Cada máscara identifica filas con un valor concreto. En el modelo del curso los bitmaps no resuelven directamente desigualdades como A > 5.",
+    "why": "Cada lista de bits solo codifica igualdad con un valor concreto, por lo que los bitmaps no sirven para desigualdades ni rangos (p. ej., A > 5 o A <> 5). En el modelo del curso solo evalúan combinaciones de igualdades mediante AND/OR.",
     "ref": "09 · p. 19"
   },
   {
@@ -2076,7 +2076,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El hash agrupa por cubeta y carece de orden global entre claves. Recorrer sus cubetas no produce una secuencia ordenada.",
+    "why": "La función hash dispersa las claves en cubetas sin preservar orden global entre ellas, así que recorrerlas no devuelve los datos ordenados. Para ordenar es inútil (a diferencia de un B+), aunque sí sirve para agrupar duplicados.",
     "ref": "09 · p. 26"
   },
   {
@@ -2092,7 +2092,7 @@
       "És irrellevant"
     ],
     "answer": 3,
-    "why": "El modelo solo mide accesos a disco: sort() ordena cada grupo en RAM, así que no es «Cap» (C), pero usar Bubble Sort (A) o Quick Sort (B) no cambia las lecturas ni escrituras de bloques. Por eso el algoritmo interno es irrelevante (D).",
+    "why": "El modelo solo mide accesos a disco: sort() ordena cada grupo en RAM, así que no es «Ninguno» (C), pero usar Bubble Sort (A) o Quick Sort (B) no cambia las lecturas ni escrituras de bloques. Por eso el algoritmo interno es irrelevante (D).",
     "ref": "09 · pp. 27–29"
   },
   {
@@ -2106,7 +2106,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Los tramos ya ordenados se guardan en archivos temporales antes de la fusión. Juntos contienen las filas de toda la tabla, por lo que su volumen crece en proporción a B.",
+    "why": "Los tramos ya ordenados se vuelcan a archivos temporales antes de fusionarlos en merge(). Juntos almacenan todas las filas de la tabla (sin huecos vacíos), así que requieren un espacio temporal del orden de BT bloques.",
     "ref": "09 · pp. 28–29"
   },
   {
@@ -2134,7 +2134,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Si otra operación ya lee las filas, puede descartar columnas al producir su salida y no añade otra pasada. Una proyección aislada sí requiere leer la tabla.",
+    "why": "Si otra operación ya procesa las filas, elimina columnas al vuelo sin coste extra (0 accesos). En cambio, una proyección aislada sin ninguna otra operación (p. ej., SELECT A FROM T;) sí debe leer toda la tabla y cuesta B bloques.",
     "ref": "09 · p. 32"
   },
   {
@@ -2148,7 +2148,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "No coinciden por el índice hash: en ordenación es inútil porque no mantiene orden entre claves, mientras que en eliminación de duplicados basta agrupar valores iguales y sí se considera. Su coste estimado es ⌈1,25(|T|/2^d)⌉ (probablemente +|T|).",
+    "why": "No coinciden por el hash: es inútil para ordenar (sin orden global), pero sí se considera para eliminar duplicados porque basta agrupar iguales. Su coste estimado es ⌈1,25(|T|/(2d))⌉ bloques (y probablemente +|T| si hay que ir a la tabla).",
     "ref": "09 · pp. 26, 32"
   },
   {
@@ -2162,7 +2162,7 @@
       "False"
     ],
     "answer": 0,
-    "why": "El cluster conjunto reserva espacio libre. En el modelo ocupa ⌈1,5·(B_R + B_S)⌉ bloques, más que la suma de las tablas compactas.",
+    "why": "Para mantener juntas las filas relacionadas de R y S y absorber inserciones, el cluster reserva espacio libre: ocupa ⌈1,5·(B_R + B_S)⌉ bloques frente a B_R + B_S de las tablas separadas (50 % más).",
     "ref": "10 · p. 5"
   },
   {
@@ -2204,7 +2204,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "RNL recorre la tabla externa e inicia una búsqueda en la interna por cada fila externa. Invertirlas cambia cuántas búsquedas se hacen y qué índice estaría disponible.",
+    "why": "RNL recorre la externa y consulta el índice de la interna por cada fila: cuesta B_R + |R|·(acceso a S). Invertirlas cambia el coste, e incluso puede ser inviable si la nueva interna no tiene índice sobre la join.",
     "ref": "10 · p. 7"
   },
   {
@@ -2218,7 +2218,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "RNL solo es útil si existe un índice previo sobre el atributo de join en la tabla interna (B+, Hash o Clustered). Aunque el pseudocódigo incluye un else sin índice, obligaría a escanear toda S por cada fila de R, resultando muy costoso.",
+    "why": "RNL solo es útil con un índice previo en la tabla interna (B+, Hash o Clustered). Aunque el pseudocódigo incluye un «else» sin índice, escanearía toda S por cada fila de R (coste B_R + |R|·B_S), prohibitivo en la práctica.",
     "ref": "10 · p. 7"
   },
   {
@@ -2232,7 +2232,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Una operación anterior sobre la entrada interna genera un resultado intermedio que ya no dispone del índice original. El acceso indexado de RNL debe llegar directamente a esa tabla base.",
+    "why": "Si el árbol ya aplica una operación (selección, join, etc.) sobre la tabla interna, el resultado intermedio pierde el índice original. Solo la entrada externa puede ser un resultado intermedio; la interna debe ser la tabla base.",
     "ref": "10 · p. 7"
   },
   {
@@ -2288,7 +2288,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "BNL puede comprobar cualquier condición θ comparando filas de cada tanda externa con la interna. Basta la memoria de trabajo del algoritmo, sin exigir índice, orden ni una tabla entera en memoria.",
+    "why": "BNL sirve para cualquier condición θ (incluso <, > o ≠) comparando tandas de M bloques externos con cada bloque interno (coste B_R + B_S·⌈B_R/M⌉). Solo requiere M + 2 páginas de memoria: ni índice, ni orden, ni que quepa una tabla.",
     "ref": "10 · p. 10"
   },
   {
@@ -2302,7 +2302,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Con R externa, el coste es B_R + ⌈B_R/M⌉·B_S. Al invertir las tablas cambia qué tamaño se divide por M y cuántas veces se repite el barrido interno.",
+    "why": "Con R externa cuesta B_R + B_S·⌈B_R/M⌉; con S externa, B_S + B_R·⌈B_S/M⌉. No son iguales en general: con B_R=2, B_S=10 y M=2 da 12 frente a 20.",
     "ref": "10 · p. 10"
   },
   {
@@ -2316,7 +2316,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Suele convenir poner la tabla pequeña fuera: con B_R=2, B_S=10 y M=2, B_R+⌈B_R/M⌉·B_S da 2+1·10=12 (pequeña fuera) frente a 10+5·2=20 (grande fuera). Solo en empates del techo ⌈B/M⌉ puede ganar la grande, por lo que se comparan ambos órdenes.",
+    "why": "Al contrario: suele ganar la tabla pequeña fuera. Con B_R=2, B_S=10 y M=2, B_R+B_S·⌈B_R/M⌉ da 2+10·1=12 frente a 10+2·5=20. Aunque por el techo ⌈B/M⌉ a veces gana la grande, lo habitual es la pequeña fuera y siempre conviene comparar ambos órdenes.",
     "ref": "10 · p. 10"
   },
   {
@@ -2344,7 +2344,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "En la fase de construcción se crea en memoria una tabla hash sobre la entrada pequeña. La siguiente fase la consulta sin depender de un índice previamente almacenado.",
+    "why": "Al contrario que RNL, Hash-Join no necesita ningún índice previo en disco: en la fase build construye una tabla hash temporal en memoria sobre la tabla pequeña y en probe la consulta bloque a bloque con la grande (coste B_R + B_S en una pasada).",
     "ref": "10 · p. 13"
   },
   {
@@ -2358,7 +2358,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Dos claves iguales van a la misma cubeta aplicando la misma función. Para una desigualdad, las parejas válidas pueden quedar en cubetas diferentes y la búsqueda deja de ser suficiente.",
+    "why": "Una función hash solo garantiza que claves iguales caigan en la misma cubeta: no preserva orden. En joins con <, > o ≠, las parejas válidas se dispersan en cubetas distintas y habría que recurrir a BNL o Sort-Match.",
     "ref": "10 · p. 13"
   },
   {
@@ -2372,7 +2372,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "La entrada pequeña construye la tabla hash y la grande se usa para consultar esa estructura. Aunque el coste de lectura sea una suma, las funciones de las dos entradas son distintas.",
+    "why": "Aunque el coste parezca simétrico (B_R + B_S), el papel de cada entrada no lo es: la tabla pequeña construye la hash en memoria (build, exige B_menor ≤ M en una pasada) y la grande solo la consulta (probe).",
     "ref": "10 · p. 13"
   },
   {
@@ -2386,7 +2386,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "La exigencia de que quepa la tabla pequeña es de la variante de una pasada. En dos pasadas basta con que quepa cada partición pequeña y se cumpla B_menor ≤ M² + M.",
+    "why": "Solo la variante de una pasada exige B_menor ≤ M. Si no cabe ninguna tabla, Two-pass Hash-Join particiona ambas en p = ⌈B_menor/M⌉ partes para que cada partición pequeña quepa en M (funciona hasta B_menor ≤ M² + M).",
     "ref": "10 · pp. 13–14"
   },
   {
@@ -2470,7 +2470,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Un índice clustered puede proporcionar el orden útil. También se puede ordenar explícitamente una tabla sin ese índice y después realizar la fusión.",
+    "why": "Tener un índice clustered ahorra la ordenación inicial (coste 0 en esa tabla), pero no es obligatorio: Sort-Match ordena antes cualquier tabla sin índice (2B si B ≤ M o 2B·⌈log_M B⌉ si no) y luego fusiona en B_R + B_S.",
     "ref": "10 · p. 17"
   },
   {
@@ -2484,7 +2484,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Las dos entradas se recorren en orden de clave y las coincidencias se emiten en ese mismo orden. Un operador posterior puede aprovecharlo si necesita precisamente esa clave.",
+    "why": "Al recorrer ambas entradas ya ordenadas y emitir coincidencias en secuencia, la salida queda ordenada por el atributo de join. Así, un ORDER BY, GROUP BY, DISTINCT o la siguiente Sort-Match sobre esa clave se ahorran volver a ordenar.",
     "ref": "10 · p. 17"
   },
   {
@@ -2516,7 +2516,7 @@
       "Els camins d’accés de les taules"
     ],
     "answer": 3,
-    "why": "Al desaparecer las escrituras y relecturas intermedias, importa cómo se accede a cada tabla. Por ejemplo, cada fila que supera un filtro puede provocar otra búsqueda en la siguiente dimensión.",
+    "why": "En un árbol left-deep con pipelining no se materializan resultados intermedios, así que el coste lo marcan los caminos de acceso (índices o scans) de cada tabla: por ejemplo, en un esquema estrella, cada fila de la tabla de hechos se canaliza por los índices de las dimensiones.",
     "ref": "10 · pp. 20–21"
   },
   {
@@ -2667,7 +2667,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Un parámetro puede cambiar cómo se elige un plan, cuánta memoria se usa o cuándo se comprueban los bloqueos. Por ejemplo, work_mem regula recursos y deadlock_timeout afecta a la gestión de bloqueos.",
+    "why": "Los parámetros ajustan cada subsistema del SGBD: p. ej., seq_page_cost o random_page_cost calibran el planificador, shared_buffers y work_mem regulan memoria y recursos, wal_buffers el registro WAL y deadlock_timeout los bloqueos.",
     "ref": "11 · p. 12"
   },
   {
@@ -2681,7 +2681,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El fillfactor fija el objetivo de llenado inicial. Una actualización puede ocupar el hueco reservado y superar ese porcentaje en la página.",
+    "why": "El fillfactor fija el llenado inicial al insertar o cargar la tabla, no un techo permanente. Con fillfactor = 60 % se reserva un 40 % libre para futuros UPDATE, que al crecer pueden acabar superando ese 60 % en el mismo bloque.",
     "ref": "11 · pp. 13–15"
   },
   {
@@ -2723,7 +2723,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Con muchas repeticiones, buscar una clave devuelve muchas direcciones y acceder a las filas puede resultar caro. Un árbol suele rendir mejor cuando cada valor selecciona pocas filas.",
+    "why": "Un árbol B+ rinde bien con atributos muy selectivos (pocas repeticiones). Con muchos duplicados, la entrada acumula listas largas de direcciones (RID), inflando el índice y encareciendo el acceso a la tabla; ahí las heurísticas descartan B+ y hash frente a bitmap.",
     "ref": "11 · pp. 17, 29"
   },
   {
@@ -2765,7 +2765,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Al actualizar una fila ya hay una posición para ella. Entre dos valores existentes basta cambiar los bits de esa posición. Un valor hasta entonces ausente exige añadir un vector.",
+    "why": "Al actualizar una fila su posición ya existe en todos los vectores. Si el nuevo valor ya está en el dominio, basta poner a «0» el bit anterior y a «1» el nuevo sin aumentar el tamaño; solo un valor inédito obliga a crear un vector adicional.",
     "ref": "11 · pp. 18–19"
   },
   {
@@ -2867,7 +2867,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El bitmap puede representar los NULL con su propio vector. Para localizar las filas correspondientes basta consultar las posiciones marcadas.",
+    "why": "El bitmap indexa los valores NULL con naturalidad dedicándoles un vector de bits propio, igual que a cualquier otro valor del dominio. Así permite resolver directamente consultas con IS NULL sin descartar ni excluir esas filas.",
     "ref": "11 · p. 22"
   },
   {
@@ -2881,7 +2881,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "En Oracle, UNIQUE y BITMAP son alternativas en la creación del índice. Aunque los datos actuales sean únicos, el bitmap por sí solo no impone esa restricción.",
+    "why": "En Oracle, CREATE [{UNIQUE|BITMAP}] INDEX hace excluyentes ambas cláusulas: aunque se permite crear un bitmap sobre un atributo cuyos valores sean únicos, no admite UNIQUE BITMAP ni sirve para comprobar o garantizar la unicidad.",
     "ref": "11 · p. 23"
   },
   {
@@ -2962,7 +2962,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Solo los índices simples crecen linealmente (5·t·a). Con índices multiatributo (donde importa el orden), hay a!/(a−c)! combinaciones posibles de c columnas en una tabla —ya cuadrático para c = 2: a·(a−1)—, generando explosión combinatoria.",
+    "why": "Solo los índices simples crecen linealmente (5·t·a para 5 tipos de estructura). Con índices multiatributo donde importa el orden, hay a!/(a−c)! variaciones ordenadas de c columnas por tabla —ya cuadrático para c = 2: a·(a−1)—, generando explosión combinatoria.",
     "ref": "11 · p. 28"
   },
   {
@@ -3060,7 +3060,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Un índice cluster determina cómo se agrupan físicamente las filas de la tabla. Esa misma disposición solo puede seguir un criterio de agrupación a la vez, aunque admita otros índices auxiliares.",
+    "why": "El índice cluster fija el único orden físico posible de las filas en los bloques de la tabla, así que solo cabe uno por tabla. Los demás índices (B+ secundarios, hash o bitmap) pueden coexistir porque únicamente almacenan punteros o vectores de bits sin reordenar los datos.",
     "ref": "11 · pp. 17, 30"
   },
   {
@@ -3074,7 +3074,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Con muchas repeticiones, hash sufre problemas de distribución porque demasiadas filas comparten clave; por ello un B+ es preferible a hash en ese escenario. Aun así, frente a ambos, la opción más adecuada suele ser un bitmap.",
+    "why": "Con muchas repeticiones, hash sufre problemas de distribución (colisiones masivas en las mismas cubetas) y empeora frente a un árbol B+. Si la selectividad es muy baja y hay pocas escrituras concurrentes, un bitmap supera directamente a ambos.",
     "ref": "11 · pp. 29–30"
   },
   {
@@ -3102,7 +3102,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "En ambos casos se filtran candidatos factibles, se mide la mejora sobre la configuración actual y se añade el de mayor beneficio. La siguiente vuelta vuelve a evaluar el ahorro marginal.",
+    "why": "Es el mismo esquema iterativo (con garantía mínima del 63 % de mejora): filtra los candidatos que caben en espacio y tiempo de mantenimiento, elige el de mayor beneficio y recalcula las mejoras marginales sobre la configuración resultante. Solo cambia «vista» por «índice».",
     "ref": "11 · p. 32"
   },
   {
@@ -3116,7 +3116,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El greedy no deshace decisiones previas: en cada iteración solo evalúa los candidatos que caben en el espacio y tiempo de mantenimiento restantes. Con 7 000 bloques libres en el ejemplo, descarta Clustered Structure (7 500) sin intentar eliminar elecciones anteriores.",
+    "why": "El greedy no deshace decisiones previas: en cada paso solo evalúa candidatos que caben en el espacio y tiempo restantes. Tras elegir Clustered (theme) (6011 bloques) quedan 989 de los 7000 libres, así que Clustered (name) (2703) queda fuera de presupuesto sin replantear elecciones previas.",
     "ref": "11 · pp. 32, 35–36"
   },
   {
@@ -3158,7 +3158,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "READ COMMITTED libera el bloqueo compartido al terminar cada lectura. Los bloqueos exclusivos de escritura sí permanecen hasta el final de la transacción.",
+    "why": "READ COMMITTED solo mantiene hasta el final los bloqueos exclusivos (X) de escritura; el compartido (S) se libera al acabar cada lectura. Así evita lecturas sucias, pero aún permite lecturas no repetibles (retener también los S hasta el final es REPEATABLE READ).",
     "ref": "12 · p. 7"
   },
   {
@@ -3172,7 +3172,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Las dos fases de 2PL se refieren a adquirir y liberar bloqueos. Una lectura puede quedar protegida por un único bloqueo compartido conservado hasta el final.",
+    "why": "Strict 2PL tiene dos fases —adquirir bloqueos y liberarlos al final—, no dos bloqueos por lectura. En REPEATABLE READ cada lectura pide un único bloqueo compartido (S) retenido hasta el final, evitando lecturas no repetibles.",
     "ref": "12 · p. 7"
   },
   {
@@ -3200,7 +3200,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Proteger más datos o retener los bloqueos durante más tiempo puede hacer que otras transacciones esperen. La aplicación debe determinar qué nivel de aislamiento necesita.",
+    "why": "Aislamiento y rendimiento son inversos: subir de READ UNCOMMITTED hacia SERIALIZABLE aumenta el número, exclusividad (S→X o tabla/índice) y duración de los bloqueos, elevando las esperas y la contención. Hay que relajar el nivel al mínimo que exija la aplicación.",
     "ref": "12 · pp. 8–9"
   },
   {
@@ -3263,7 +3263,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Al escribir se crea una nueva versión del gránulo. La anterior puede seguir disponible para una transacción cuya instantánea aún la necesita.",
+    "why": "Cada escritura crea una nueva versión del gránulo (valor, fila o bloque) en lugar de sobrescribir la anterior. Así las transacciones cuya instantánea es previa siguen leyendo la versión antigua sin bloquearse.",
     "ref": "12 · p. 11"
   },
   {
@@ -3333,7 +3333,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Cada escritura puede dejar versiones que todavía necesita alguna instantánea. Si se conservan también las que ya nadie puede ver, el espacio consumido sigue creciendo.",
+    "why": "En MVCC cada escritura acumula versiones nuevas; las que ya no son visibles para ninguna transacción activa se vuelven obsoletas. Sin un borrado periódico (vacuum), la base de datos crece sin límite y desperdicia espacio.",
     "ref": "12 · p. 11"
   },
   {
@@ -3361,7 +3361,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "En el modelo de snapshot isolation se resuelven las escrituras incompatibles con la regla first committer wins. Atribuirle bloqueos de escritura como mecanismo de control lo confunde con la variante basada en bloqueos.",
+    "why": "En Snapshot Isolation (SI) no se bloquea nada: ni lecturas ni escrituras. Si dos transacciones concurrentes modifican el mismo dato, la segunda en confirmar aborta por la regla first committer wins, no queda esperando un bloqueo (eso sería MVCC basado en bloqueos).",
     "ref": "12 · pp. 12–13"
   },
   {
@@ -3375,7 +3375,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Si dos transacciones concurrentes modifican el mismo dato, la que confirma primero puede obligar a abortar a la otra. Que las lecturas usen instantáneas no elimina los conflictos de escritura.",
+    "why": "Por la regla first committer wins, si dos transacciones concurrentes escriben el mismo dato, la primera confirma y la otra aborta obligatoriamente al hacer commit. Las instantáneas evitan bloqueos en lectura, no conflictos de escritura.",
     "ref": "12 · p. 12"
   },
   {
@@ -3403,7 +3403,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Las transacciones de solo lectura trabajan con una instantánea inicial. Las que también escriben usan 2PL estricto y publican sus copias privadas al confirmar.",
+    "why": "En MVCC basado en bloqueos se separan dos protocolos: las read-only leen sin bloqueos sobre una instantánea fijada por timestamp al inicio; las read-write usan strict 2PL (pudiendo bloquear hasta la tabla), toman timestamp al commit y publican entonces sus copias privadas.",
     "ref": "12 · p. 13"
   },
   {
@@ -3419,7 +3419,7 @@
       "No n’assignen mai cap"
     ],
     "answer": 2,
-    "why": "La marca temporal de una transacción de solo lectura fija la instantánea que consultará. Por eso se asigna al comenzar, antes de leer los gránulos.",
+    "why": "En MVCC basado en bloqueos, una transacción read-only recibe su timestamp al inicio para fijar la instantánea estable que leerá sin bloqueos. Asignarlo al final (o en la primera escritura) corresponde a las read-write, que publican copias al hacer commit.",
     "ref": "12 · p. 13"
   },
   {
@@ -3436,7 +3436,7 @@
       "No n’assignen mai cap"
     ],
     "answer": 0,
-    "why": "En MVCC basado en bloqueos, las versiones privadas de una transacción que escribe se publican al hacer commit. Ese es el momento de asignarles su marca temporal.",
+    "why": "Las read-write trabajan con strict 2PL sobre copias privadas y las publican solo al hacer commit; por eso reciben el timestamp al finalizar, cuando sus cambios pasan a ser visibles para futuras read-only (que toman el suyo al inicio).",
     "ref": "12 · p. 13"
   },
   {
@@ -3450,7 +3450,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "SSI registra conflictos y puede abortar una transacción para evitar una interferencia. Las marcas SIREAD proporcionan información sobre lectores sin obligar a esperar.",
+    "why": "Serializable Snapshot Isolation (SSI) no usa bloqueos ni hace esperar a nadie: registra lectores en SIREAD y vigila conflictos RW consecutivos; si detecta un patrón peligroso, aborta la transacción implicada en lugar de bloquearla.",
     "ref": "12 · pp. 14–15"
   },
   {
@@ -3478,7 +3478,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Un ciclo explica el problema de serializabilidad, pero este algoritmo evita buscar el ciclo completo. Vigila los pares consecutivos de conflictos RW y puede actuar aunque no se haya probado el ciclo.",
+    "why": "Aunque toda anomalía requiere un ciclo, SSI no busca ciclos completos ni rastrea conflictos WW/WR. Solo detecta dos aristas RW consecutivas (T1 → T2 → T3), simplificando el coste a cambio de posibles falsos positivos (abortos innecesarios).",
     "ref": "12 · p. 14"
   },
   {
@@ -3492,7 +3492,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Dos conflictos RW consecutivos pueden formar un camino que nunca se cierra. Si SSI aborta por esa señal, evita un riesgo que quizá no habría producido ninguna anomalía.",
+    "why": "Como SSI solo detecta dos aristas RW consecutivas sin comprobar si realmente cierran un ciclo en el grafo de precedencias, genera falsos positivos: puede abortar una transacción cuyo camino RW nunca habría provocado ninguna anomalía real.",
     "ref": "12 · p. 14"
   },
   {
@@ -3522,7 +3522,7 @@
       "… cap dels dos timestamps"
     ],
     "answer": 2,
-    "why": "BoT fija el inicio de la transacción y EoT indica cuándo se confirmó, si llegó a hacerlo. Comparar ambos instantes permite detectar qué transacciones se solaparon.",
+    "why": "SSI guarda dos marcas por transacción: BoT (inicio) y EoT (commit, o None si aún no confirmó). Compararlas —como T_reader.EoT > T.BoT en Write— permite saber si dos transacciones se solaparon y si existe conflicto RW.",
     "ref": "12 · pp. 15–16"
   },
   {
@@ -3538,7 +3538,7 @@
       "… en qualsevol cas."
     ],
     "answer": 0,
-    "why": "EoT empieza sin valor y el pseudocódigo lo asigna solo al aceptar el commit. Un aborto no publica cambios que deban volverse visibles desde ese instante.",
+    "why": "EoT se inicializa a None en Begin(T) y solo recibe T.EoT = time() cuando Commit(T) tiene éxito (tras descartar inConflict y outConflict simultáneos). Si la transacción hace rollback o aborta, no publica versiones nuevas ni fija EoT.",
     "ref": "12 · pp. 15–16"
   },
   {
@@ -3552,7 +3552,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El algoritmo mantiene listas de conflictos RW entrantes y salientes, además de versiones y lectores. Puede detectar el patrón peligroso sin almacenar el grafo completo de precedencias.",
+    "why": "SSI no almacena el grafo completo de precedencias ni se limita a transacciones read-write: por cada transacción (también las read-only) guarda solo sus listas inConflict y outConflict de aristas RW, y por gránulo sus versiones y la lista SIREAD.",
     "ref": "12 · pp. 14–15"
   },
   {
@@ -3582,7 +3582,7 @@
       "Totes les anteriors ho són"
     ],
     "answer": 2,
-    "why": "Un corte eléctrico puede borrar los buffers volátiles y dejar intactos los discos. En ese caso basta restaurar con el log. La reconstrucción responde a una pérdida del soporte, como un disco destruido.",
+    "why": "Un fallo eléctrico borra los buffers volátiles, pero deja intacto el disco: basta una restauración (undo/redo con el log, atomicidad). La reconstrucción (backup + log, durabilidad) solo es necesaria cuando se pierde el soporte físico, como en un incendio o un fallo de disco.",
     "ref": "12 · pp. 21–23, 26"
   },
   {
@@ -3598,7 +3598,7 @@
       "Durabilitat"
     ],
     "answer": 0,
-    "why": "La restauración usa undo y redo para que no queden efectos parciales de una transacción. Esa garantía de «todo o nada» es la atomicidad.",
+    "why": "La restauración aplica undo/redo con el log para garantizar el «todo o nada» (sin efectos parciales de transacciones abortadas o a medias): eso es atomicidad. La durabilidad corresponde a la reconstrucción tras perder el soporte físico.",
     "ref": "12 · pp. 20, 23–24"
   },
   {
@@ -3614,7 +3614,7 @@
       "Durabilitat"
     ],
     "answer": 3,
-    "why": "Tras perder el soporte, se recupera una copia y se rehacen con el log los cambios posteriores. El objetivo es que sobrevivan los efectos ya confirmados, que es la durabilidad.",
+    "why": "La reconstrucción afronta un fallo de hardware cargando el último backup y rehaciendo (redo) con el log los cambios posteriores. Busca que los efectos confirmados sobrevivan a la pérdida del disco (durabilidad), no el «todo o nada» (atomicidad, restauración).",
     "ref": "12 · pp. 20, 23, 26"
   },
   {
@@ -3630,7 +3630,7 @@
       "Llegeix del disc i la memòria"
     ],
     "answer": 2,
-    "why": "Fetch trae una página del disco a los buffers de memoria para poder trabajar con ella. Recuerda la dirección disco → memoria.",
+    "why": "Las transacciones no operan directamente sobre el disco sino sobre buffers volátiles. Fetch («traer») lee una página desde el disco (estable) y la copia a memoria (volátil): dirección disco → memoria. El inverso es Flush (memoria → disco).",
     "ref": "12 · p. 22"
   },
   {
@@ -3646,7 +3646,7 @@
       "Llegeix del disc i escriu a la memòria"
     ],
     "answer": 2,
-    "why": "Flush vuelca una página modificada desde los buffers al disco. El sentido memoria → disco es el inverso de fetch.",
+    "why": "Flush («vaciar/volcar») lee páginas modificadas (dirty pages) desde los buffers en memoria (volátil) y las escribe al disco (estable): dirección memoria → disco. Bajo WAL, antes de ese volcado el log correspondiente ya debe estar en disco.",
     "ref": "12 · pp. 22, 25"
   },
   {
@@ -3665,7 +3665,7 @@
       "Valor vell del grànul modificat"
     ],
     "answer": 0,
-    "why": "El log conserva cómo deshacer y rehacer cambios mediante identificadores, valores y enlaces entre operaciones. El plan de acceso explica cómo ejecutar la consulta y no forma parte de esa traza.",
+    "why": "El log guarda lo necesario para undo/redo: BEGIN/COMMIT/ROLLBACK, tipo de operación, ID del objeto, valor viejo y nuevo, puntero anterior (undo) y puntero siguiente (redo). El plan de acceso es decisión del optimizador y no interviene en la recuperación.",
     "ref": "12 · p. 24"
   },
   {
@@ -3682,7 +3682,7 @@
       "Durant un backup"
     ],
     "answer": 1,
-    "why": "Los flushes responden a seguridad y gestión de espacio: intervalo regular, umbral de páginas sucias, log lleno o inicio de un backup. Una sentencia DDL define esquema y no dispara por sí sola el volcado de buffers.",
+    "why": "Según las reglas del log, hay flush en cuatro casos: a intervalos regulares, al superar un umbral de páginas sucias (dirty pages), cuando el log se llena y durante un backup. Una sentencia DDL modifica esquema y no está entre esos disparadores.",
     "ref": "12 · p. 25"
   },
   {
@@ -3726,7 +3726,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Una copia refleja el estado de un instante. Para recuperar las modificaciones confirmadas entre esa copia y el fallo se necesitan las entradas posteriores del log.",
+    "why": "Fórmula de reconstrucción: estado actual de la BD = backup + log. Un backup (como mucho una o dos veces al día) solo captura un instante pasado; sin el log posterior se pierden todas las modificaciones confirmadas entre la copia y el fallo.",
     "ref": "12 · pp. 26–27"
   },
   {
@@ -3754,7 +3754,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "El procedimiento de reconstrucción empieza cargando un backup y después aplica los cambios del log. Configurar bien el log no proporciona por sí solo esa imagen de partida.",
+    "why": "La reconstrucción sigue BD actual = backup + log: primero carga la copia base y luego rehace (redo) el log posterior. Además, el log es cíclico y no sustituye la imagen completa de partida; sin backup también se pierden datos.",
     "ref": "12 · pp. 26–27"
   },
   {
@@ -3768,7 +3768,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Crear la copia consume tiempo y recursos de almacenamiento que también necesita la carga normal. Durante el backup puede aumentar el tiempo de respuesta de las consultas.",
+    "why": "Un backup genera dos costes: ocupa espacio y eleva el tiempo de respuesta mientras se ejecuta. Además de leer datos y escribir la copia, dispara un flush de buffers que compite con las consultas normales por disco y E/S.",
     "ref": "12 · pp. 27–28"
   },
   {
@@ -3841,7 +3841,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "Entre dos fragmentos otra transacción puede leer o cambiar un dato relevante. La seguridad del corte depende de qué otras operaciones puedan intercalarse y de si esa interferencia importa.",
+    "why": "Trocear expone estados intermedios entre fragmentos, así que la seguridad depende del conjunto de transacciones concurrentes. Hay que verificar tres cuestiones: si otras interfieren con esta, si esta interfiere con otras y si esa interferencia importa.",
     "ref": "12 · p. 30"
   },
   {
@@ -3855,7 +3855,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Mientras una transacción larga conserva bloqueos, otras pueden esperar. Si falla tras muchos cambios, también aumenta el trabajo necesario para recuperar un estado válido.",
+    "why": "Perjudican en ambos frentes. Concurrencia: hacen esperar demasiado a otras transacciones y es más probable que ellas mismas acaben bloqueadas. Recuperación: aumenta la probabilidad de fallo a mitad de ejecución y el tiempo necesario para deshacer o rehacer sus cambios.",
     "ref": "12 · p. 30"
   },
   {
@@ -3869,7 +3869,7 @@
       "Fals"
     ],
     "answer": 1,
-    "why": "COMMIT AND CHAIN y ROLLBACK AND CHAIN cierran la primera transacción y comienzan la siguiente. Los bloqueos de la primera terminan con ella, aunque se reutilicen otros recursos.",
+    "why": "COMMIT AND CHAIN y ROLLBACK AND CHAIN confirman o abortan de verdad la primera transacción y abren la siguiente: sus bloqueos sí se liberan al acabar la primera. Lo que no se libera son los recursos reutilizables (p. ej., memoria) ni su configuración.",
     "ref": "12 · pp. 7, 31"
   },
   {
@@ -3883,7 +3883,7 @@
       "Fals"
     ],
     "answer": 0,
-    "why": "Encadenar evita liberar y volver a solicitar recursos reutilizables, como memoria. La nueva transacción conserva la configuración anterior, incluido el nivel de aislamiento.",
+    "why": "Con COMMIT AND CHAIN o ROLLBACK AND CHAIN se ahorra liberar y volver a pedir recursos reutilizables (como memoria) y se hereda la configuración (p. ej., aislamiento). A diferencia de esos recursos, los bloqueos de datos de la primera transacción sí se liberan.",
     "ref": "12 · p. 31"
   },
   {

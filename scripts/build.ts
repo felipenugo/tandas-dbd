@@ -27,7 +27,7 @@ async function buildPages(): Promise<void> {
   const distDir = path.join(root, 'dist')
   await rm(distDir, { recursive: true, force: true })
   await mkdir(path.join(distDir, 'assets'), { recursive: true })
-  await mkdir(path.join(distDir, 'data'), { recursive: true })
+  await mkdir(path.join(distDir, 'data', 'bank'), { recursive: true })
 
   const result = await Bun.build({
     entrypoints: [path.join(root, 'src', 'main.tsx')],
@@ -50,6 +50,12 @@ async function buildPages(): Promise<void> {
     await cp(path.join(root, 'assets', file), path.join(distDir, 'assets', file))
   }
   await cp(path.join(root, 'data', 'questions.json'), path.join(distDir, 'data', 'questions.json'))
+  for (const lang of ['ca', 'es', 'en']) {
+    await cp(
+      path.join(root, 'data', 'bank', `${lang}.json`),
+      path.join(distDir, 'data', 'bank', `${lang}.json`)
+    )
+  }
 
   const css = compileTailwindCss(true)
   const stylePath = path.join(distDir, 'assets', 'style.css')
@@ -79,10 +85,10 @@ async function buildStandalone(): Promise<void> {
 
   const wrapper = `import { createRoot } from 'react-dom/client'
 import { App } from ${JSON.stringify(path.join(root, 'src', 'App.tsx'))}
-const bank = (window as unknown as { BANK?: unknown }).BANK
+const win = window as unknown as { BANK?: unknown; BANK_I18N?: Record<string, unknown> }
 const rootEl = document.getElementById('app')
-if (rootEl && Array.isArray(bank)) {
-  createRoot(rootEl).render(<App questions={bank} />)
+if (rootEl && Array.isArray(win.BANK)) {
+  createRoot(rootEl).render(<App questions={win.BANK} initialPacks={win.BANK_I18N} />)
 }
 `
   const tmpEntry = path.join(distDir, '.standalone-entry.tsx')
@@ -113,6 +119,15 @@ if (rootEl && Array.isArray(bank)) {
   const questionsJson = (
     await Bun.file(path.join(root, 'data', 'questions.json')).text()
   ).replaceAll('<', '\\u003c')
+  const packParts: string[] = []
+  for (const lang of ['ca', 'es', 'en']) {
+    const raw = (await Bun.file(path.join(root, 'data', 'bank', `${lang}.json`)).text()).replaceAll(
+      '<',
+      '\\u003c'
+    )
+    packParts.push(`${lang}:${raw}`)
+  }
+  const bankI18nJson = `{${packParts.join(',')}}`
   const fontBytes = await Bun.file(path.join(root, 'assets', 'manrope.woff2')).arrayBuffer()
   const fontB64 = Buffer.from(fontBytes).toString('base64')
   const ofl = await Bun.file(path.join(root, 'assets', 'OFL.txt')).text()
@@ -138,7 +153,7 @@ if (rootEl && Array.isArray(bank)) {
   <body>
     <div id="app"></div>
     <input hidden type="file" id="import" name="archivo" aria-label="Importar historial de Tandas" accept=".json,application/json">
-    <script>window.BANK=${questionsJson};</script>
+    <script>window.BANK=${questionsJson};window.BANK_I18N=${bankI18nJson};</script>
     <script>${bundledJs}</script>
   </body>
 </html>

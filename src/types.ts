@@ -10,6 +10,14 @@ export interface Question {
   page: number
 }
 
+export interface QuestionOverlay {
+  question?: string
+  options?: string[]
+  why?: string
+}
+
+export type BankLocalePack = Record<string, QuestionOverlay>
+
 export interface Attempt {
   id: string
   q: number

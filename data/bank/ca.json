@@ -1,0 +1,815 @@
+{
+  "251": {
+    "why": "El canvi neix a la taula base i view updating sincronitza les vistes materialitzades dependents (taula → vista). No s'ha de confondre amb update through views, que propaga el canvi en sentit invers (vista → taula)."
+  },
+  "252": {
+    "why": "Tots quatre són moments de refresc vàlids: on statement (després de cada DML; evita el log però penalitza tota escriptura i el seu rollback) i on commit (en confirmar) eviten inconsistències; on demand i next <date> ajornen el refresc i admeten inconsistències temporals."
+  },
+  "253": {
+    "why": "El log a cada taula origen registra canvis i identifica tuples (PK o ROWID), base per refrescar només allò modificat. Cal vigilar amb el matís d'Oracle: per al refresc FAST real no n'hi ha prou només amb el log; la consulta definidora (bàsica, join o GROUP BY) també ha de complir restriccions específiques."
+  },
+  "254": {
+    "why": "A Oracle només es permet un log per taula origen. Si diverses vistes materialitzades es mantenen de forma incremental sobre ella, comparteixen aquest únic log, que ha d'incloure PK o ROWID i els atributs necessaris per refrescar-les totes."
+  },
+  "255": {
+    "why": "El refresc incremental només compensa quan canvien poques files. Davant d'una modificació massiva, mantenir i aplicar el log pot resultar més car que recalcular tota la vista (refresc complet). En on statement, a més, una mateixa fila es pot actualitzar diverses vegades."
+  },
+  "256": {
+    "why": "En teoria, si el log aporta tota la informació necessària (PK/ROWID, valors afectats), sempre es pot calcular el delta. A la pràctica, a Oracle el refresc FAST afegeix restriccions sobre la forma de la consulta definidora (bàsica, join o agrupació), encara que existeixi el log."
+  },
+  "257": {
+    "why": "Qualsevol asserció es pot traduir a una vista materialitzada amb CHECK: una vista buida que captura violacions (amb CHECK impossible) o una de no buida amb el CHECK de la condició vàlida. Requereix un SGBD que ho admeti i refresc a temps (p. ex., Oracle ON COMMIT)."
+  },
+  "258": {
+    "why": "Existeixen dues alternatives. La vista buida recull les infraccions i aplica un CHECK impossible (X IS NULL sobre 'x'). La no buida emmagatzema files vàlides (p. ex., debt per client) i trasllada la condició de l'asserció al CHECK (debt < 10000)."
+  },
+  "259": {
+    "why": "La reescriptura de consultes (query rewriting) és automàtica i transparent: l'usuari consulta les taules base i és el SGBD qui decideix aprofitar una vista materialitzada. No s'ha de confondre amb view expansion, on es consulta una vista i el SGBD la tradueix a les taules."
+  },
+  "260": {
+    "why": "Comprovar si una consulta es pot reescriure fent servir vistes és computacionalment molt costós: només verificar la subsumpció del predicat ja és NP-complet. Per això els SGBD apliquen regles que restringeixen la cerca a casos freqüents en comptes d'explorar exhaustivament."
+  },
+  "261": {
+    "why": "Els tres requisits són: predicat subsumit (files de Q ⊆ files de MV), nivell d'agregació de Q igual o superior al de la MV, i agregats calculables des de la MV. Les taules de Q no han de ser necessàriament un subconjunt: Q pot utilitzar una taula extra i fer un join després amb la MV."
+  },
+  "262": {
+    "why": "Una vista materialitzada té menys atributs i menys files, de manera que ocupa menys espai i exigeix menys accessos a disc (I/O). En canvi, no redueix la contenció entre transaccions: al contrari, sincronitzar-la en modificar les taules base pot afegir escriptures i bloqueigs."
+  },
+  "263": {
+    "why": "Compara l'estalvi per consulta multiplicat per la seva freqüència amb el cost de mantenir la vista cada vegada que canvien les taules. A més, el resultat ha de cabre en l'espai disponible."
+  },
+  "264": {
+    "why": "Sí: un disparador pot mantenir una taula auxiliar precalculada. Permet flexibilitat i reescriure qualsevol consulta, però complica la gestió del SGBD i obliga a programar el manteniment i una reescriptura ad hoc que lliga els usuaris a eines pròpies."
+  },
+  "265": {
+    "why": "Són dos pressupostos diferents. Tot i que la vista càpiga al disc, cal poder actualitzar-la dins del temps disponible. Un refresc barat tampoc compensa quedar-se sense espai."
+  },
+  "266": {
+    "why": "Amb D dimensions i L nivells per dimensió (sense comptar All), hi ha (L + 1)^D combinacions. A l'exemple de classe, quatre dimensions amb un nivell propi més All generen (1 + 1)^4 = 16 vistes (des de GROUP BY D1, D2, D3, D4 fins a GROUP BY ())."
+  },
+  "267": {
+    "why": "Els nivells baixos redueixen molt la mida absoluta i permeten derivar moltes consultes; els nivells alts atenen les més freqüents; cobrir consultes crítiques estalvia cost; i evitar vistes gairebé redundants a la jerarquia (cada tupla ha d'agregar almenys 10) protegeix l'espai."
+  },
+  "268": {
+    "why": "S'utilitza la unió, no la intersecció. Per cobrir GROUP BY A i GROUP BY B cal GROUP BY A, B, que conserva detall per reagrupar cap a qualsevol de les dues (si predicats i agregats ho permeten). Amb la intersecció (GROUP BY ()) es perd detall i no serveix."
+  },
+  "269": {
+    "why": "Greedy tria a cada pas la vista que més millora el cost i cap dins dels límits, però això pot esgotar espai que hauria permès una combinació global millor. Només garanteix almenys el 63 % de la millora òptima, no l'òptim absolut."
+  },
+  "270": {
+    "why": "Que no garanteixi l'òptim no significa que no l'assoleixi mai. N'hi ha prou amb un cas senzill: si només hi ha una vista candidata que cap i millora el cost, greedy la tria i obté exactament el conjunt òptim."
+  },
+  "271": {
+    "why": "El benefici depèn de la càrrega. Si canvia la freqüència de consultes o actualitzacions, una vista abans rendible pot deixar de ser-ho. Cal tornar a avaluar el conjunt."
+  },
+  "272": {
+    "why": "Els grups no poden superar |T| ni les combinacions del GROUP BY (ndist(a₁) · … · ndist(aₙ)). El mínim evita sobreestimar si el producte supera |T| (max pren la pitjor fita). A classe: amb |T| = 100.000, ndist(cand) = 10 i ndist(edat) = 100 → min(100.000, 1.000) = 1.000."
+  },
+  "273": {
+    "why": "Es parteix d’un esquema lògic i es concreta com emmagatzemar-lo i accedir-hi per a un gestor i una càrrega determinats. Canviar les consultes freqüents pot canviar els índexs escollits."
+  },
+  "274": {
+    "why": "Les quatre tasques físiques són adaptar l’esquema lògic al SGBD, reconsiderar l’esquema relacional (p. ex., particionament), escollir estructures (índexs, vistes materialitzades) i provar el rendiment. Els requisits ja es van tancar abans i són una entrada prèvia, no una tasca física."
+  },
+  "275": {
+    "why": "Els cinc criteris tècnics del disseny físic són millora de rendiment, escalabilitat, disponibilitat, integritat i simplicitat d’administració. El benefici econòmic és un objectiu de negoci, no un criteri tècnic."
+  },
+  "276": {
+    "why": "La normalització pertany al disseny lògic. Entre les dificultats físiques hi ha les necessitats dels usuaris, els recursos limitats, la xarxa, els criteris contraposats i les limitacions del SGBD."
+  },
+  "277": {
+    "why": "El catàleg conté metadades de gestió, com ara definicions i estadístiques. L’historial d’insercions, canvis i esborrats per a recuperació correspon al log."
+  },
+  "278": {
+    "why": "Els intents de connexió són dinàmics perquè canvien amb l’ús del sistema. En canvi, els paràmetres de configuració i les definicions de taules, índexs i vistes són estàtics; pel que fa als usuaris, només els permisos pertanyen al grup estàtic."
+  },
+  "279": {
+    "why": "La materialització i la possibilitat d’expansió descriuen com es va definir una vista. Les cardinalitats, el rang de valors d’un índex i els intents de connexió varien amb l’activitat."
+  },
+  "280": {
+    "why": "SQL’03 estandarditza vistes del catàleg com ara INFORMATION_SCHEMA (p. ex., TABLES, COLUMNS o VIEWS), però no imposa com s’han d’estructurar les taules internes. Cada SGBD les organitza a la seva manera i exposa les metadades mitjançant aquestes vistes."
+  },
+  "281": {
+    "why": "SQL’03 separa DEFINITION_SCHEMA (61 «taules» orientades a l’administrador) i INFORMATION_SCHEMA (71+43 vistes orientades als usuaris). La majoria coincideixen en contingut, però serveixen a perfils diferents."
+  },
+  "282": {
+    "why": "Les estructures d’accés (índexs) són complementàries a les taules perquè afegeixen vies ràpides d’accés sense substituir-les. En canvi, les vistes materialitzades es consideren taules redundants perquè precalculen resultats."
+  },
+  "283": {
+    "why": "Tot i que el més habitual és indexar poques columnes, una entrada d’índex pot emmagatzemar el registre sencer (parell valor–registre). En aquest cas conté tots els atributs de la taula, de manera que no sempre en té menys."
+  },
+  "284": {
+    "why": "En els índexs B+ i hash la taula roman desordenada: al B+ només s’ordenen les fulles, les adreces de les quals apunten a files disperses. Únicament l’índex tipus cluster manté ordenada físicament la taula per la clau."
+  },
+  "285": {
+    "why": "Una entrada pot emmagatzemar el registre, una adreça, una llista d’adreces o un bitmap. La funció hash s’aplica a la clau per localitzar una cubeta, fora del contingut de l’entrada."
+  },
+  "286": {
+    "why": "Els valors NULL es poden incloure o excloure segons el disseny de l’índex. En els tres índexs amb adreces del curs (B+, cluster i hash), els NULL s’exclouen i no generen entrada a l’índex."
+  },
+  "287": {
+    "why": "Cada bloc inclou una capçalera amb apuntadors interns als seus registres. Aquestes referències permeten localitzar cada fila dins la pàgina tot i que hi hagi espai lliure o registres de longitud variable."
+  },
+  "288": {
+    "why": "A més de les tuples i l’espai lliure, cada bloc emmagatzema la seva capçalera i els apuntadors als registres. Aquestes dades de control són metadades internes del bloc, diferents de les metadades globals del catàleg."
+  },
+  "289": {
+    "why": "Un mateix bloc admet registres tant de longitud fixa com variable (p. ex., per columnes VARCHAR). Així, dues files d’una mateixa pàgina poden ocupar un nombre diferent de bytes i es localitzen mitjançant els apuntadors de la capçalera."
+  },
+  "290": {
+    "why": "Les fulles del B+ mantenen les entrades ordenades per clau (p. ex., 2, 3, 6, 8, 14, 18), tot i que les files de la taula estiguin desordenades (14, 8, 3, 18, 2, 6). Així permet cerques per rang sense reordenar la taula."
+  },
+  "291": {
+    "why": "Cada node admet fins a 2d entrades, però de mitjana s’assumeix una càrrega del 66 % (u = (2/3)·2d). Aquest terç lliure evita haver de dividir nodes constantment amb noves insercions."
+  },
+  "292": {
+    "why": "L’arbre B+ és una estructura separada que afegeix els seus propis blocs (∑ ⌈|T|/uⁱ⌉), però la taula no es reordena ni deixa buits: continua ocupant B blocs. Només l’índex tipus cluster fa créixer la taula (⌈1,5B⌉)."
+  },
+  "293": {
+    "why": "La funció hash envia cada clau a una cubeta segons el seu valor hash, sense mantenir cap ordre intern. Amb Hash(attr) = attr mod 3, per exemple, les claus 3, 6 i 18 col·lideixen a la cubeta 0 sense que s’exigeixi ordre entre elles."
+  },
+  "294": {
+    "why": "Les cubetes solen omplir-se al 80 % (4/5 de la seva capacitat de 2d entrades), deixant marge per absorbir insercions sense desbordar. Per això el nombre de cubetes s’estima com ⌈|T| / (0,8·2d)⌉."
+  },
+  "295": {
+    "why": "Amb la mateixa capacitat de 2d entrades per bloc, el model assumeix una càrrega del 80 % (4/5) per a les cubetes hash enfront del 66 % (2/3) per als nodes B+. Així, cada cubeta emmagatzema més entrades de mitjana."
+  },
+  "296": {
+    "why": "L’índex hash afegeix la seva pròpia estructura externa (1 bloc de directori + ⌈|T|/(0,8·2d)⌉ cubetes), però la taula no es modifica i continua ocupant B blocs. Només l’índex tipus cluster fa créixer la taula."
+  },
+  "297": {
+    "why": "En un índex tipus cluster, les files de la taula s’ordenen físicament per la clau indexada (per això només n’hi pot haver un per taula). Així, les tuples amb valors propers comparteixen blocs, la qual cosa abarateix els rangs i les agrupacions."
+  },
+  "298": {
+    "why": "Per conservar l’ordre davant d’insercions, cada bloc de dades només s’omple a 2/3 (un terç lliure). Per això els B blocs plens passen a ocupar ⌈B / (2/3)⌉ = ⌈1,5B⌉ blocs físics, a més dels nodes de l’arbre."
+  },
+  "299": {
+    "why": "|T| representa la cardinalitat de la taula, és a dir, el seu nombre de files o tuples (no blocs B, bytes ni atributs). Es relaciona amb la mitjana de registres per bloc mitjançant R = |T| / B."
+  },
+  "300": {
+    "why": "Típicament l’ordre d’un arbre B+ és d > 100, perquè en cada node (un bloc de disc) caben fins a 2d entrades. Aquest alt factor de ramificació manté l’alçada h molt petita i redueix els accessos a disc."
+  },
+  "301": {
+    "why": "Un índex pot ocupar tant o més que la taula si emmagatzema registres sencers o molts atributs. A més, en taules grans definir diversos índexs acumula blocs ràpidament (p. ex., cada B+ afegeix ∑ ⌈|T|/uⁱ⌉ blocs) i sí que pot exhaurir l’espai disponible."
+  },
+  "302": {
+    "why": "Comparant l’organització completa (índex + taula), tots dos comparteixen el mateix arbre (∑ ⌈|T|/uⁱ⌉), però el B+ suma B blocs de taula i l’índex tipus cluster suma ⌈1,5B⌉. Per a tot B ≥ 1 es compleix ⌈1,5B⌉ > B, tot i que l’arbre per separat mesuri igual."
+  },
+  "303": {
+    "why": "Els blocs són unitats indivisibles d’emmagatzematge. Si les dades requereixen l’equivalent a 10,2 blocs, cal reservar-ne 11. Per això apareixen funcions sostre en calcular les mides."
+  },
+  "304": {
+    "why": "Si es recuperen moltes files, el B+ costa h + (|O|−1)/u + |O| accessos (gairebé una lectura de dades per tupla), i un escombrat via B+ costa ⌈|T|/u⌉ + |T|. En tots dos casos pot superar fàcilment els B accessos d’un escombrat sense índex."
+  },
+  "305": {
+    "why": "També compten els blocs del propi índex, no només els de la taula. Cercar una tupla en el model costa h + 1 accessos amb B+ o cluster (arbre més bloc de dades) i 1 + 1 amb hash (cubeta més bloc de dades)."
+  },
+  "306": {
+    "why": "El model simplificat només compta accessos a blocs de disc (D ≈ 10⁻³ s en HDD, 10⁻⁶ s en SSD). Ignora la CPU (C ≈ 10⁻⁹ s) i l’avaluació hash (H ≈ 10⁻⁹ s) perquè són ordres de magnitud menors."
+  },
+  "307": {
+    "why": "Un cost estimat pot ser una mitjana. Cercar una fila sense índex costa 0,5B de mitjana, que per a B = 5 dona 2,5 accessos esperats, tot i que cada execució llegeixi blocs sencers."
+  },
+  "308": {
+    "why": "Amb moltes repeticions per valor (k alt), la taula no està ordenada i cada tupla demana un accés: el hash costa 1 + k i el B+ costa h + (|O|−1)/u + |O|. Si k supera B, resulta més barat un escombrat complet de B blocs."
+  },
+  "309": {
+    "why": "Depèn de la consulta: B+ i hash brillen amb seleccions molt selectives (i el hash només per igualtat), però perden enfront d’un escombrat en processaments massius o amb baixa selectivitat. A més, aplicar una funció a l’atribut indexat sol impedir utilitzar l’índex."
+  },
+  "310": {
+    "why": "Cada inserció o esborrat ha d’actualitzar també els índexs definits. Inserir una fila costa 1 + 1 = 2 accessos sense índex, però puja a h + 3 (més possibles splits) amb B+ o cluster, i a 4 amb hash."
+  },
+  "311": {
+    "why": "L’espai en disc no és l’únic cost: cada índex exigeix manteniment en insercions i esborrats (més splits o desplaçaments). En taules volàtils amb moltes escriptures, afegir índexs innecessaris deteriora el rendiment global."
+  },
+  "312": {
+    "why": "Una condició poc selectiva retorna moltes files (|O| gran), i en B+ o hash cada adreça implica un accés aleatori que pot superar els B accessos de l’escombrat. Per a baixa selectivitat convé un índex tipus cluster o un table scan."
+  },
+  "313": {
+    "why": "La funció hash apunta a una cubeta a partir d’un valor exacte, de manera que només serveix per a igualtat. Si es coneixen v valors concrets equival a v igualtats independents (v·(1 + k)), però en un rang amb v desconegut és inútil perquè no conserva l’ordre."
+  },
+  "314": {
+    "why": "En taules amb molt pocs blocs (p. ex., B = 1 o B = 2), un escombrat complet costa B accessos i no compensa pagar a més l’accés a l’índex (h + 1 en B+, o 1 + 1 en hash). Tampoc convé indexar taules molt volàtils o d’accés sempre massiu."
+  },
+  "315": {
+    "why": "Amb pocs valors diferents (p. ex., un atribut booleà o una categoria amb 2–3 valors), cada igualtat recupera moltíssimes files. En B+ o hash això dispara els accessos aleatoris a disc i sol rendir pitjor que un escombrat o un índex tipus cluster."
+  },
+  "316": {
+    "why": "Tots els atributs que necessita la consulta ja es troben a l’índex, evitant accedir a la taula. Amb un índex sobre age es resolen només amb les seves fulles consultes com ara MIN(age), AVG(age), DISTINCT age o GROUP BY age (i també certs joins)."
+  },
+  "317": {
+    "why": "L'optimitzador rep una consulta ja autoritzada i sintàcticament correcta. El seu pla tanca la feina del gestor de consultes i passa al gestor d'execució."
+  },
+  "318": {
+    "why": "SQL (declaratiu, d'alt nivell i independent del nivell físic) indica «quines» files es cerquen. El pla d'accés (procedural, de baix nivell i dependent de les estructures físiques) detalla «com» obtenir-les amb algorismes i camins d'accés."
+  },
+  "319": {
+    "why": "Les tres fases del curs són semàntica, sintàctica i física. Les lleis de la lògica intervenen en la fase semàntica, sense constituir una fase addicional."
+  },
+  "320": {
+    "why": "L'optimitzador llegeix les estadístiques ja desades al catàleg per estimar costos. Escanejar les taules durant la planificació afegiria justament el cost d'E/S que es vol evitar."
+  },
+  "321": {
+    "why": "L'espai de cerca (ordres de join, algorismes i camins d'accés) creix de manera combinatòria. Per no retardar la resposta, l'optimitzador cerca només una bona aproximació en un temps raonable i pot descartar el pla òptim."
+  },
+  "322": {
+    "why": "El temps dedicat a la cerca també importa. El gestor accepta un pla aproximat per evitar que una cerca exhaustiva retardi massa la resposta."
+  },
+  "323": {
+    "why": "La fase semàntica transforma una sentència SQL en una altra sentència SQL equivalent mitjançant la lògica i les restriccions d'integritat; el llenguatge no canvia. El pas de SQL a arbre d'àlgebra relacional té lloc a la fase sintàctica."
+  },
+  "324": {
+    "why": "A més de la lògica, la fase semàntica fa servir les restriccions d'integritat de l'esquema. Per exemple, amb CHECK (mark > 3), WHERE mark < 2 es reescriu com a WHERE false."
+  },
+  "325": {
+    "why": "Si la lògica o una restricció proven que el filtre és impossible (p. ex., mark < 6 AND mark > 8), es reescriu com a WHERE false i es retorna un resultat buit sense llegir la taula: cost d'execució zero."
+  },
+  "326": {
+    "why": "Pot eliminar predicats redundants: en mark < 6 AND mark < 7 n'hi ha prou amb mark < 6. També compacta disjuncions llargues de valors enters consecutius (mark = 5 OR … OR mark = 10 → mark BETWEEN 5 AND 10)."
+  },
+  "327": {
+    "why": "Per transitivitat, d'e.dpt = d.code AND d.code > 5 es dedueix i s'afegeix AND e.dpt > 5. Tot i que el WHERE s'allarga, permet filtrar empleats abans de la join i reduir el cost total."
+  },
+  "328": {
+    "why": "Verificar l'equivalència entre dues consultes SQL generals és NP-complet. Per això l'optimitzador aplica reescriptures útils en un temps raonable sense garantir la millor possible."
+  },
+  "329": {
+    "why": "A diferència de la fase semàntica (SQL → SQL), la sintàctica tradueix el SQL a un arbre d'àlgebra relacional: les fulles són taules base (després d'expandir les vistes), els nodes interns són operacions i l'arrel és el resultat."
+  },
+  "330": {
+    "why": "Cada vista no materialitzada se substitueix per l'arbre de la seva definició. El pas es repeteix si aquesta definició conté altres vistes, fins a arribar a les taules base."
+  },
+  "331": {
+    "why": "A l'exemple de Courses i Marks, fer primer el producte cartesià genera 3 000 000 de files intermèdies. Baixar el filtre mark > 8 abans de la join ho redueix a 1000 files sense canviar el resultat."
+  },
+  "332": {
+    "why": "Baixar seleccions i projeccions pretén reduir els resultats intermedis, però és una heurística: no sempre baixa el cost físic real. Per exemple, afegir una projecció just a sobre d'una taula o alterar quins índexs o algorismes apliquen pot empitjorar el pla."
+  },
+  "333": {
+    "why": "Es baixen seleccions (menys files) i projeccions (menys columnes) per empetitir els nodes intermedis (A). No consisteix a pujar-les (D), ni a reduir el nombre d'operacions (B, ja que partir un AND pot afegir nodes), i reduir el cost (C) és l'objectiu, no la regla heurística."
+  },
+  "334": {
+    "why": "Separar un AND en diverses seleccions i baixar projeccions a diferents branques acostuma a afegir nodes a l'arbre (a més de claus d'enllaç o claus primàries si calen). L'objectiu és empetitir els resultats intermedis, no minimitzar el nombre d'operacions."
+  },
+  "335": {
+    "why": "La regla té una excepció: si en baixar la projecció una branca la deixa just a sobre de la taula base i l'altra a sobre d'una selecció, la primera la conserva damunt de la fulla (com a la branca Wines enfront de Vintages i Producers)."
+  },
+  "336": {
+    "why": "El pas de simplificació fusiona subarbres idèntics: dues branques iguals (p. ex., filtrar R amb A > 10) s'unifiquen en un sol node compartit per no recalcular-lo, deixant un graf en lloc d'un arbre estricte."
+  },
+  "337": {
+    "why": "En fusionar subarbres comuns (p. ex., dues branques que apliquen A > 10 sobre R), un mateix node té dos pares. Deixa de ser un arbre estricte i passa a ser un graf acíclic dirigit, on la sortida compartida es calcula una sola vegada."
+  },
+  "338": {
+    "why": "La simplificació elimina tautologies com R ∩ R = R o R ∪ ∅ = R, suprimint operacions innecessàries. A més, fusiona subarbres idèntics i agrupa seleccions o projeccions consecutives."
+  },
+  "339": {
+    "why": "Dos filtres seguits exigeixen que es compleixin tots dos predicats. Així es descompon un AND, però convertir un OR en dos filtres consecutius descartaria files vàlides."
+  },
+  "340": {
+    "why": "Per a un filtre sobre una sola entrada (Ai = a) en una join interna, filtrar R abans d'unir-la amb S dona el mateix resultat que filtrar després (regla II). En canvi, si el predicat involucra atributs de totes dues taules, no es pot baixar a una sola branca."
+  },
+  "341": {
+    "why": "Per la regla III, σ(Ai = a) sobre R ∪ S, R ∩ S o R − S equival a aplicar aquest filtre a totes dues branques abans d'operar: no cal afegir atributs. A diferència de la projecció, aquí no es perden ni s'inventen mai files."
+  },
+  "342": {
+    "why": "Només commuta lliurement si l'atribut del filtre continua dins la projecció (regla IV). Si es descarta (p. ex., filtrar Ai = a i projectar només Ap, Aq), cal afegir Ai provisionalment abans de filtrar i eliminar-lo amb una altra projecció després (regla V)."
+  },
+  "343": {
+    "why": "Si els atributs d'enllaç (Ai, Bj) són dins la projecció, commuta lliurement (regla VI). Si la sortida només demana noms però la join enllaça per id, cal conservar aquests id abans d'unir i treure'ls després (regla VII)."
+  },
+  "344": {
+    "why": "Amb la unió sí que commuta lliurement, però amb ∩ i − no si hi falta la clau primària. Exemple: amb R={(1,'Ana')} i S={(2,'Ana')}, π_nom(R − S) = {'Ana'}, mentre que π_nom(R) − π_nom(S) = ∅; cal conservar la PK i treure-la després."
+  },
+  "345": {
+    "why": "En joins internes es compleixen totes dues: commutativitat (R ⋈ S ≡ S ⋈ R, regla XI), que permet intercanviar branques, i associativitat ((R ⋈ S) ⋈ T ≡ R ⋈ (S ⋈ T), regla XII), que permet reagrupar tres o més taules. Totes dues amplien l'espai de plans físics."
+  },
+  "346": {
+    "why": "En l'optimització física s'utilitzen «pla d'execució de la consulta», «pla d'accés de la consulta» i «arbre de procés de la consulta» (la representació del pla físic). «Arbre d'execució de la consulta» no forma part de la terminologia utilitzada per a aquest algorisme."
+  },
+  "347": {
+    "why": "La fase física creua els camins d'accés que admet el predicat amb els índexs i algorismes disponibles. Les propietats ACID pertanyen a la gestió de transaccions."
+  },
+  "348": {
+    "why": "Una selecció o una join física pot lliurar només les columnes necessàries. Així s'integra la projecció, tot i que eliminar duplicats pot exigir una operació addicional."
+  },
+  "349": {
+    "why": "Les projeccions s'absorbeixen dins d'altres operacions físiques: una selecció física fa selecció + projecció en un sol node (igual que la join, la unió o la diferència). Per això l'arbre de procés pot tenir menys nodes que el sintàctic."
+  },
+  "350": {
+    "why": "La fase física pot afegir nodes inexistents a l'arbre sintàctic: ordenacions prèvies (p. ex., per a un Sort-Match), eliminació de duplicats (DISTINCT) o càlcul d'agrupacions i agregats (GROUP BY)."
+  },
+  "351": {
+    "why": "L'espai de cerca combina quatre factors: ordre de les joins, algorismes, camins d'accés i materialització. La cache reflecteix l'estat dinàmic de memòria en execució, no una alternativa estructural de l'optimitzador."
+  },
+  "352": {
+    "why": "Intercanviar branques utilitza la commutativitat (regla XI) i reagrupar tres taules utilitza l'associativitat (regla XII). La transitivitat no reordena joins: s'usa en fase semàntica per deduir nous predicats (com e.dpt > 5)."
+  },
+  "353": {
+    "why": "Un operador lliura files al següent a mesura que les produeix. Així s'evita escriure un resultat intermedi complet i tornar-lo a llegir."
+  },
+  "354": {
+    "why": "L'esquema en estrella és només un exemple típic. L'encarrilament (pipelining) serveix en qualsevol arbre left-deep utilitzant Nested Loops (per bloc o per fila) o One-pass Hash-Join, evitant materialitzar l'entrada externa."
+  },
+  "355": {
+    "why": "«Més selectiva» significa menor factor de selectivitat (SF), és a dir, més files descartades. Posar primer la join més selectiva i al final la menys selectiva evita propagar tuples inútils a les cerques posteriors (esquema Sales–Product–Place–Time)."
+  },
+  "356": {
+    "why": "Falta sumar el cost d'escriure la sortida quan es materialitza: cost(op) = cost(resoldre-la, inclosa la lectura d'entrades) + cost(escriure el resultat). Aquests costos depenen de CPU, accés a memòria i accés a disc."
+  },
+  "357": {
+    "why": "Se suma una vegada el cost propi de cada operació física, incloent-hi les escriptures que corresponguin. Una sortida temporal escrita i llegida després genera dos accessos diferents."
+  },
+  "358": {
+    "why": "L’optimitzador avalua la cardinalitat, la mida i el cost de cada alternativa que genera en l’espai de cerca (ordre de joins, algorismes i accessos) per triar la millor; no necessàriament genera tots els plans possibles."
+  },
+  "359": {
+    "why": "Doble error: el denominador és el màxim possible (no el mínim) i el SF (0 ≤ SF ≤ 1) només es defineix per a selecció (sobre |R|) i join (sobre |R|·|S|), no per a qualsevol operació."
+  },
+  "360": {
+    "why": "SF = 1 és el cas menys selectiu perquè deixa passar totes les files possibles (100 %). Un filtre molt selectiu (p. ex., per ID) ho descarta gairebé tot i té un SF pròxim a 0."
+  },
+  "361": {
+    "why": "Com que 0 ≤ SF ≤ 1 i |join(R,S)| = SF·|R|·|S|, la cardinalitat màxima es dona quan SF = 1. En aquest cas, cada fila de R s’aparella amb totes les de S, i dona |R|·|S| files (el producte cartesià)."
+  },
+  "362": {
+    "why": "Tot i que el model només defineix SF per a selecció i join, l’estimació de cardinalitat difereix. UNION ALL conserva els repetits i suma |R|+|S|, mentre que UNION els descarta restant la part comuna: |R|+|S|−|join(R,S)|."
+  },
+  "363": {
+    "why": "En el model del curs, la intersecció entre dues taules compatibles equival a una join per igualtat sobre totes les seves columnes; així apareix com a |join(R,S)| dins de les fórmules d’unió sense repetits i diferència. Per això comparteixen el mateix càlcul de SF."
+  },
+  "364": {
+    "why": "Es calculen bottom-up (de les fulles cap a l’arrel), no top-down. Per estimar la sortida de cada operador (p. ex., |join(R,S)| = SF·|R|·|S|), primer calen les cardinalitats de les taules base i dels seus nodes fills."
+  },
+  "365": {
+    "why": "Després d’insercions, esborrats o canvis massius, les estadístiques queden desactualitzades i l’optimitzador estima malament. En el model del curs, és el DBA qui les ha d’actualitzar periòdicament (p. ex., amb ANALYZE en PostgreSQL)."
+  },
+  "366": {
+    "why": "El model assumeix una distribució uniforme, no normal. Si hi ha 100 valors diferents i equiprobables, cada igualtat s’estima com a SF(A=c) = 1/ndist(A) = 1/100, sense concentrar probabilitat entorn d’una mitjana."
+  },
+  "367": {
+    "why": "Aquesta hipòtesi permet combinar condicions independents multiplicant selectivitats: SF(P AND Q) = SF(P)·SF(Q). Tot i que simplifica el càlcul, falla si les columnes estan correlacionades (p. ex., codi postal i ciutat), i desvia l’estimació."
+  },
+  "368": {
+    "why": "No cal recalcular tota la BD de cop: en PostgreSQL, ANALYZE accepta taules o columnes concretes. Per exemple, pots executar ANALYZE departments; o ANALYZE employees(dni, name); per actualitzar només aquesta part."
+  },
+  "369": {
+    "why": "En taules grans, recórrer totes les files resulta massa costós; per això el SGBD (com ANALYZE en PostgreSQL) pot agafar una mostra aleatòria per estimar cardinalitats i distribucions. Es perd exactitud, però les estadístiques s’actualitzen molt més ràpid."
+  },
+  "370": {
+    "why": "Sí que pot valdre 0, ja que el rang vàlid és 0 ≤ SF ≤ 1. Per exemple, si max(A) = 100, la condició A > 100 (c ≥ max) no admet cap fila i el seu SF és 0; passa el mateix amb A < c si c ≤ min."
+  },
+  "371": {
+    "why": "Sí que pot valdre 1, ja que el rang vàlid és 0 ≤ SF ≤ 1. Per exemple, si A no té nuls i min(A) = 10, totes les files compleixen A > 5 (c < min), així que SF = 1; passa el mateix amb A < c si c > max."
+  },
+  "372": {
+    "why": "Semànticament A IN (2, 5) equival a A = 2 OR A = 5. Com que una fila no pot prendre dos valors diferents alhora, són esdeveniments mútuament excloents (no independents): se sumen sense restar el producte, i donen min(1, n/ndist(A))."
+  },
+  "373": {
+    "why": "El cas especial SF(R[A=B]S) = 1/|R| exigeix les tres condicions descartades: una FK (D) sense nuls (B) que apunti a una PK (A). Un CHECK (C) no intervé en les fórmules de SF de la join del model."
+  },
+  "374": {
+    "why": "En el model del curs, SF(R[A<>B]S) = 1, igual que SF(R[A×B]S) = 1 per al producte cartesià. És una aproximació conservadora: en dades reals sí que s’exclouen les parelles amb valors iguals."
+  },
+  "375": {
+    "why": "Falta la informació de control del registre: el model l’expressa com a ∑ attribute_length_i (+ control_information). Si s’omet, se sobreestima quants registres caben per bloc (RR) i se subestimen els blocs de la taula."
+  },
+  "376": {
+    "why": "Només hi caben registres complets, així que s’arrodoneix per defecte (terra), no per excés: RR = ⌊block_size/record_length⌋. Amb blocs de 1000 B i files de 300 B n’hi caben 3 (en sobren 100 B); l’arrodoniment per excés s’aplica a BR."
+  },
+  "377": {
+    "why": "El model usa l’arrodoniment per excés (sostre): BR = ⌈|R|/RR⌉. Si la divisió deixa resta, les files sobrants requereixen un bloc addicional; per exemple, 21 registres a 10 per bloc ocupen ⌈21/10⌉ = 3 blocs."
+  },
+  "378": {
+    "why": "Es transforma a forma normal conjuntiva (FNC), no disjuntiva (FND): una conjunció de parèntesis OR, com (A OR C) AND (B OR C). Així s’uneixen llistes de RID dins de cada grup i després s’intersecten els resultats entre grups."
+  },
+  "379": {
+    "why": "En A OR B, si només hi ha índex per a A, usar la seva llista perdria files que compleixen únicament B. S’ajorna aquest parèntesi i s’aprofiten els altres grups AND que sí que es puguin resoldre."
+  },
+  "380": {
+    "why": "La negació d’un parèntesi es propaga cap endins amb De Morgan —p. ex., NOT (A OR B) = NOT A AND NOT B— en passar a FNC. Eliminar-lo alteraria el resultat; si no hi ha índex usable, es comprova després a la taula."
+  },
+  "381": {
+    "why": "Després d’unir i intersectar els RID disponibles, cal anar a la taula per comprovar els parèntesis sense índex. Per exemple, si només hi ha índex en A, B i C a (A OR C) AND (A OR D) AND (B OR C) AND (B OR D), encara toca verificar (A OR D) AND (B OR D) a les dades."
+  },
+  "382": {
+    "why": "Si cap parèntesi de la FNC permet usar índexs, no s’obté cap llista de RID i toca fer un table scan (B blocs). Passa, per exemple, a A = 1 OR B = 2 quan només A té índex, o a A <> 5 amb un B+."
+  },
+  "383": {
+    "why": "Un índex B+ serveix per a igualtats (=) i desigualtats de rang (<, ≤, >, ≥), però és inútil per a «diferent de» (<>). Per això, un predicat com A <> 5 no pot aprofitar un índex tipus arbre per evitar recórrer la taula."
+  },
+  "384": {
+    "why": "La funció hash només localitza la cubeta d’un valor exacte (=). Com que les cubetes no preserven l’ordre, l’índex és inútil tant per a rangs (<, ≤, >, ≥) com per a «diferent de» (<>)."
+  },
+  "385": {
+    "why": "Guarda una llista de |T| bits per cada valor diferent de l’atribut indexat: el total és ndist(A)·|T| bits. Per exemple, per a 100 files i 3 valors diferents calen 3·100 = 300 bits, no 100."
+  },
+  "386": {
+    "why": "Cada valor diferent de l’atribut indexat té la seva pròpia llista de |T| bits (ndist(A)·|T| en total). La posició identifica la fila i cada bit marca 1 (present) o 0 (absent) per a aquest valor."
+  },
+  "387": {
+    "why": "Les operacions de conjunts sobre RID es tradueixen a lògica bit a bit: la unió (∪) equival a OR i la intersecció (∩) a AND, com a (Ballpoint OR Pencil) AND Catalunya. Dona el mateix conjunt de files, però operant molt més ràpid."
+  },
+  "388": {
+    "why": "Cada llista de bits només codifica igualtat amb un valor concret, de manera que els bitmaps no serveixen per a desigualtats ni rangs (p. ex., A > 5 o A <> 5). Al model del curs només avaluen combinacions d’igualtats mitjançant AND/OR."
+  },
+  "389": {
+    "why": "Un índex compost emmagatzema els atributs (A1, …, Ak) a cada entrada en lloc de només A1, per la qual cosa ocupa més espai per tupla. Això pot afegir nivells a l’arbre i empitjorar el temps d’accés."
+  },
+  "390": {
+    "why": "Només serveix per a igualtats al prefix (A1..Ai) i, opcionalment, un rang a Ai+1. En un índex (Num, Let), predicats com Num > '3' AND Let = 'a' o Num = '3' OR Let = 'a' involucren totes dues columnes i tot i així no es poden resoldre amb ell."
+  },
+  "391": {
+    "why": "En un arbre (A, B), tant A = 3 AND B > 5 (igualtat al prefix i rang després) com A = 3 usen l’índex. En canvi, a (B, A) cap de les dues el pot aprofitar perquè falta la igualtat sobre B."
+  },
+  "392": {
+    "why": "Altres operacions a més d’ORDER BY poden requerir ordenar: eliminació de duplicats (DISTINCT, UNION), GROUP BY, joins, diferència (anti-join) o càrrega massiva d’índexs. Per això l’arbre de procés pot incloure una ordenació encara que no hi hagi ORDER BY."
+  },
+  "393": {
+    "why": "En recórrer seqüencialment les fulles enllaçades d’un B+ (⌈|T|/u⌉ blocs), les claus surten ja ordenades. Per recuperar les tuples completes s’afegeixen |T| accessos (cost total ⌈|T|/u⌉ + |T|; si és cluster, només ⌈1,5B⌉)."
+  },
+  "394": {
+    "why": "La funció hash dispersa les claus en cubetes sense preservar ordre global entre elles, així que recórrer-les no retorna les dades ordenades. Per ordenar és inútil (a diferència d’un B+), tot i que sí que serveix per agrupar duplicats."
+  },
+  "395": {
+    "why": "El model només mesura accessos a disc: sort() ordena cada grup a RAM, així que no és «Cap» (C), però usar Bubble Sort (A) o Quick Sort (B) no canvia les lectures ni les escriptures de blocs. Per això l’algorisme intern és irrellevant (D)."
+  },
+  "396": {
+    "why": "Els trams ja ordenats s’emmagatzemen en fitxers temporals abans de fusionar-los a merge(). Junts guarden totes les files de la taula (sense espais buits), així que requereixen un espai temporal de l’ordre de BT blocs."
+  },
+  "397": {
+    "why": "Cada passada fusiona fins a M trams ordenats (amb M+1 pàgines de memòria), així que el nombre de passades de lectura/escriptura és ⌈log_M B⌉. Multiplicant per 2B (llegir i escriure cada passada) resulta un cost total de 2B·⌈log_M B⌉ (o −B si no s’escriu la sortida)."
+  },
+  "398": {
+    "why": "Si una altra operació ja processa les files, descarta columnes al vol sense cost extra (0 accessos). En canvi, una projecció aïllada sense cap altra operació (p. ex., SELECT A FROM T;) sí que ha de llegir tota la taula i costa B blocs."
+  },
+  "399": {
+    "why": "No coincideixen pel hash: és inútil per ordenar (sense ordre global), però sí que es considera per eliminar duplicats perquè n’hi ha prou amb agrupar iguals. El seu cost estimat és ⌈1,25(|T|/(2d))⌉ blocs (i probablement +|T| si cal anar a la taula)."
+  },
+  "400": {
+    "why": "Per mantenir juntes les files relacionades de R i S i absorbir insercions, el cluster reserva espai lliure: ocupa ⌈1,5·(B_R + B_S)⌉ blocs enfront de B_R + B_S de les taules separades (un 50 % més)."
+  },
+  "401": {
+    "why": "En barrejar files de R i S als mateixos blocs, llegir només R (o només S) obliga a recórrer tot el cluster: ⌈1,5·(B_R + B_S)⌉ blocs enfront dels B_R (o B_S) d’una taula separada."
+  },
+  "402": {
+    "why": "En el model, escanejar una estructura cluster costa ⌈1,5·(B_R + B_S)⌉. Si la join és d’igualtat i B_menor ≤ M, un Hash Join d’una passada sobre taules sense cluster llegeix només B_R + B_S, un cost estrictament menor."
+  },
+  "403": {
+    "why": "RNL recorre la taula externa i consulta l’índex de la interna per a cada fila: costa B_R + |R|·(accés a S). Invertir-les canvia el cost, i fins i tot pot ser inviable si la nova taula interna no té índex sobre la join."
+  },
+  "404": {
+    "why": "RNL només és útil amb un índex previ a la taula interna (B+, Hash o Clustered). Tot i que el pseudocodi inclou un «else» sense índex, escanejaria tota S per a cada fila de R (cost B_R + |R|·B_S), prohibitiu a la pràctica."
+  },
+  "405": {
+    "why": "Si l’arbre ja aplica una operació (selecció, join, etc.) sobre la taula interna, el resultat intermedi perd l’índex original. Només l’entrada externa pot ser un resultat intermedi; la interna ha de ser la taula base."
+  },
+  "406": {
+    "why": "Només un índex Hash es limita a equi-join (=). Amb un índex B+ (o Clustered) sobre la taula interna, RNL també pot resoldre joins de rang com R.A < S.B cercant les claus de l’interval a l’arbre."
+  },
+  "407": {
+    "why": "Si n’hi ha prou amb l’índex (semi-join), no s’accedeix als blocs de dades de S: per fila externa s’estalvia k en B+ (h_S + (k − 1)/u_S en comptes d’afegir + k) i en Hash (1 en comptes de 1 + k). Amb k > 0 sempre costa menys."
+  },
+  "408": {
+    "why": "Un índex clustered també serveix per comprovar coincidències sense llegir atributs de S (semi-join), igual que un B+: n’hi ha prou amb consultar-ne les claus. El seu avantatge físic (files contigües) només es nota quan sí que cal accedir a les dades de S."
+  },
+  "409": {
+    "why": "BNL serveix per a qualsevol condició θ (fins i tot <, > o ≠) comparant tandes de M blocs externs amb cada bloc intern (cost B_R + B_S·⌈B_R/M⌉). Només requereix M + 2 pàgines de memòria: ni índex, ni ordre, ni que hi càpiga una taula."
+  },
+  "410": {
+    "why": "Amb R com a taula externa costa B_R + B_S·⌈B_R/M⌉; amb S com a externa, B_S + B_R·⌈B_S/M⌉. No són iguals en general: amb B_R = 2, B_S = 10 i M = 2 dona 12 enfront de 20."
+  },
+  "411": {
+    "why": "Al contrari: sol guanyar la taula petita fora. Amb B_R = 2, B_S = 10 i M = 2, B_R + B_S·⌈B_R/M⌉ dona 2 + 10·1 = 12 enfront de 10 + 2·5 = 20. Tot i que pel sostre ⌈B/M⌉ de vegades guanya la gran, el més habitual és la petita fora i sempre convé comparar tots dos ordres."
+  },
+  "412": {
+    "why": "BNL no exigeix que càpiga cap taula sencera: carrega la taula externa en tandes de M blocs i recorre la interna cada vegada (B_R + B_S·⌈B_R/M⌉). Per exemple, amb B_R = B_S = 4 i M = 2, no hi cap cap de les dues però funciona en 2 tandes de 2 blocs."
+  },
+  "413": {
+    "why": "Al contrari que RNL, Hash-Join no necessita cap índex previ a disc: a la fase build construeix una taula hash temporal en memòria sobre la taula petita i a probe la consulta bloc a bloc amb la gran (cost B_R + B_S en una passada)."
+  },
+  "414": {
+    "why": "Una funció hash només garanteix que claus iguals caiguin a la mateixa cubeta: no preserva l’ordre. En joins amb <, > o ≠, les parelles vàlides es dispersen en cubetes diferents i caldria recórrer a BNL o Sort-Match."
+  },
+  "415": {
+    "why": "Tot i que el cost sembli simètric (B_R + B_S), el paper de cada entrada no ho és: la taula petita construeix la taula hash en memòria (build, exigeix B_menor ≤ M en una passada) i la gran només la consulta (probe)."
+  },
+  "416": {
+    "why": "Només la variant d’una passada exigeix B_menor ≤ M. Si no hi cap cap taula, Two-pass Hash-Join particiona totes dues en p = ⌈B_menor/M⌉ parts perquè cada partició petita càpiga en M (funciona fins a B_menor ≤ M² + M)."
+  },
+  "417": {
+    "why": "Només s’usen dues passades si M < B_menor ≤ M² + M. Si la gran supera M però la petita sí que hi cap (p. ex. B_S = 4, B_R = 100, M = 5), n’hi ha prou amb una passada (cost B_R + B_S); si B_menor > M² + M, es prefereix Sort-Match."
+  },
+  "418": {
+    "why": "Si M < B_menor ≤ M² + M, es particionen totes dues taules amb la mateixa funció hash en p = ⌈B_menor/M⌉ parts perquè claus iguals caiguin al mateix parell (R_i, S_i). Així cada part menor cap en M i cada parell s’uneix en una passada (2B_R + 2B_S + B_R + B_S)."
+  },
+  "419": {
+    "why": "A més d’equi-join (=), Sort-Match admet joins amb < i > i anti-join, perquè ordenar totes dues taules per la clau permet comparar valors per ordre. El pseudocodi clàssic només mostra el cas d’igualtat."
+  },
+  "420": {
+    "why": "La fusió en B_R + B_S només val per a equi-join (amb clau única en una taula) i anti-join, on n’hi ha prou amb una passada per totes dues entrades. En joins amb < o >, una fila de R pot coincidir amb molts blocs de S, i això encareix la fusió."
+  },
+  "421": {
+    "why": "Sort-Match ordena a l’inici cada taula que no ho estigui (cost 2B_R si B_R ≤ M, o 2B_R·⌈log_M B_R⌉ si no). Si alguna ja arriba ordenada per la clau de join, el seu cost d’ordenació és 0 i s’estalvia aquest pas."
+  },
+  "422": {
+    "why": "Tenir un índex clustered estalvia l’ordenació inicial (cost 0 en aquella taula), però no és obligatori: Sort-Match ordena abans qualsevol taula sense índex (2B si B ≤ M o 2B·⌈log_M B⌉ si no) i després fusiona en B_R + B_S."
+  },
+  "423": {
+    "why": "En recórrer totes dues entrades ja ordenades i emetre coincidències en seqüència, la sortida queda ordenada per l’atribut de join. Així, un ORDER BY, GROUP BY, DISTINCT o la següent Sort-Match sobre aquesta clau s’estalvien tornar a ordenar."
+  },
+  "424": {
+    "why": "Ni RNL ni BNL necessiten materialitzar la taula externa: la reben al vol (per files o en tandes de M blocs) sense escriure-la ni rellegir-la de disc. One-pass Hash-Join també permet aquest encarrilament (pipelining)."
+  },
+  "425": {
+    "why": "En un arbre left-deep amb encarrilament (pipelining) no es materialitzen resultats intermedis, de manera que el cost el marquen els camins d’accés (índexs o escanejos) de cada taula: per exemple, en un esquema estrella, cada fila de la taula de fets s’encarrila pels índexs de les dimensions."
+  },
+  "426": {
+    "why": "«Conceptual» pertany a les etapes de disseny i a l’arquitectura ANSI/SPARC. Per localitzar els objectes interns d’un SGBD s’utilitzen tres espais: lògic, virtual i físic."
+  },
+  "427": {
+    "why": "L’espai lògic només conté taules (relacions), files (tuples) i columnes (atributs). Les vistes —materialitzades o no— pertanyen a l’espai virtual juntament amb índexs, particions, clusters i tablespaces."
+  },
+  "428": {
+    "why": "Les taules (relacions) pertanyen a l’espai lògic. Pàgines, particions, vistes, índexs, clusters i tablespaces formen part de l’espai virtual que permet organitzar-les i accelerar-ne l’accés."
+  },
+  "429": {
+    "why": "Un índex és un objecte virtual. L’espai físic conté els fitxers, les extensions i els blocs que poden allotjar aquest índex."
+  },
+  "430": {
+    "why": "Una extensió agrupa blocs físicament consecutius, assignats a un únic fitxer i segment, amb una mida múltiple i molt més gran que el buffer d’E/S del SO. Aquesta continuïtat no s’exigeix al fitxer sencer."
+  },
+  "431": {
+    "why": "Un tablespace pot abastar diversos fitxers, fins i tot en dispositius diferents. La restricció de pertànyer a un únic fitxer s’aplica a cada extensió."
+  },
+  "432": {
+    "why": "La mida és teòricament il·limitada perquè es poden afegir fitxers en altres dispositius. Cada dispositiu concret continua tenint una capacitat finita."
+  },
+  "433": {
+    "why": "Els tablespaces separen objectes per patró d’accés i propietats físiques —catàleg, dades i índexs primaris, índexs secundaris, temporal, rollback o auditoria—, no per usuari. Diversos usuaris comparteixen el mateix tablespace."
+  },
+  "434": {
+    "why": "Separar patrons d’accés (p. ex., dades, índexs secundaris, temporal o rollback) permet fixar propietats físiques pròpies —mida de bloc, logging, temporalitat o cost d’E/S— i millorar el rendiment evitant interferències."
+  },
+  "435": {
+    "why": "Els paràmetres ajusten cada subsistema del SGBD: p. ex., seq_page_cost o random_page_cost calibren el planificador, shared_buffers i work_mem regulen memòria i recursos, wal_buffers el registre WAL i deadlock_timeout els bloquejos."
+  },
+  "436": {
+    "why": "El fillfactor fixa l’ompliment inicial en inserir o carregar la taula, no un sostre permanent. Amb fillfactor = 60 % es reserva un 40 % lliure per a futurs UPDATE, que en créixer poden acabar superant aquest 60 % en el mateix bloc."
+  },
+  "437": {
+    "why": "Per a les mateixes dades, reservar més espai lliure (p. ex., 60 % enfront de 100 %) deixa menys files per bloc i exigeix més blocs. Tot i que els UPDATE aprofitin després aquest buit, inicialment la taula sempre ocupa més espai."
+  },
+  "438": {
+    "why": "L’espai lliure ajuda els UPDATE que caben a la mateixa pàgina, però no accelera sempre totes les modificacions. Si l’espai s’esgota, si la nova versió no hi cap o en INSERT massius, menys files per bloc obliguen a assignar i recórrer més pàgines."
+  },
+  "439": {
+    "why": "Un arbre B+ rendeix bé amb atributs molt selectius (poques repeticions). Amb molts duplicats, l’entrada acumula llistes llargues d’adreces (RID), inflant l’índex i encarint l’accés a la taula; aquí les heurístiques descarten B+ i hash enfront de bitmap."
+  },
+  "440": {
+    "why": "Inserir un valor inèdit amplia el domini afegint un nou vector de bits complet i marcant un «1» a la nova fila. Per això sí que s’admet, tot i que amb un cost extra de ⌈|T|/bits⌉ blocs per crear aquest vector."
+  },
+  "441": {
+    "why": "Una fila nova afegeix una posició a tots els vectors: un «1» al seu valor i un «0» als altres ndist−1, així que l’índex creix en ndist bits encara que el valor ja existeixi. Si a més el valor és nou, s’hi afegeix un vector sencer."
+  },
+  "442": {
+    "why": "En actualitzar una fila, la seva posició ja existeix a tots els vectors. Si el nou valor ja és al domini, n’hi ha prou de posar a «0» el bit anterior i a «1» el nou sense augmentar la mida; només un valor inèdit obliga a crear un vector addicional."
+  },
+  "443": {
+    "why": "SF mesura la fracció de tuples que compleixen el predicat, no de blocs. Amb R tuples independents per bloc, la fracció esperada de blocs a llegir és 1−(1−SF)^R: amb SF = 0,1 i R = 10 ja es llegeix al voltant del 65 % dels blocs."
+  },
+  "444": {
+    "why": "En un atribut UNIQUE (ndist = |T|) calen tants vectors com files (|T|×|T| bits sense comprimir) i el bitmap ni tan sols comprova la unicitat. Només rendeix bé amb atributs no únics i moltes repeticions (ndist < |T|/100)."
+  },
+  "445": {
+    "why": "Combinar amb OR els vectors dels valors demanats localitza d’una sola vegada els blocs amb encert, sense visitar el mateix bloc repetidament. Hash i arbre perden eficàcia amb múltiples valors repetits, i només hi cap un cluster per taula."
+  },
+  "446": {
+    "why": "Moltes repeticions impliquen pocs valors diferents (p. ex., ndist < |T|/100): el bitmap utilitza pocs vectors en lloc de llistes llargues de RID. Les heurístiques descarten B+ i hash en aquest cas, i només pot existir un cluster per taula."
+  },
+  "447": {
+    "why": "Amb SF = 10 % i R = 50 files per bloc, es llegeix prop de 1−0,9^50 ≈ 99,5 % dels blocs a més de l’índex: pitjor que un escombrat seqüencial. El bitmap millora dràsticament sobretot quan SF < 1 %."
+  },
+  "448": {
+    "why": "Com que totes les files es codifiquen als mateixos vectors de bits, dos INSERT, UPDATE o DELETE concurrents sobre files diferents competeixen per les mateixes parts de l’índex. Per això el bitmap degrada el rendiment sota modificacions concurrents."
+  },
+  "449": {
+    "why": "El bitmap indexa els valors NULL amb naturalitat dedicant-los un vector de bits propi, igual que a qualsevol altre valor del domini. Així permet resoldre directament consultes amb IS NULL sense descartar ni excloure aquestes files."
+  },
+  "450": {
+    "why": "A Oracle, CREATE [{UNIQUE|BITMAP}] INDEX fa excloents ambdues clàusules: tot i que es permet crear un bitmap sobre un atribut els valors del qual siguin únics, no admet UNIQUE BITMAP ni serveix per comprovar o garantir la unicitat."
+  },
+  "451": {
+    "why": "L’administrador configura recursos i paràmetres, el dissenyador decideix estructures mitjançant DDL i el programador escriu el DML. Tots tres poden canviar el cost de l’aplicació."
+  },
+  "452": {
+    "why": "El procés rep espai disponible, consultes i modificacions amb les seves freqüències, i un objectiu de rendiment. Les probabilitats de violar restriccions queden fora d’aquestes entrades."
+  },
+  "453": {
+    "why": "La sortida del tuning defineix el disseny físic: índexs (B-tree, hash, cluster, bitmap), normalització/desnormalització, particionament i vistes materialitzades. La reescriptura semàntica de cada consulta correspon a l’optimitzador, no a aquesta fase."
+  },
+  "454": {
+    "why": "Fora del pla es vigilen les mètriques que expliquen esperes o E/S real de la consulta: encerts de cache (accés lògic enfront de físic), bloquejos, deadlocks i temps a la cua. La mida del log no mesura cap d’aquests costos d’execució."
+  },
+  "455": {
+    "why": "Només els índexs simples creixen linealment (5·t·a per a 5 tipus d’estructura). Amb índexs multiatribut on importa l’ordre, hi ha a!/(a−c)! variacions ordenades de c columnes per taula —ja quadràtic per a c = 2: a·(a−1)—, fet que genera explosió combinatòria."
+  },
+  "456": {
+    "why": "També compten el temps disponible per mantenir els índexs i les incompatibilitats entre estructures. Un candidat pot cabre al disc i resultar inviable per les actualitzacions."
+  },
+  "457": {
+    "why": "Un índex no agrupat no reorganitza físicament la taula: si no convé a una consulta, l’optimitzador simplement l’ignora i conserva el pla previ. En canvi, un cluster sí que altera la taula i qualsevol índex pot encarir les modificacions."
+  },
+  "458": {
+    "why": "En una taula amb pocs blocs, un índex ocupa proporcionalment massa espai i pot generar més accessos que llegir la taula sencera. L’escombrat seqüencial acostuma a resultar més ràpid en aquests casos."
+  },
+  "459": {
+    "why": "Un índex ha de millorar almenys una sentència DML (consulta o modificació). Si no n’accelera cap, no aporta cap estalvi en la càrrega ponderada i continua consumint espai i temps de manteniment."
+  },
+  "460": {
+    "why": "El predicat condiciona quin índex és útil: igualtat suggereix hash (sense descartar B+ ni bitmap), un rang descarta hash i afavoreix B+ (o bitmap), i moltes repeticions suggereixen bitmap descartant B+ i hash."
+  },
+  "461": {
+    "why": "Un B+ sobre (departament, edat) agrupa primer per departament i ordena les edats dins de cada grup. Invertir les columnes canvia quines cerques poden aprofitar aquest ordre."
+  },
+  "462": {
+    "why": "El cluster fixa l’únic ordre físic possible de les files als blocs de la taula, així que només n’hi cap un per taula. Els altres índexs (B+ secundaris, hash o bitmap) poden coexistir perquè únicament emmagatzemen punters o vectors de bits sense reordenar les dades."
+  },
+  "463": {
+    "why": "Amb moltes repeticions, hash pateix problemes de distribució (col·lisions massives a les mateixes cubetes) i empitjora enfront d’un arbre B+. Si la selectivitat és molt baixa i hi ha poques escriptures concurrents, un bitmap supera directament tots dos."
+  },
+  "464": {
+    "why": "Amb molts duplicats, el bitmap reutilitza pocs vectors i l’arbre pot retornar llistes llargues d’adreces. És un avantatge orientatiu que es pot perdre amb moltes escriptures concurrents."
+  },
+  "465": {
+    "why": "És el mateix esquema iteratiu (amb garantia mínima del 63 % de millora): filtra els candidats que caben en espai i temps de manteniment, tria el de més benefici i recalcula les millores marginals sobre la configuració resultant. Només canvia «vista» per «índex»."
+  },
+  "466": {
+    "why": "El greedy no desfà decisions prèvies: a cada pas només avalua candidats que caben en l’espai i temps restants. Després de triar Clustered (theme) (6011 blocs) queden 989 dels 7000 lliures, així que Clustered (name) (2703) queda fora de pressupost sense replantejar eleccions prèvies."
+  },
+  "467": {
+    "why": "Una història serial executa les transaccions una rere l’altra i penalitza el rendiment perquè impedeix la concurrència. El que cerquem és intercalar operacions mantenint un resultat equivalent al d’algun ordre serial."
+  },
+  "468": {
+    "why": "Amb bloquejos S/X, READ UNCOMMITTED pren bloquejos exclusius (X) en escriure fins al final, evitant lost updates. Per llegir no demana bloqueig compartit (S), de manera que admet lectures de dades sense confirmar."
+  },
+  "469": {
+    "why": "READ COMMITTED només manté fins al final els bloquejos exclusius (X) d’escriptura; el compartit (S) s’allibera en acabar cada lectura. Així evita lectures brutes, però encara permet lectures no repetibles (retenir també els S fins al final és REPEATABLE READ)."
+  },
+  "470": {
+    "why": "Strict 2PL té dues fases —adquirir bloquejos i alliberar-los al final—, no dos bloquejos per lectura. A REPEATABLE READ cada lectura demana un únic bloqueig compartit (S) retingut fins al final, evitant lectures no repetibles."
+  },
+  "471": {
+    "why": "Amb bloquejos S/X, evitar fantasmes exigeix anar més enllà de les files ja llegides: cal bloquejar tota la taula (o l’índex que cobreixi el rang, si existeix) fins al final de la transacció. Així cap inserció concurrent no altera el resultat en repetir la consulta."
+  },
+  "472": {
+    "why": "Aïllament i rendiment són inversos: pujar de READ UNCOMMITTED cap a SERIALIZABLE augmenta el nombre, l’exclusivitat (S→X o taula/índex) i la durada dels bloquejos, cosa que incrementa les esperes i la contenció. Cal relaxar el nivell fins al mínim que exigeixi l’aplicació."
+  },
+  "473": {
+    "why": "Amb bloquejos S/X, la contenció depèn de quants bloquejos pren la transacció, del seu tipus (S o X) i de quant temps els reté. El moment d’assignar un timestamp pertany al control multiversió, no al cost per bloquejos."
+  },
+  "474": {
+    "why": "La tècnica vàlida és endarrerir l’accés a dades molt demandades (hot spots) per escurçar el temps amb bloqueig. Endarrerir l’assignació del timestamp no redueix la contenció: a MVCC fixa l’instant de la instantània (inici a RO, commit a RW)."
+  },
+  "475": {
+    "why": "Una transacció pot llegir una instantània anterior a un commit i una altra, una de posterior. Totes dues poden coincidir en el temps i veure versions diferents de la mateixa fila."
+  },
+  "476": {
+    "why": "Cada escriptura crea una nova versió del grànul (valor, fila o bloc) en comptes de sobrescriure l’anterior. Així les transaccions amb una instantània prèvia continuen llegint la versió antiga sense bloquejar-se."
+  },
+  "477": {
+    "why": "El SGBD determina quina versió és visible segons la transacció i la seva instantània. L’usuari formula la lectura sense haver de triar manualment cap versió."
+  },
+  "478": {
+    "why": "A MVCC, les lectures consulten una versió estable de la seva instantània sense bloquejar els escriptors. Fins i tot a SSI, les marques SIREAD només anoten el lector per detectar conflictes, sense fer esperar ningú."
+  },
+  "479": {
+    "why": "Les transaccions read-only llegeixen sobre una instantània sense demanar ni retenir bloquejos, de manera que eviten frenar els escriptors. En rigor, les transaccions read-write sí que apliquen Strict 2PL entre elles (també en les seves lectures), no únicament en escriure."
+  },
+  "480": {
+    "why": "En abortar es descarten les versions creades per la transacció. Les versions anteriors continuen disponibles, de manera que no cal reconstruir-ne el contingut des de zero."
+  },
+  "481": {
+    "why": "A MVCC cada escriptura acumula versions noves; les que ja no són visibles per a cap transacció activa esdevenen obsoletes. Sense un esborrat periòdic (vacuum), la base de dades creix sense límit i malbarata espai."
+  },
+  "482": {
+    "why": "El vacuum recupera espai de les versions obsoletes. Una versió antiga que encara és visible per a una transacció activa no es pot descartar només per la seva edat."
+  },
+  "483": {
+    "why": "A Snapshot Isolation (SI) no es bloqueja res: ni lectures ni escriptures. Si dues transaccions concurrents modifiquen la mateixa dada, la segona a confirmar aborta per la regla first committer wins, no queda esperant un bloqueig (això seria MVCC basat en bloquejos)."
+  },
+  "484": {
+    "why": "Per la regla first committer wins, si dues transaccions concurrents escriuen la mateixa dada, la primera confirma i l’altra aborta obligatòriament en fer commit. Les instantànies eviten bloquejos en lectura, però no conflictes d’escriptura."
+  },
+  "485": {
+    "why": "En l’exemple dels metges, tots dos veuen dues persones de guàrdia i cadascun en retira una de diferent. Poden confirmar perquè escriuen files diferents i deixar zero metges, una situació impossible en un ordre serial d’aquestes operacions."
+  },
+  "486": {
+    "why": "A MVCC basat en bloquejos se separen dos protocols: les read-only llegeixen sense bloquejos sobre una instantània fixada per timestamp a l’inici; les read-write utilitzen Strict 2PL (i poden bloquejar fins i tot la taula), prenen timestamp en el commit i aleshores publiquen les seves còpies privades."
+  },
+  "487": {
+    "why": "A MVCC basat en bloquejos, una transacció read-only rep el seu timestamp a l’inici per fixar la instantània estable que llegirà sense bloquejos. Assignar-lo al final (o en la primera escriptura) correspon a les read-write, que publiquen còpies en fer commit."
+  },
+  "488": {
+    "why": "Les read-write treballen amb Strict 2PL sobre còpies privades i les publiquen només en fer commit; per això reben el timestamp en acabar, quan els seus canvis passen a ser visibles per a futures read-only (que prenen el seu a l’inici)."
+  },
+  "489": {
+    "why": "Serializable Snapshot Isolation (SSI) no utilitza bloquejos ni fa esperar ningú: registra lectors a SIREAD i vigila conflictes RW consecutius; si detecta un patró perillós, aborta la transacció implicada en comptes de bloquejar-la."
+  },
+  "490": {
+    "why": "SSI vigila cadenes T1 → T2 → T3 amb dos conflictes RW consecutius, on la transacció intermèdia acumula alhora inConflict i outConflict. En detectar aquest patró perillós, aborta una transacció per impedir possibles anomalies."
+  },
+  "491": {
+    "why": "Tot i que tota anomalia requereix un cicle, SSI no cerca cicles complets ni rastreja conflictes WW/WR. Només detecta dues arestes RW consecutives (T1 → T2 → T3), cosa que simplifica el cost a canvi de possibles falsos positius (abortaments innecessaris)."
+  },
+  "492": {
+    "why": "Com que SSI només detecta dues arestes RW consecutives sense comprovar si realment tanquen un cicle en el graf de precedències, genera falsos positius: pot abortar una transacció el camí RW de la qual mai no hauria provocat cap anomalia real."
+  },
+  "493": {
+    "why": "Per cada grànul es conserven les versions i els lectors rellevants a SIREAD. El creador es consulta a través de la versió, sense mantenir a més una llista completa de transaccions modificadores."
+  },
+  "494": {
+    "why": "SSI guarda dues marques per transacció: BoT (inici) i EoT (commit, o None si encara no ha confirmat). Comparar-les —com ara T_reader.EoT > T.BoT a Write— permet saber si dues transaccions es van solapar i si existeix conflicte RW."
+  },
+  "495": {
+    "why": "EoT s’inicialitza a None a Begin(T) i només rep T.EoT = time() quan Commit(T) té èxit (després de descartar inConflict i outConflict simultanis). Si la transacció fa rollback o aborta, no publica versions noves ni fixa EoT."
+  },
+  "496": {
+    "why": "SSI no emmagatzema el graf complet de precedències ni es limita a transaccions read-write: per a cada transacció (també les read-only) guarda només les seves llistes inConflict i outConflict d’arestes RW, i per a cada grànul les seves versions i la llista SIREAD."
+  },
+  "497": {
+    "why": "Una transacció read-only pot llegir una dada que una altra modifica després i generar una aresta RW (com T1 en l’exemple dels rebuts). L’únic aspecte irrellevant d’una RO-Tx és l’instant del seu commit, perquè no publica canvis."
+  },
+  "498": {
+    "why": "Una fallada elèctrica esborra els búfers volàtils, però deixa intacte el disc: n’hi ha prou amb una restauració (undo/redo amb el dietari/log, atomicitat). La reconstrucció (backup + log, durabilitat) només cal quan es perd el suport físic, com ara en un incendi o una fallada de disc."
+  },
+  "499": {
+    "why": "La restauració aplica undo/redo amb el dietari (log) per garantir el «tot o res» (sense efectes parcials de transaccions abortades o a mitges): això és atomicitat. La durabilitat correspon a la reconstrucció després de perdre el suport físic."
+  },
+  "500": {
+    "why": "La reconstrucció afronta una fallada de maquinari carregant l’últim backup i refent (redo) amb el dietari (log) els canvis posteriors. Cerca que els efectes confirmats sobrevisquin a la pèrdua del disc (durabilitat), no el «tot o res» (atomicitat, restauració)."
+  },
+  "501": {
+    "why": "Les transaccions no operen directament sobre el disc, sinó sobre búfers volàtils. Fetch («portar») llegeix una pàgina des del disc (estable) i la copia a la memòria (volàtil): direcció disc → memòria. L’invers és Flush (memòria → disc)."
+  },
+  "502": {
+    "why": "Flush («buidar/bolcar») llegeix pàgines modificades (dirty pages) des dels búfers en memòria (volàtil) i les escriu al disc (estable): direcció memòria → disc. Sota WAL, abans d’aquest bolcat el log corresponent ja ha d’estar al disc."
+  },
+  "503": {
+    "why": "El dietari (log) guarda allò necessari per a undo/redo: BEGIN/COMMIT/ROLLBACK, tipus d’operació, ID de l’objecte, valor vell i nou, punter anterior (undo) i punter següent (redo). El pla d’accés és decisió de l’optimitzador i no intervé en la recuperació."
+  },
+  "504": {
+    "why": "Segons les regles del log, es fa flush en quatre casos: a intervals regulars, en superar un llindar de pàgines brutes (dirty pages), quan el log s’omple i durant un backup. Una sentència DDL modifica l’esquema i no es troba entre aquests casos."
+  },
+  "505": {
+    "why": "WAL regula l’ordre d’escriptura al disc: l’entrada del dietari (log) ha d’arribar al disc abans de bolcar-hi la pàgina de dades modificada (flush). No exigeix escriure al disc abans de confirmar cada sentència DML, sinó abans de modificar la BD persistent."
+  },
+  "506": {
+    "why": "El fitxer es gestiona de manera circular. Es torna a utilitzar espai d’entrades antigues quan la recuperació ja no les necessita, sense esborrar i tornar a crear periòdicament tot el dietari (log)."
+  },
+  "507": {
+    "why": "Fórmula de reconstrucció: estat actual de la BD = backup + log. Un backup (com a molt un o dos cops al dia) només captura un instant passat; sense el log posterior es perden totes les modificacions confirmades entre la còpia i la fallada."
+  },
+  "508": {
+    "why": "Un backup complet i vàlid consolida l’estat de la base de dades fins a aquell instant, de manera que les entrades anteriors del dietari (log) deixen de ser necessàries i es poden descartar. Els canvis posteriors sí que s’han de continuar registrant al log."
+  },
+  "509": {
+    "why": "La reconstrucció segueix BD actual = backup + log: primer carrega la còpia base i després refà (redo) el log posterior. A més, el dietari (log) és cíclic i no substitueix la imatge completa de partida; sense backup també es perden dades."
+  },
+  "510": {
+    "why": "Un backup genera dos costos: ocupa espai i eleva el temps de resposta mentre s’executa. A més de llegir dades i escriure la còpia, dispara un flush dels búfers que competeix amb les consultes normals pel disc i l’E/S."
+  },
+  "511": {
+    "why": "En un disc mecànic dedicat, el capçal no va alternant entre el dietari (log) i les pàgines de dades. Així s’afavoreix l’escriptura seqüencial i se separa el log de les fallades del disc de dades."
+  },
+  "512": {
+    "why": "Ajornar els bolcats (flush) dins del que està permès facilita agrupar canvis i estalviar escriptures durant el funcionament normal. La contrapartida és que pot quedar més feina en recuperar-se d’una fallada."
+  },
+  "513": {
+    "why": "Una transacció llarga reté recursos, fa esperar les altres i també té més ocasions de quedar bloquejada. A més, augmenta la seva exposició a fallades durant l’execució i la feina de recuperació. Totes quatre són desavantatges."
+  },
+  "514": {
+    "why": "Dividir una transacció llarga permet alliberar bloquejos abans i escurçar la feina de recuperació per fragment. Cal comprovar que la resta de transaccions puguin observar els estats intermedis sense alterar el resultat exigit."
+  },
+  "515": {
+    "why": "Trossejar exposa estats intermedis entre fragments, de manera que la seguretat depèn del conjunt de transaccions concurrents. Cal verificar tres qüestions: si altres interfereixen amb aquesta, si aquesta interfereix amb altres i si aquesta interferència importa."
+  },
+  "516": {
+    "why": "Perjudiquen en tots dos fronts. Concurrència: fan esperar massa altres transaccions i és més probable que elles mateixes acabin bloquejades. Recuperació: augmenta la probabilitat de fallada a mitja execució i el temps necessari per desfer o refer els seus canvis."
+  },
+  "517": {
+    "why": "COMMIT AND CHAIN i ROLLBACK AND CHAIN confirmen o aborten de debò la primera transacció i obren la següent: els seus bloquejos sí que s’alliberen en acabar la primera. El que no s’allibera són els recursos reutilitzables (p. ex., memòria) ni la seva configuració."
+  },
+  "518": {
+    "why": "Amb COMMIT AND CHAIN o ROLLBACK AND CHAIN s’estalvia alliberar i tornar a demanar recursos reutilitzables (com ara memòria) i s’hereta la configuració (p. ex., aïllament). A diferència d’aquests recursos, els bloquejos de dades de la primera transacció sí que s’alliberen."
+  },
+  "519": {
+    "why": "En l’arquitectura NewSQL, les transaccions molt curtes s’encuen i les seves escriptures s’executen en sèrie. Com que no hi ha escriptures paral·leles, es pot prescindir del scheduler i dels bloquejos."
+  },
+  "520": {
+    "why": "Encara que tota la base de dades i el dietari (log) càpiguen a la RAM (eliminant la memòria cau), la memòria principal és volàtil. L’arquitectura OLTP manté el bolcat (flush) a disc per garantir la durabilitat davant fallades."
+  },
+  "521": {
+    "why": "En el sistema estrictament de només lectura de l’exemple DW/OLAP no hi ha escriptures que interfereixin ni canvis de transaccions per desfer o refer. La simplificació del gestor no protegeix per si sola davant la pèrdua física del suport."
+  }
+}

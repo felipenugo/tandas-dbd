@@ -66,6 +66,13 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |   `-- topics.ts
 |   |-- hooks/
 |   |   `-- useQuizShortcuts.ts
+|   |-- i18n/
+|   |   |-- I18nProvider.tsx
+|   |   |-- bank.ts
+|   |   |-- index.ts
+|   |   |-- ca.json
+|   |   |-- en.json
+|   |   `-- es.json
 |   |-- state/
 |   |   |-- prefs.ts
 |   |   |-- progress.ts
@@ -91,7 +98,11 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   `-- utils/
 |       `-- format.ts
 |-- data/
-|   `-- questions.json
+|   |-- questions.json
+|   `-- bank/
+|       |-- ca.json           # Catalan explanations only (questions stay 1:1 PDF)
+|       |-- en.json           # English questions, options and explanations
+|       `-- es.json           # Spanish questions and options (explanations stay in questions.json)
 |-- assets/
 |   |-- favicon.svg
 |   |-- manrope.woff2
@@ -105,8 +116,10 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 ```
 
 [`src/main.tsx`](src/main.tsx) loads [the question bank](data/questions.json)
-once per page load and mounts [`src/App.tsx`](src/App.tsx), which delegates
-pure domain logic to `src/catalog/`, `src/state/` and `src/utils/`. Answering a
+and the active language pack from `data/bank/` in parallel and mounts
+[`src/App.tsx`](src/App.tsx), which supports **ES / CA / EN** switching across
+the UI, questions, and explanations while delegating pure domain logic to
+`src/catalog/`, `src/state/`, `src/i18n/`, and `src/utils/`. Answering a
 question requires no network request.
 
 ## Running locally
