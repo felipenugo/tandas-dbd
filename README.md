@@ -25,11 +25,11 @@ all 11 questions from those sections in a single round.
 ## Practice modes
 
 - **Daily practice** prioritizes new questions and scheduled reviews. The
-  daily goal counts 30 distinct questions from chapters 7–12. Chapter 6 is
-  available for extra practice.
+  daily goal counts 30 distinct questions from the active scope (chapters
+  6–12 by default, or **Parcial 2** / **Personalizado** from settings).
 - **Custom rounds** combine whole chapters and individual sections. Choose
   5, 10, 20, a custom number or every question in the selection.
-- **Mock exams** draw 10, 15, 20 or 30 questions from chapters 7–12.
+- **Mock exams** draw 10, 15, 20 or 30 questions from the active scope.
   You can change answers before submitting. The practice score is the
   proportion of correct answers scaled to 10.
 

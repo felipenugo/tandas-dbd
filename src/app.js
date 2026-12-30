@@ -30,20 +30,25 @@ export function startApp(data) {
   }
   function focusButton() {
     const name = focusMode
-      ? 'Salir del modo Focus (tecla Z)'
-      : 'Activar modo Focus sin distracciones (tecla Z)'
-    const svg = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 8V5a2 2 0 0 1 2-2h3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="${focusMode ? 1 : 0.65}"/><path d="M7.5 11v4.2a4.5 1.7 0 0 0 9 0V11" fill="${focusMode ? '#ff8b55' : '#5f86ce'}" stroke="#142746" stroke-width="1.25"/><ellipse cx="12" cy="11" rx="4.5" ry="1.7" fill="${focusMode ? '#ffbf90' : '#a0c8ff'}" stroke="#142746" stroke-width="1.25"/><path d="M18.5 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="${focusMode ? '#ff9562' : '#86adef'}"/></svg>`
+      ? 'Salir del modo Focus'
+      : 'Activar modo Focus sin distracciones'
+    const svg = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M20 9V6a2 2 0 0 0-2-2h-3M4 15v3a2 2 0 0 0 2 2h3M20 15v3a2 2 0 0 1-2 2h-3"/><circle cx="12" cy="12" r="${focusMode ? 3.2 : 3.5}"${focusMode ? ' fill="currentColor"' : ''}/></svg>`
     return button(
       svg + '<span class="focus-lbl">Focus</span>',
       'focus',
       'focus-btn' + (focusMode ? ' on' : ''),
-      'aria-label="' + name + '" title="' + name + '" aria-pressed="' + focusMode + '"'
+      'aria-label="' + name + '" title="' + name + '" aria-pressed="' + focusMode + '" aria-keyshortcuts="Z"'
     )
   }
-  // Banco y catálogo. El tema 6 es práctica extra y no suma a la meta diaria.
-  const main = data.filter((q) => q.chapter > 6),
-    Q = Object.fromEntries(data.map((q) => [q.id, q]))
+  // Banco y catálogo de temas (preparado para 0–12).
+  const Q = Object.fromEntries(data.map((q) => [q.id, q]))
   const topics = {
+    0: 'Introducción',
+    1: 'Traducción relacional I',
+    2: 'Traducción relacional II',
+    3: 'Normalización',
+    4: 'DW y OLAP',
+    5: 'NoSQL',
     6: 'Vistas materializadas',
     7: 'Diseño físico',
     8: 'Fases de optimización',
@@ -51,6 +56,124 @@ export function startApp(data) {
     10: 'Costes de join',
     11: 'Parámetros y tuning',
     12: 'Transacciones'
+  }
+  const availableChapters = [...new Set(data.map((q) => q.chapter))].sort((a, b) => a - b)
+  const hasP1 = availableChapters.some((k) => k < 6)
+  const scopeKey = 'tandas.scope'
+  const qtyKey = 'tandas.qty'
+  const GUIDE_DEFAULTS = {
+    p1: [0, 1, 2, 3, 4, 5, 6],
+    p2: [7, 8, 9, 10, 11, 12]
+  }
+  const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i])
+  const validChapterList = (arr) =>
+    Array.isArray(arr)
+      ? [...new Set(arr.filter((n) => Number.isInteger(n) && n >= 0 && n <= 12))].sort((a, b) => a - b)
+      : null
+  let scope = {
+    mode: 'all',
+    p1: GUIDE_DEFAULTS.p1.slice(),
+    p2: GUIDE_DEFAULTS.p2.slice(),
+    custom: availableChapters.slice()
+  }
+  function chaptersForMode(mode, s = scope) {
+    if (mode === 'all') return availableChapters.slice()
+    const picked = mode === 'p1' ? s.p1 : mode === 'p2' ? s.p2 : s.custom
+    return availableChapters.filter((k) => picked.includes(k))
+  }
+  function loadScope() {
+    scope = {
+      mode: 'all',
+      p1: GUIDE_DEFAULTS.p1.slice(),
+      p2: GUIDE_DEFAULTS.p2.slice(),
+      custom: availableChapters.slice()
+    }
+    try {
+      const rawScope = JSON.parse(localStorage.getItem(scopeKey))
+      if (rawScope && typeof rawScope === 'object' && !Array.isArray(rawScope)) {
+        const p1 = validChapterList(rawScope.p1)
+        const p2 = validChapterList(rawScope.p2)
+        const custom = validChapterList(rawScope.custom)
+        if (p1) scope.p1 = p1
+        if (p2) scope.p2 = p2
+        if (custom) scope.custom = custom
+        if (['all', 'p1', 'p2', 'custom'].includes(rawScope.mode)) {
+          const allowed = rawScope.mode !== 'p1' || hasP1
+          scope.mode = allowed && chaptersForMode(rawScope.mode, scope).length ? rawScope.mode : 'all'
+        }
+      }
+    } catch {}
+  }
+  loadScope()
+  function saveScope() {
+    try {
+      localStorage.setItem(scopeKey, JSON.stringify(scope))
+    } catch {}
+  }
+  function activeChapters() {
+    const list = chaptersForMode(scope.mode)
+    return list.length ? list : availableChapters.slice()
+  }
+  const activePool = () => {
+    const set = new Set(activeChapters())
+    return data.filter((q) => set.has(q.chapter))
+  }
+  const dailyGoal = () => Math.min(30, activePool().length)
+  function chapterRangeLabel(list) {
+    if (!list.length) return 'sin temas'
+    if (list.length === 1) return `tema ${list[0]}`
+    const ranges = []
+    let start = list[0],
+      prev = list[0]
+    for (let i = 1; i <= list.length; i++) {
+      const cur = list[i]
+      if (cur === prev + 1) {
+        prev = cur
+      } else {
+        ranges.push(start === prev ? String(start) : `${start}–${prev}`)
+        start = prev = cur
+      }
+    }
+    return 'temas ' + ranges.join(', ')
+  }
+  function compactRange(list) {
+    return chapterRangeLabel(list).replace(/^temas?\s+/, '')
+  }
+  function scopeSummary() {
+    const list = activeChapters()
+    const names = {
+      all: 'Todo el temario',
+      p1: 'Parcial 1',
+      p2: 'Parcial 2',
+      custom: 'Personalizado'
+    }
+    const shorts = {
+      all: 'Todo',
+      p1: 'Parcial 1',
+      p2: 'Parcial 2',
+      custom: 'Personalizado'
+    }
+    return {
+      mode: scope.mode,
+      name: names[scope.mode],
+      short: shorts[scope.mode],
+      range: compactRange(list),
+      rangeText: chapterRangeLabel(list),
+      isPartial: scope.mode !== 'all'
+    }
+  }
+  function settingsButton() {
+    const info = scopeSummary()
+    const name = `Configuración de temario (${info.short} · ${info.range})`
+    const gear =
+      '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z"/></svg>'
+    const dot = info.isPartial ? '<i class="scope-dot" aria-hidden="true"></i>' : ''
+    return button(
+      gear + dot,
+      'settings',
+      'icon settings-btn' + (info.isPartial ? ' filtered' : ''),
+      `aria-label="${name}" title="${name}" aria-haspopup="dialog"`
+    )
   }
   const key = 'tandas.dbd.2026.1',
     root = document.getElementById('app')
@@ -76,6 +199,10 @@ export function startApp(data) {
     safe = true,
     filter = 'wrong',
     qty = 15
+  try {
+    const savedQty = Number(sessionStorage.getItem(qtyKey))
+    if ([10, 15, 20, 30].includes(savedQty)) qty = savedQty
+  } catch {}
   // Los identificadores y los recuentos se derivan del banco cargado.
   const sectionNames = {
     6.4: 'Actualización de vistas',
@@ -120,11 +247,11 @@ export function startApp(data) {
     if (!sections.has(code)) sections.set(code, { code, chapter: q.chapter, title: q.section, count: 0 })
     sections.get(code).count++
   }
-  const chapterOrder = [7, 8, 9, 10, 11, 12, 6]
-  const chapterQuestions = new Map(chapterOrder.map((k) => [k, data.filter((q) => q.chapter === k)]))
-  const chapters = Object.keys(topics)
-    .map(Number)
-    .map((k) => ({ k, parts: [...sections.values()].filter((s) => s.chapter === k) }))
+  const chapterQuestions = new Map(availableChapters.map((k) => [k, data.filter((q) => q.chapter === k)]))
+  const chapters = availableChapters.map((k) => ({
+    k,
+    parts: [...sections.values()].filter((s) => s.chapter === k)
+  }))
   function validPlan(p) {
     return (
       p &&
@@ -151,7 +278,7 @@ export function startApp(data) {
     return `<div class="pick-group">
   <label class="whole"><input type="checkbox" data-whole="${k}" aria-label="Todo el tema ${k}. ${topics[k]}"></label>
   <button type="button" class="unfold" aria-expanded="false" aria-controls="parts-${k}" data-open="${k}">
-   <span class="topic-num">${k}</span><span class="grow">${topics[k]}${k === 6 ? '<small>Extra · fuera de la meta diaria</small>' : ''}<small class='selection' hidden></small></span>
+   <span class="topic-num">${k}</span><span class="grow">${topics[k]}<small class='selection' hidden></small></span>
    <span class="tally"></span>${ico('back')}
   </button>
   <div id="parts-${k}" class="parts" hidden>${parts
@@ -164,12 +291,13 @@ export function startApp(data) {
     .join('')}</div>
  </div>`
   }
-  function builderMarkup() {
+  function builderMarkup(visibleChapters, p2Subset) {
+    const showP2Btn = p2Subset.length > 0 && p2Subset.length < visibleChapters.length
     return `<div class="builder-head">
   <h2 id="builder-title">Personalizar tanda</h2>${button(ico('close'), 'close', 'icon', 'aria-label="Cerrar" autofocus')}
  </div>
- <div class="bulk">${button('Temas 7–12', 'core', '', 'aria-label="Seleccionar los temas 7 a 12"') + button('Todos', 'all', '', 'aria-label="Seleccionar todos los temas"') + button('Limpiar', 'reset')}</div>
- <div class="pick-scroll" role="group" aria-label="Temas y subtemas">${chapters.map(chapterRow).join('')}</div>
+ <div class="bulk">${showP2Btn ? button(`Parcial 2 (${compactRange(p2Subset)})`, 'core', '', `aria-label="Seleccionar solo los temas de Parcial 2: ${compactRange(p2Subset)}"`) : ''}${button('Todos', 'all', '', 'aria-label="Seleccionar todos los temas visibles"') + button('Limpiar', 'reset')}</div>
+ <div class="pick-scroll" role="group" aria-label="Temas y subtemas">${visibleChapters.map(chapterRow).join('')}</div>
  <div class="builder-foot">
   <div class="subhead"><b>Preguntas</b><span id="available" role="status"></span></div>
   <div class="amount" role="group" aria-label="Número de preguntas">
@@ -210,20 +338,26 @@ export function startApp(data) {
     begin({ pool, count: amount, label: name, plan }, dialog)
   }
   function customize(chapter, previous = db.plan) {
+    const activeSet = new Set(activeChapters())
+    if (chapter != null) activeSet.add(chapter)
+    const visibleChapters = chapters.filter((g) => activeSet.has(g.k))
+    const visibleKeys = visibleChapters.map((g) => g.k)
+    const visibleCodes = new Set(visibleChapters.flatMap((g) => g.parts.map((s) => s.code)))
+    const p2Subset = visibleKeys.filter((k) => scope.p2.includes(k))
     const preset = chapter
       ? chapters.find((g) => g.k === chapter).parts.map((s) => s.code)
       : validPlan(previous)
-        ? previous.codes
+        ? previous.codes.filter((c) => visibleCodes.has(c))
         : []
     let size = !chapter && validPlan(previous) ? previous.size : 5
     const dialog = document.createElement('dialog')
     dialog.className = 'builder'
     dialog.setAttribute('aria-labelledby', 'builder-title')
-    dialog.innerHTML = builderMarkup()
+    dialog.innerHTML = builderMarkup(visibleChapters, p2Subset)
     document.body.append(dialog)
     const find = (s) => dialog.querySelector(s)
     const inputs = [...dialog.querySelectorAll('[data-part]')]
-    const rows = chapters.map(({ k }) => ({
+    const rows = visibleChapters.map(({ k }) => ({
       k,
       total: chapterQuestions.get(k).length,
       whole: find(`[data-whole="${k}"]`),
@@ -239,6 +373,8 @@ export function startApp(data) {
     const core = find('[data-a="core"]'),
       all = find('[data-a="all"]'),
       reset = find('[data-a="reset"]')
+    const visibleTotal = rows.reduce((sum, g) => sum + g.total, 0)
+    const p2Set = new Set(p2Subset)
     for (const el of inputs) el.checked = preset.includes(el.value)
     if (!sizes.includes(size)) {
       entry.value = String(size)
@@ -272,16 +408,17 @@ export function startApp(data) {
     }
     function updateSelection() {
       total = rows.reduce((sum, g) => sum + updateChapter(g), 0)
-      core.setAttribute(
-        'aria-pressed',
-        String(rows.every((g) => (g.k === 6 ? !g.whole.checked && !g.whole.indeterminate : g.whole.checked)))
-      )
-      all.setAttribute('aria-pressed', String(total === data.length))
+      if (core)
+        core.setAttribute(
+          'aria-pressed',
+          String(rows.every((g) => (p2Set.has(g.k) ? g.whole.checked : !g.whole.checked && !g.whole.indeterminate)))
+        )
+      all.setAttribute('aria-pressed', String(total === visibleTotal))
       reset.disabled = !total && !entry.value
       updateSize()
     }
     function selectBulk(action) {
-      for (const el of inputs) el.checked = action === 'all' || (action === 'core' && el.dataset.part !== '6')
+      for (const el of inputs) el.checked = action === 'all' || (action === 'core' && p2Set.has(Number(el.dataset.part)))
       if (action === 'reset') {
         entry.value = ''
         size = 5
@@ -350,6 +487,204 @@ export function startApp(data) {
       if (partial.length === 1) revealGroup(list, partial[0], true)
     }
   }
+  // Configuración de temario (Todo / Parcial 1 / Parcial 2 / Personalizado)
+  function openSettings() {
+    const draft = {
+      mode: scope.mode,
+      p1: scope.p1.slice(),
+      p2: scope.p2.slice(),
+      custom: scope.custom.slice()
+    }
+    let editingDefault = false
+    const dialog = document.createElement('dialog')
+    dialog.className = 'builder settings-dialog'
+    dialog.setAttribute('aria-labelledby', 'settings-title')
+    document.body.append(dialog)
+
+    function modeMeta(mode) {
+      const avail = chaptersForMode(mode, draft)
+      const qCount = avail.reduce((sum, k) => sum + chapterQuestions.get(k).length, 0)
+      if (mode === 'all') {
+        return {
+          title: 'Todo',
+          sub: `${compactRange(availableChapters)} · ${data.length} preg.`,
+          edited: false
+        }
+      }
+      if (mode === 'p1' || mode === 'p2') {
+        return {
+          title: mode === 'p1' ? 'Parcial 1' : 'Parcial 2',
+          sub: avail.length ? `${compactRange(avail)} · ${qCount} preg.` : 'Sin temas cargados',
+          edited: !sameList(draft[mode], GUIDE_DEFAULTS[mode])
+        }
+      }
+      return {
+        title: 'Personalizado',
+        sub: avail.length ? `${compactRange(avail)} · ${qCount} preg.` : 'Elige temas',
+        edited: false
+      }
+    }
+
+    function chapterChecklist(targetKey) {
+      const selected = new Set(draft[targetKey])
+      return `<div class="scope-list" role="group" aria-label="Temas incluidos">${availableChapters
+        .map(
+          (k) => `<label class="scope-item">
+            <input type="checkbox" data-scope-ch="${k}" data-scope-target="${targetKey}" ${selected.has(k) ? 'checked' : ''}>
+            <span class="topic-num">${String(k).padStart(2, '0')}</span>
+            <span class="grow">${esc(topics[k])}</span>
+            <span class="part-n">${chapterQuestions.get(k).length}</span>
+          </label>`
+        )
+        .join('')}</div>`
+    }
+
+    function renderSettings() {
+      const modes = hasP1 ? ['all', 'p1', 'p2', 'custom'] : ['all', 'p2', 'custom']
+      const gridClass = modes.length === 3 ? 'scope-grid cols-3' : 'scope-grid'
+      const cards = modes
+        .map((m) => {
+          const meta = modeMeta(m)
+          const active = draft.mode === m
+          return `<button type="button" role="radio" aria-checked="${active}" class="scope-card${active ? ' on' : ''}" data-s="mode:${m}">
+            <b>${meta.title}${meta.edited ? '<span class="scope-badge">Editado</span>' : ''}</b>
+            <small>${meta.sub}</small>
+          </button>`
+        })
+        .join('')
+
+      const avail = chaptersForMode(draft.mode, draft)
+      const qCount = avail.reduce((sum, k) => sum + chapterQuestions.get(k).length, 0)
+      let panel = ''
+      if (draft.mode === 'all') {
+        panel = `<p class="scope-summary-text">Todos los temas activos. Cambiar de filtro conserva tu progreso.</p>`
+      } else if (draft.mode === 'p1' || draft.mode === 'p2') {
+        const keyName = draft.mode
+        const label = keyName === 'p1' ? 'Parcial 1' : 'Parcial 2'
+        const isEdited = !sameList(draft[keyName], GUIDE_DEFAULTS[keyName])
+        panel = `<div class="scope-panel">
+          <div class="scope-panel-head">
+            <b>${label}: ${avail.length ? chapterRangeLabel(avail) : 'sin temas disponibles'}</b>
+            <button type="button" class="scope-link" data-s="toggle-edit" aria-expanded="${editingDefault}">${editingDefault ? 'Ocultar edición' : 'Editar por defecto'}</button>
+          </div>
+          ${
+            editingDefault
+              ? `${chapterChecklist(keyName)}
+                 <div class="scope-panel-foot">
+                   <small>Adapta los temas si cambia la guía.</small>
+                   ${isEdited ? `<button type="button" class="scope-link" data-s="reset-default:${keyName}">Restaurar guía oficial</button>` : ''}
+                 </div>`
+              : ''
+          }
+        </div>`
+      } else {
+        const allSelected = availableChapters.every((k) => draft.custom.includes(k))
+        panel = `<div class="scope-panel">
+          <div class="scope-panel-head">
+            <b>Temas visibles</b>
+            <button type="button" class="scope-link" data-s="${allSelected ? 'custom-clear' : 'custom-all'}">${allSelected ? 'Limpiar' : 'Todos'}</button>
+          </div>
+          ${chapterChecklist('custom')}
+        </div>`
+      }
+
+      const invalid = !avail.length
+      dialog.innerHTML = `<div class="builder-head">
+          <h2 id="settings-title">Configuración de temario</h2>${button(ico('close'), 's-close', 'icon', 'aria-label="Cerrar" autofocus')}
+        </div>
+        <div class="pick-scroll settings-scroll">
+          <div class="${gridClass}" role="radiogroup" aria-label="Modo de temario">${cards}</div>
+          ${panel}
+        </div>
+        <div class="builder-foot">
+          <div class="subhead"><b>Activos</b><span role="status" class="${invalid ? 'scope-err' : ''}">${invalid ? 'Elige al menos 1 tema disponible' : `${countText(avail.length, 'tema')} · ${countText(qCount, 'pregunta')}`}</span></div>
+          <button type="button" class="primary" data-s="apply" ${invalid ? 'disabled' : ''}>Aplicar temario</button>
+        </div>`
+    }
+
+    dialog.addEventListener('change', (e) => {
+      const el = e.target
+      if (!el.dataset.scopeCh) return
+      const k = Number(el.dataset.scopeCh)
+      const target = el.dataset.scopeTarget
+      const set = new Set(draft[target])
+      if (el.checked) set.add(k)
+      else set.delete(k)
+      draft[target] = [...set].sort((a, b) => a - b)
+      renderSettings()
+      dialog.querySelector(`[data-scope-ch="${k}"][data-scope-target="${target}"]`)?.focus({ preventScroll: true })
+    })
+    dialog.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+      const radio = e.target.closest('.scope-grid [role="radio"]')
+      if (!radio) return
+      const radios = [...dialog.querySelectorAll('.scope-grid [role="radio"]')]
+      const idx = radios.indexOf(radio)
+      if (idx === -1) return
+      e.preventDefault()
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1
+      const next = radios[(idx + step + radios.length) % radios.length]
+      const val = next.dataset.s.split(':')[1]
+      draft.mode = val
+      editingDefault = false
+      renderSettings()
+      dialog.querySelector(`[data-s="mode:${val}"]`)?.focus({ preventScroll: true })
+    })
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) {
+        const bounds = dialog.getBoundingClientRect()
+        if (
+          e.clientX < bounds.left ||
+          e.clientX > bounds.right ||
+          e.clientY < bounds.top ||
+          e.clientY > bounds.bottom
+        )
+          dialog.close()
+        return
+      }
+      const btn = e.target.closest('button')
+      if (!btn || btn.disabled) return
+      if (btn.dataset.a === 's-close') return dialog.close()
+      const spec = btn.dataset.s
+      if (!spec) return
+      const [action, val] = spec.split(':')
+      if (action === 'mode') {
+        draft.mode = val
+        editingDefault = false
+        renderSettings()
+        dialog.querySelector(`[data-s="mode:${val}"]`)?.focus({ preventScroll: true })
+      } else if (action === 'toggle-edit') {
+        editingDefault = !editingDefault
+        renderSettings()
+        dialog.querySelector('[data-s="toggle-edit"]')?.focus({ preventScroll: true })
+      } else if (action === 'reset-default') {
+        draft[val] = GUIDE_DEFAULTS[val].slice()
+        renderSettings()
+      } else if (action === 'custom-all') {
+        draft.custom = availableChapters.slice()
+        renderSettings()
+        dialog.querySelector('[data-s="custom-clear"]')?.focus({ preventScroll: true })
+      } else if (action === 'custom-clear') {
+        draft.custom = []
+        renderSettings()
+        dialog.querySelector('[data-s="custom-all"]')?.focus({ preventScroll: true })
+      } else if (action === 'apply') {
+        scope = {
+          mode: draft.mode,
+          p1: draft.p1.slice(),
+          p2: draft.p2.slice(),
+          custom: draft.custom.slice()
+        }
+        saveScope()
+        dialog.close()
+        render()
+      }
+    })
+    dialog.addEventListener('close', () => dialog.remove(), { once: true })
+    renderSettings()
+    dialog.showModal()
+  }
+
   // Persistencia. Las copias v1 solo contienen intentos y marcas.
 
   const validTime = (t) => Number.isSafeInteger(t) && t > 0 && t <= Date.now() + 86400000
@@ -388,29 +723,39 @@ export function startApp(data) {
       r.answers.every((v, i) => validChoice(r.list[i], v))
     )
   }
-  try {
-    const raw = JSON.parse(localStorage.getItem(key))
-    if (raw !== null) {
-      if (typeof raw !== 'object' || Array.isArray(raw)) throw Error()
-      const history = Array.isArray(raw.log) ? raw.log : []
-      const pins = Object.entries(raw.pins || {})
-      db.log = history.filter(validEvent)
-      db.pins = Object.fromEntries(pins.filter(([k, p]) => validPin(k, p)))
-      if (validPlan(raw.plan)) db.plan = raw.plan
-      if (validRun(raw.run)) db.run = raw.run
-      if (validRun(raw.last, true)) db.last = raw.last
-      if (
-        !Array.isArray(raw.log) ||
-        db.log.length !== history.length ||
-        Object.keys(db.pins).length !== pins.length ||
-        (raw.run && !db.run) ||
-        (raw.last && !db.last)
-      )
-        notice = 'Se ha recuperado el progreso válido. Algunos datos estaban dañados.'
+  function loadDbFromStorage() {
+    db.log = []
+    db.pins = {}
+    db.run = null
+    delete db.last
+    delete db.plan
+    let msg = ''
+    try {
+      const raw = JSON.parse(localStorage.getItem(key))
+      if (raw !== null) {
+        if (typeof raw !== 'object' || Array.isArray(raw)) throw Error()
+        const history = Array.isArray(raw.log) ? raw.log : []
+        const pins = Object.entries(raw.pins || {})
+        db.log = history.filter(validEvent)
+        db.pins = Object.fromEntries(pins.filter(([k, p]) => validPin(k, p)))
+        if (validPlan(raw.plan)) db.plan = raw.plan
+        if (validRun(raw.run)) db.run = raw.run
+        if (validRun(raw.last, true)) db.last = raw.last
+        if (
+          !Array.isArray(raw.log) ||
+          db.log.length !== history.length ||
+          Object.keys(db.pins).length !== pins.length ||
+          (raw.run && !db.run) ||
+          (raw.last && !db.last)
+        )
+          msg = 'Se ha recuperado el progreso válido. Algunos datos estaban dañados.'
+      }
+    } catch {
+      msg = 'No se ha podido leer el progreso local. Puedes importar una copia en Progreso.'
     }
-  } catch {
-    notice = 'No se ha podido leer el progreso local. Puedes importar una copia en Progreso.'
+    return msg
   }
+  notice = loadDbFromStorage()
   function save() {
     try {
       localStorage.setItem(key, JSON.stringify(db))
@@ -422,11 +767,21 @@ export function startApp(data) {
   // Recorrer el historial solo al cambiar de día, añadir intentos o importar.
   // Durante una tanda, la corrección consulta la pregunta actual directamente.
   let indexedLog = null,
-    indexedCount = 0
+    indexedCount = 0,
+    indexedScopeKey = ''
   function refreshProgress() {
-    if (indexedLog === db.log && indexedCount === db.log.length && current === day(Date.now())) return
+    const scopeKeyNow = activeChapters().join(',')
+    if (
+      indexedLog === db.log &&
+      indexedCount === db.log.length &&
+      indexedScopeKey === scopeKeyNow &&
+      current === day(Date.now())
+    )
+      return
     indexedLog = db.log
     indexedCount = db.log.length
+    indexedScopeKey = scopeKeyNow
+    const activeSet = new Set(activeChapters())
     current = day(Date.now())
     map = {}
     daily = new Set()
@@ -437,7 +792,7 @@ export function startApp(data) {
       const s = map[a.q],
         d = day(a.t),
         ok = a.v === q.answer
-      if (q.chapter !== 6 && d === current) daily.add(q.id)
+      if (activeSet.has(q.chapter) && d === current) daily.add(q.id)
       if (!s.n) s.first = d
       s.n++
       s.hits += Number(ok)
@@ -491,16 +846,49 @@ export function startApp(data) {
       .slice(0, n)
   }
   // Componentes compartidos
-  function stack(count) {
-    const colors = ['#4a70b5', '#5f86ce', '#739ae2', '#86adef', '#a0c8ff', '#c6dfff']
-    const levels = colors
+  function loadStage(count, goal = 30) {
+    return count >= goal ? 'goal' : 'normal'
+  }
+  function stack(count, goal = 30) {
+    const stage = loadStage(count, goal)
+    const step = Math.max(1, goal) / 6
+    const starPath = (cx, cy, r) => {
+      const k = +(r * 0.31).toFixed(1)
+      return `M${cx} ${cy - r}L${cx + k} ${cy - k}L${cx + r} ${cy}L${cx + k} ${cy + k}L${cx} ${cy + r}L${cx - k} ${cy + k}L${cx - r} ${cy}L${cx - k} ${cy - k}Z`
+    }
+    const palettes = {
+      normal: ['#4a70b5', '#5f86ce', '#739ae2', '#86adef', '#a0c8ff', '#c6dfff'],
+      goal: ['#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55', '#ff8b55']
+    }
+    const topCap = '#ffbf90'
+    const yBase = 92
+    const levels = palettes[stage]
       .map((c, i) => {
-        const y = 85 - i * 12,
-          lit = count >= (i + 1) * 5
-        return `<g transform="translate(0 ${y})"><path d="M27 0v9a39 12 0 0 0 78 0V0" fill="${lit ? '#ff8b55' : c}" stroke="#142746" stroke-width="1.5"/><ellipse cx="66" cy="0" rx="39" ry="12" fill="${lit ? '#ffbf90' : c}" stroke="#142746" stroke-width="1.5"/><circle cx="90" cy="13" r="2" fill="#13243e"/><circle cx="97" cy="10.5" r="2" fill="${lit ? '#fff' : '#13243e'}"/></g>`
+        const y = yBase - i * 12,
+          lit = stage === 'goal' || count >= Math.ceil((i + 1) * step)
+        const bodyFill = stage === 'normal' ? (lit ? '#ff8b55' : c) : c
+        const topFill = stage === 'normal' ? (lit ? topCap : c) : i === 5 ? topCap : c
+        const led2 = stage === 'goal' ? '#76e3bd' : lit ? '#fff' : '#142746'
+        return `<g transform="translate(0 ${y})"><path d="M34 0v9a38 11.5 0 0 0 76 0V0" fill="${bodyFill}" stroke="#142746" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="72" cy="0" rx="38" ry="11.5" fill="${topFill}" stroke="#142746" stroke-width="1.5"/><circle cx="95.5" cy="13.2" r="1.9" fill="#142746"/><circle cx="102.2" cy="10.8" r="1.9" fill="${led2}"/></g>`
       })
       .join('')
-    return `<svg class="stack" aria-hidden="true" viewBox="0 0 138 114">${levels}<path d="M111 12l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM14 54l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ff9562"/><path d="M7 95C24 123 78 106 116 58C125 46 124 38 116 35" fill="none" stroke="#f1faf9" stroke-width="1.8" stroke-linecap="round"/><circle cx="110" cy="65" r="4.2" fill="#ff9966"/></svg>`
+
+    // Órbitas reales tipo Saturno: mitad trasera antes de los discos, mitad frontal después.
+    let orbitBack = ''
+    let orbitFront = ''
+    const primaryBack = 'M136 74A64 22 0 0 0 8 74'
+    const primaryFront = 'M8 74A64 22 0 0 0 136 74'
+
+    if (stage === 'normal') {
+      orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4" stroke-linecap="round" opacity="0.38"/><path d="${primaryFront}" fill="none" stroke="#f1faf9" stroke-width="1.8" stroke-linecap="round"/><circle cx="116" cy="90" r="4.2" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
+    } else {
+      orbitBack = `<g transform="rotate(-28 72 74)"><path d="${primaryBack}" fill="none" stroke="#ffe5c4" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/></g>`
+      orbitFront = `<g transform="rotate(-28 72 74)"><path d="${primaryFront}" fill="none" stroke="#0e1d35" stroke-width="4.4" stroke-linecap="round" opacity="0.4"/><path d="${primaryFront}" fill="none" stroke="#ffe5c4" stroke-width="2.1" stroke-linecap="round"/><circle class="stack-node" cx="116" cy="90" r="4.3" fill="#ff9562" stroke="#142746" stroke-width="1.1"/></g>`
+    }
+
+    const stars = `<path class="stack-spark" d="${starPath(120, 16, 9)}${starPath(17, 56, 6)}" fill="#ff9562"/>`
+
+    return `<svg class="stack stack--${stage}" aria-hidden="true" viewBox="0 0 144 124">${orbitBack}${levels}${orbitFront}${stars}</svg>`
   }
   const countText = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many)
   const paths = {
@@ -525,7 +913,7 @@ export function startApp(data) {
     `<button type="button" class="${cl}" data-a="${action}" ${attrs}>${s}</button>`
   const title = () =>
     button(
-      `${brandMark} Tandas<span>DBD</span>`,
+      `${brandMark} Tandas <span>DBD</span>`,
       'nav:home',
       'brand',
       'aria-label="Tandas DBD · Ir al inicio"'
@@ -564,48 +952,67 @@ export function startApp(data) {
     render()
   }
   // Inicio
+  function scopePill() {
+    const info = scopeSummary()
+    return button(
+      `${info.short} · ${info.range}`,
+      'settings',
+      'scope-pill' + (info.isPartial ? ' filtered' : ''),
+      `aria-haspopup="dialog" aria-label="Cambiar temario activo (${info.name}, ${info.rangeText})"`
+    )
+  }
   function topicList() {
+    const active = activeChapters()
+    const info = scopeSummary()
     return (
-      `<div class="subhead"><h2>Temas y subtemas</h2><span>Vistas / total</span></div>` +
-      chapterOrder
+      `<div class="subhead"><h2>Temas y subtemas</h2>${info.isPartial ? scopePill() : '<span>Vistas / total</span>'}</div>` +
+      active
         .map((k) => {
           const all = chapterQuestions.get(k),
             v = all.filter(seen).length
           return button(
-            `<span class="code">${String(k).padStart(2, '0')}</span><span class="grow">${topics[k]}${k === 6 ? '<small>Extra · fuera de la meta</small>' : ''}<span class="track"><i style="width:${(100 * v) / all.length}%"></i></span></span><span class="num">${v} / ${all.length}</span>`,
+            `<span class="code">${String(k).padStart(2, '0')}</span><span class="grow">${topics[k]}<span class="track"><i style="width:${(100 * v) / all.length}%"></i></span></span><span class="num">${v} / ${all.length}</span>`,
             'chapter:' + k,
             'line',
-            `aria-haspopup="dialog" aria-label="Personalizar ${topics[k]}, ${v} de ${all.length} vistas"`
+            'aria-haspopup="dialog" aria-description="Preguntas vistas de este tema. Personalizar tanda."'
           )
         })
         .join('')
     )
   }
   function summary() {
-    const ids = [...daily],
-      h = ids.filter((k) => !map[k].fail).length
-    const left = main.filter((q) => !seen(q)).length
-    const dots = Array.from(
-      { length: 6 },
-      (_, i) =>
-        `<span>${Array.from({ length: 5 }, (_cell, j) => {
-          const r = ids[i * 5 + j]
-          return `<i class="${r ? (map[r].fail ? 'miss' : 'ok') : ''}"></i>`
-        }).join('')}</span>`
-    ).join('')
-    return `<div class="grid"><section><div class="hero"><div class="subhead"><b>Objetivo de hoy</b><time>${new Date().toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}</time></div>
- <div class="meter"><h1>${ids.length}<span> / 30</span></h1>${stack(ids.length)}</div><div aria-hidden="true" class="dots">${dots}</div>
- <p>${!ids.length ? '30 preguntas distintas de los temas 7–12.' : `${countText(h, 'correcta')} · ${ids.length - h} por corregir${ids.length >= 30 ? ' · Meta alcanzada' : ''}`}</p>
- ${button(ico('play', true) + (db.run ? `Continuar ${esc(db.run.label.toLowerCase())} (${db.run.i + 1}/${db.run.list.length})` : ids.length >= 30 ? 'Practicar 5 más' : 'Empezar 5 preguntas'), db.run ? 'resume' : 'daily', 'primary')}
+    const pool = activePool(),
+      active = activeChapters(),
+      goal = dailyGoal(),
+      ids = [...daily],
+      count = ids.length,
+      h = ids.filter((k) => !map[k].fail).length,
+      left = pool.filter((q) => !seen(q)).length,
+      stage = loadStage(count, goal)
+    const groupsCount = Math.ceil(goal / 5)
+    const dots = Array.from({ length: groupsCount }, (_, i) => {
+      const cells = Math.min(5, goal - i * 5)
+      return `<span>${Array.from({ length: cells }, (_cell, j) => {
+        const r = ids[i * 5 + j]
+        return `<i class="${r ? (map[r].fail ? 'miss' : 'ok') : ''}"></i>`
+      }).join('')}</span>`
+    }).join('')
+    const statusLine = !count
+      ? `Meta diaria · ${chapterRangeLabel(active)}.`
+      : `${countText(h, 'correcta')} · ${count - h} por corregir`
+    return `<div class="grid"><section><div class="hero${stage !== 'normal' ? ' ' + stage : ''}"><div class="subhead"><b>Objetivo de hoy</b><time>${new Date().toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}</time></div>
+ <div class="meter"><h1>${count}<span> / ${goal}</span></h1>${stack(count, goal)}</div><div aria-hidden="true" class="dots">${dots}</div>
+ <p>${statusLine}</p>
+ ${button(ico('play', true) + (db.run ? `Continuar ${esc(db.run.label.toLowerCase())} (${db.run.i + 1}/${db.run.list.length})` : count >= goal ? 'Practicar 5 más' : 'Empezar 5 preguntas'), db.run ? 'resume' : 'daily', 'primary')}
  ${button(sliders + 'Personalizar tanda', 'customize', 'customize', 'aria-haspopup="dialog"')}
  ${db.run ? `<div class="hero-sub">${button('Descartar tanda en pausa', 'cancel', 'ghost')}</div>` : ''}</div>
- <div class="quick">${button(ico('loop') + `<span>Para hoy<small>${countText(data.filter(due).length, 'repaso')}</small></span>`, 'filter:due')}${button(ico('pin') + `<span>Guardadas<small>${countText(data.filter(pin).length, 'pregunta')}</small></span>`, 'filter:pins')}</div>
- <div class="note"><h2>${main.length - left} de ${main.length} vistas</h2><p>${left ? 'Prioriza 15 nuevas al día. Después recupera fallos y preguntas que toca repasar.' : 'Ya recorriste el banco. Busca dos simulacros perfectos distintos y justifica tus dudas.'}</p></div></section><section>${topicList()}</section></div>`
+ <div class="quick">${button(ico('loop') + `<span>Para hoy<small>${countText(pool.filter(due).length, 'repaso')}</small></span>`, 'filter:due')}${button(ico('pin') + `<span>Guardadas<small>${countText(pool.filter(pin).length, 'pregunta')}</small></span>`, 'filter:pins')}</div>
+ <div class="note"><h2>${pool.length - left} de ${pool.length} vistas</h2><p>${left ? '15 nuevas al día; después fallos y repasos pendientes.' : 'Temario recorrido. Consigue dos simulacros perfectos y justifica cada duda.'}</p></div></section><section>${topicList()}</section></div>`
   }
   // Repaso y búsqueda
   const groups = { wrong: 'Fallos', due: 'Pendientes', pins: 'Guardadas', all: 'Historial' }
   const reviewFilters = { wrong, due, pins: pin, all: seen }
-  const itemsOf = (f) => data.filter(reviewFilters[f])
+  const itemsOf = (f) => activePool().filter(reviewFilters[f])
   let query = ''
   const normalize = (s) =>
     s
@@ -615,7 +1022,7 @@ export function startApp(data) {
       .trim()
   const catalog = data.map((q) => [
     q,
-    normalize([topics[q.chapter], q.section, q.question, ...q.options].join(' '))
+    normalize([topics[q.chapter], sectionNames[sectionCode(q)], q.section, q.question, ...q.options].join(' '))
   ])
   function items() {
     const term = normalize(query)
@@ -628,9 +1035,56 @@ export function startApp(data) {
   function reviews() {
     return `<h1>Repaso</h1>
  <div class="finder"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
- <input id="find" type="search" autocomplete="off" aria-label="Buscar en todo el banco por número, tema o texto" placeholder="Número, tema o texto" value="${esc(query)}">
+ <input id="find" type="search" autocomplete="off" aria-label="Buscar en todo el banco por número, tema, subtema o texto" placeholder="Número, tema o subtema" value="${esc(query)}">
  ${button(ico('close'), 'clear', 'icon', 'aria-label="Borrar búsqueda"')}</div>
  <div id="review-list">${reviewList()}</div>`
+  }
+  // La insignia identifica la lista vacía. El texto y la fecha se leen también sin el SVG.
+  function studyStamp(kind) {
+    const symbol = {
+      wrong: '<path d="M52 54l5 5 9-10" stroke-width="2.6" stroke-linecap="round"/>',
+      due: '<path d="M59 46v8l5 3" stroke-width="2.6" stroke-linecap="round"/>',
+      pins: '<path d="M54 47h10v15l-5-3-5 3z" stroke-width="2.4" stroke-linecap="round"/>',
+      all: '<path d="M56 47.5l9 6.5-9 6.5z" stroke-width="2.4" stroke-linecap="round"/>',
+      search:
+        '<circle cx="57.5" cy="52.5" r="5" stroke-width="2.4"/><path d="M61.4 56.4l4.1 4.1" stroke-width="2.6" stroke-linecap="round"/>'
+    }[kind]
+    return `<svg class="study-stamp" viewBox="0 0 84 78" aria-hidden="true" fill="none">
+      <g stroke="#142746" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M12 19v31a24 8 0 0 0 48 0V19" fill="#739ae2"/>
+        <path d="M12 19v20a24 8 0 0 0 48 0V19" fill="#86adef"/>
+        <path d="M12 19v10a24 8 0 0 0 48 0V19" fill="#a0c8ff"/>
+        <ellipse cx="36" cy="19" rx="24" ry="8" fill="#c6dfff"/>
+        <circle cx="59" cy="54" r="15" fill="#ff9562"/>
+        ${symbol}
+      </g>
+      <path d="M68 1l2.4 6.6L77 10l-6.6 2.4L68 19l-2.4-6.6L59 10l6.6-2.4zM7 46l1.5 4.5L13 52l-4.5 1.5L7 58l-1.5-4.5L1 52l4.5-1.5z" fill="#ff8753"/>
+    </svg>`
+  }
+  function emptyReview() {
+    if (query.trim()) {
+      const ids = data.map((q) => q.id)
+      return `<section class="review-empty">${studyStamp('search')}<h2>Sin resultados</h2><p>Prueba un número (${Math.min(...ids)}–${Math.max(...ids)}) u otra palabra.</p>${button('Borrar búsqueda', 'clear', 'light')}</section>`
+    }
+    const pool = activePool()
+    const seenInScope = pool.filter(seen)
+    const next = filter === 'due' && seenInScope.length ? Math.min(...seenInScope.map((q) => map[q.id].due)) : 0
+    const [title, detail] = {
+      wrong: [
+        'Sin fallos pendientes',
+        'Errores y blancos aparecen aquí hasta que los aciertes.'
+      ],
+      due: [
+        'Todo al día',
+        next
+          ? `Próximo repaso el ${shortDate(next)} · ${countText(seenInScope.filter((q) => map[q.id].due === next).length, 'pregunta')}`
+          : 'Practica hoy para programar tu primer repaso mañana.'
+      ],
+      pins: ['Sin guardadas', 'Marca preguntas durante una tanda para revisarlas aquí.'],
+      all: ['Historial vacío', 'Aquí verás tus respuestas y explicaciones recientes.']
+    }[filter]
+    const start = db.run ? '' : button('Empezar 5 preguntas', 'daily', 'light')
+    return `<section class="review-empty">${studyStamp(filter)}<h2>${title}</h2><p>${detail}</p>${start}</section>`
   }
   function reviewList() {
     const searching = !!query.trim(),
@@ -648,23 +1102,16 @@ export function startApp(data) {
             )
           )
           .join('')}</div>`
-    const empty = searching
-      ? 'Prueba con un número del 251 al 521 o con otra palabra.'
-      : {
-          wrong: 'Aquí aparecerán los errores y los blancos de tu último intento en cada pregunta.',
-          due: 'Todo al día. El primer repaso llega mañana si practicas hoy.',
-          pins: 'Guarda una pregunta con el marcador durante la tanda.',
-          all: 'Empieza una tanda para registrar tus respuestas.'
-        }[filter]
     return (
       info +
       (qs.length
         ? button('Practicar ' + countText(Math.min(qs.length, 5), 'pregunta'), 'retry', 'primary')
-        : '<p class="note">' + empty + '</p>') +
+        : emptyReview()) +
       qs
         .map((q) => {
           const v = map[q.id].choice
-          return `<details data-q="${q.id}"><summary><small>#${q.id} · ${topics[q.chapter]}${pin(q) ? ' · Guardada' : ''}</small><span lang="ca">${esc(q.question)}</span></summary>
+          const section = searching ? ' · ' + esc(sectionNames[sectionCode(q)] || q.section) : ''
+          return `<details data-q="${q.id}"><summary><small>#${q.id} · ${topics[q.chapter]}${section}${pin(q) ? ' · Guardada' : ''}</small><span lang="ca">${esc(q.question)}</span></summary>
   ${seen(q) ? solution(q, v, true) : '<p>Sin responder</p>'}
   <div class="review-actions">${button(seen(q) ? 'Reintentar' : 'Practicar', 'single:' + q.id, 'light')}${button(ico('pin', pin(q)) + (pin(q) ? 'Quitar marca' : 'Guardar'), 'mark:' + q.id, 'light')}</div></details>`
         })
@@ -673,17 +1120,28 @@ export function startApp(data) {
   }
   function updateSearch(value) {
     query = value
+    clearQuestionLink()
     root.querySelector('#review-list').innerHTML = reviewList()
   }
   root.addEventListener('input', (e) => {
     if (e.target.id === 'find') updateSearch(e.target.value)
   })
   // Simulacro y progreso
-  function examPage() {
-    return `<h1>Simulacro</h1><p>Mezcla aleatoria de los temas 7–12. Corrige al terminar y revisa pregunta por pregunta.</p><div class="segments">${[10, 15, 20, 30].map((n) => button(n, 'qty:' + n, qty === n ? 'on' : '', `aria-pressed="${qty === n}"`)).join('')}</div>
- ${button(`Empezar ${qty} preguntas`, 'mock', 'primary')}<div class="note"><h2>Objetivo 10/10</h2>Cuenta los aciertos sobre el total, con los blancos aparte. Es una medida de práctica. No se aplica una penalización de examen sin confirmar.</div>`
+  function mockOptions(poolLength) {
+    const base = [10, 15, 20, 30]
+    if (poolLength < 10) return [poolLength]
+    return base
   }
-  // El resumen y el detalle comparten denominadores. Solo el desglose incluye el tema 6.
+  function examPage() {
+    const pool = activePool(),
+      active = activeChapters(),
+      opts = mockOptions(pool.length)
+    const valid = opts.filter((n) => n <= pool.length)
+    if (!valid.includes(qty)) qty = valid[valid.length - 1] || pool.length
+    return `<h1>Simulacro</h1><p>Mezcla aleatoria (${chapterRangeLabel(active)}). Corrección al terminar.</p><div class="segments">${opts.map((n) => button(n, 'qty:' + n, qty === n ? 'on' : '', `aria-pressed="${qty === n}"${n > pool.length ? ' disabled' : ''}`)).join('')}</div>
+ ${button(`Empezar ${qty} preguntas`, 'mock', 'primary')}<div class="note"><h2>Objetivo 10/10</h2>Nota sobre 10 contando aciertos, con blancos aparte y sin penalización.</div>`
+  }
+  // El resumen y el desglose comparten el temario activo.
   function totals(pool) {
     let viewed = 0,
       retained = 0,
@@ -700,12 +1158,16 @@ export function startApp(data) {
   }
 
   function progressOverview() {
-    const { viewed, total, retained, hits, attempts } = totals(main)
+    const pool = activePool(),
+      active = activeChapters(),
+      range = chapterRangeLabel(active),
+      { viewed, total, retained, hits, attempts } = totals(pool)
     const remaining = total - viewed
     const ratio = (100 * viewed) / total
     const percent = percentageLabel(viewed, total)
     const caption = remaining ? `${remaining} por ver` : 'Banco completado'
-    return `<section class="overview" aria-label="Resumen de los temas 7 a 12">
+    const label = range.charAt(0).toUpperCase() + range.slice(1)
+    return `<section class="overview" aria-label="Resumen de ${range}">
       <div class="coverage">
         <div class="coverage-ring" aria-hidden="true">
           <svg viewBox="0 0 100 100" fill="none" stroke-width="8">
@@ -716,7 +1178,7 @@ export function startApp(data) {
         </div>
         <div class="metric">
           <span>Preguntas vistas</span><b>${viewed}<span> / ${total}</span></b>
-          <small>Temas 7–12 · ${caption}</small>
+          <small>${label} · ${caption}</small>
         </div>
       </div>
       <div class="metric">
@@ -734,10 +1196,10 @@ export function startApp(data) {
     const { viewed, total, hits, attempts, retained } = totals(chapterQuestions.get(k))
     const label = topics[k]
     const open = button(
-      `<span class="topic-index">${String(k).padStart(2, '0')}</span><span>${label}${k === 6 ? '<small>Extra</small>' : ''}</span>`,
+      `<span class="topic-index">${String(k).padStart(2, '0')}</span><span>${label}</span>`,
       'chapter:' + k,
       'topic-practice',
-      `aria-haspopup="dialog" aria-label="Practicar ${label}"`
+      'aria-haspopup="dialog" aria-description="Practicar este tema"'
     )
     return `<tr>
       <th scope="row">${open}</th>
@@ -758,7 +1220,7 @@ export function startApp(data) {
       exam.hits += Number(v === Q[q].answer)
     }
     if (!exams.size)
-      return `<p>Aquí verás las notas de tus cinco últimos simulacros.</p>${button(ico('test') + 'Ir a Simulacro', 'nav:exam', 'light exam-shortcut')}`
+      return `<p>Tus 5 últimos simulacros aparecerán aquí.</p>${button(ico('test') + 'Ir a Simulacro', 'nav:exam', 'light exam-shortcut')}`
     const rows = [...exams.values()]
       .slice(-5)
       .reverse()
@@ -772,29 +1234,31 @@ export function startApp(data) {
   }
 
   function stats() {
+    const active = activeChapters()
+    const info = scopeSummary()
     return `<div class="progress-title"><h1>Progreso</h1>
-      ${db.last ? button(ico('book') + 'Última corrección', 'last', 'light last-review') : ''}
+      <div class="progress-actions">${info.isPartial ? scopePill() : ''}${db.last ? button(ico('book') + 'Última corrección', 'last', 'light last-review') : ''}</div>
     </div>
     ${progressOverview()}
     <div class="progress-body">
       <section>
         <h2 id="topics-title">Progreso por tema</h2>
-        <p>Selecciona un tema para practicar sus preguntas.</p>
+        <p>Pulsa un tema para practicarlo.</p>
         <table aria-labelledby="topics-title">
           <thead><tr><th scope="col">Tema</th><th scope="col">Vistas</th><th scope="col">Acierto</th><th scope="col" aria-label="Retenidas">Ret<span class="ret-long">enidas</span><span class="ret-short">.</span></th></tr></thead>
-          <tbody>${chapterOrder.map(topicProgress).join('')}</tbody>
+          <tbody>${active.map(topicProgress).join('')}</tbody>
         </table>
       </section>
       <div class="progress-side">
         <section><h2>Últimos simulacros</h2>${recentExams()}</section>
         <section><h2>Pasar a otro dispositivo</h2>
-          <p>Exporta tus intentos y marcas e importa la copia en el otro navegador. Se combinan sin duplicados.</p>
+          <p>Exporta e importa una copia JSON. Los intentos se combinan sin duplicados.</p>
           <div class="quick">${button(ico('download') + 'Exportar', 'export', 'light')}${button(ico('upload') + 'Importar', 'import', 'light')}</div>
-          <p role="status" class="transfer-status"></p><small>La tanda en pausa y la última corrección se quedan en este navegador.</small>
+          <p role="status" class="transfer-status"></p><small>La tanda en pausa no se incluye en la copia.</small>
         </section>
       </div>
     </div>
- <details><summary>Fuentes y método</summary><p>TestQuestions.pdf · FIB, 11/07/2026. Claves oficiales en pp. 75–76. Las explicaciones en castellano son propias, elaboradas con IA a partir de las transparencias numeradas. Comprueba los matices con la teoría.</p><p>La meta cuenta preguntas distintas del banco principal. Repetir una no suma otra. Un error o blanco reinicia la secuencia. Tras un acierto se programa el siguiente repaso en 1, 3, 7 y después 14 días. Los intentos anticipados no adelantan el intervalo. El acierto global cuenta todos los intentos de los temas 7–12, incluidos los blancos. Una pregunta se considera retenida tras tres aciertos espaciados mientras siga al día. El tema 6 se muestra aparte.</p></details>`
+ <details><summary>Fuentes y método</summary><p>TestQuestions.pdf · FIB, 11/07/2026. Claves oficiales en pp. 75–76. Las explicaciones en castellano son propias, elaboradas con IA a partir de las transparencias numeradas. Comprueba los matices con la teoría.</p><p>La meta y el acierto global cuentan las preguntas de los temas activos en tu configuración (${chapterRangeLabel(active)}). Repetir una pregunta no suma otra a la meta diaria. Un error o blanco reinicia la secuencia. Tras un acierto se programa el siguiente repaso en 1, 3, 7 y después 14 días. Los intentos anticipados no adelantan el intervalo. Una pregunta se considera retenida tras tres aciertos espaciados mientras siga al día. Puedes cambiar el temario en cualquier momento sin perder tu historial.</p></details>`
   }
   // Pregunta, respuestas y corrección
   const letter = (n) => (n < 0 ? 'En blanco' : String.fromCharCode(65 + n))
@@ -804,7 +1268,7 @@ export function startApp(data) {
   function solution(q, v, review = false) {
     const ok = q.answer === v
     const chosen = review && !ok && v >= 0 ? `<p lang="ca">${esc(q.options[v])}</p>` : ''
-    return `<div class="explain ${ok ? 'right' : 'bad'}">
+    return `<div class="explain ${ok ? 'right' : 'bad'}"${review ? '' : ' id="verdict"'}>
   <b>${ok ? 'Correcta' : v < 0 ? 'En blanco' : 'Incorrecta · elegiste ' + letter(v)}</b>${chosen}
   <p lang="ca">${ok ? '' : '<strong lang="es">Respuesta correcta · </strong>'}<strong>${letter(q.answer)}.</strong> ${esc(q.options[q.answer])}</p>
   ${source(q)}</div>${reason(q)}`
@@ -826,7 +1290,7 @@ export function startApp(data) {
       ico('back') + 'Inicio',
       'pause',
       focusMode ? 'light' : 'light only-m',
-      'aria-label="Inicio" title="Volver al inicio (se guarda tu progreso)"'
+      'aria-label="Inicio" title="Volver al inicio y guardar la tanda (Esc)" aria-keyshortcuts="Escape"'
     )
     const left = back + (focusMode ? '' : `<span class="quiz-lbl only-d">${esc(r.label)}</span>`)
     return `<main class="quiz${focusMode ? ' focused' : ''}"><header><div class="q-left">${left}</div><b>${r.i + 1} / ${r.list.length}</b><div class="tools">${focusButton()}${themeButton(focusMode ? '' : 'only-m')}${marker(q)}</div></header>
@@ -851,11 +1315,11 @@ export function startApp(data) {
          .join('')}</div>`
  }
  <small class="q-meta">${esc(q.section)} · #${q.id}</small><h1 lang="ca">${esc(q.question)}</h1>
- <div class="options">${q.options.map((o, i) => button(`<span>${letter(i)}</span><b lang="ca">${esc(o)}</b>${done && q.answer === i ? ico('yes') : done && v === i ? ico('close') : ''}`, 'answer:' + i, done ? (i === q.answer ? 'correct' : i === v ? 'incorrect' : 'dim') : v === i ? 'picked' : '', done ? 'disabled' : `aria-pressed="${v === i}"`)).join('')}</div>
+ <div class="options">${q.options.map((o, i) => button(`<span>${letter(i)}</span><b lang="ca">${esc(o)}</b>${done && q.answer === i ? ico('yes') : done && v === i ? ico('close') : ''}`, 'answer:' + i, done ? (i === q.answer ? 'correct' : i === v ? 'incorrect' : 'dim') : v === i ? 'picked' : '', done ? 'disabled' : `aria-pressed="${v === i}" aria-keyshortcuts="${letter(i)} ${i + 1}"`)).join('')}</div>
  <small class="q-meta">TestQuestions.pdf · p. ${q.page} · ${r.exam ? 'Simulacro' : 'Práctica'}</small>
  ${done ? `<div id="feedback" aria-live="polite">${solution(q, v)}</div>` : ''}
- <div class="foot">${r.exam && r.i > 0 ? button('Anterior', 'prev', 'light') : ''}${!done ? button(v === -1 ? 'En blanco' : 'Dejar en blanco', 'answer:-1', v === -1 ? 'picked light' : 'light', `title="Dejar en blanco (tecla 0)" aria-pressed="${v === -1}"`) : ''}
- ${done || r.exam ? button(r.i + 1 === r.list.length ? (r.exam ? 'Corregir' : 'Ver resultado') : 'Siguiente', 'next', 'primary', v == null ? 'disabled' : '') : ''}</div></main>`
+ <div class="foot">${r.exam && r.i > 0 ? button('Anterior', 'prev', 'light', 'aria-keyshortcuts="ArrowLeft"') : ''}${!done ? button(v === -1 ? 'En blanco' : 'Dejar en blanco', 'answer:-1', v === -1 ? 'picked light' : 'light', `title="Dejar en blanco (tecla 0)" aria-keyshortcuts="0" aria-pressed="${v === -1}"`) : ''}
+ ${done || r.exam ? button(r.i + 1 === r.list.length ? (r.exam ? 'Corregir' : 'Ver resultado') : 'Siguiente', 'next', 'primary', `aria-keyshortcuts="ArrowRight Enter" ${v == null ? 'disabled' : done ? 'aria-describedby="verdict"' : ''}`) : ''}</div></main>`
   }
   const misses = (r) => r.list.filter((n, i) => Q[n].answer !== r.answers[i]).map((n) => Q[n])
   function end() {
@@ -864,6 +1328,7 @@ export function startApp(data) {
     db.last = r
     db.run = null
     view = 'result'
+    syncHash(true)
     save()
     render()
   }
@@ -893,27 +1358,31 @@ export function startApp(data) {
       ok = n - missed,
       blank = r.answers.filter((v) => v === -1).length
     const score = ((10 * ok) / n).toLocaleString('es-ES', { maximumFractionDigits: 2 })
-    const again = missed ? 'light' : 'primary'
+    const prioritizeRetry = missed > 0 && (r.exam || r.label === 'Repaso de fallos' || missed > ok)
+    const nextClass = prioritizeRetry ? 'light' : 'primary'
     const next = r.exam
-      ? button('Otro simulacro (' + n + ')', 'mock:' + n, again)
+      ? button('Otro simulacro (' + n + ')', 'mock:' + n, nextClass)
       : validPlan(r.plan)
-        ? button('Otra tanda a medida', 'edit-plan', again, 'aria-haspopup="dialog"')
+        ? button('Otra tanda a medida', 'edit-plan', nextClass, 'aria-haspopup="dialog"')
         : r.chapter
-          ? button('Otra tanda de ' + topics[r.chapter], 'chapter:' + r.chapter, again)
-          : button('Otra tanda de 5', 'daily', again)
+          ? button('Otra tanda de ' + topics[r.chapter], 'chapter:' + r.chapter, nextClass)
+          : button('Otra tanda de 5', 'daily', nextClass)
     const retry =
       blank === 0
         ? 'Repetir fallos'
         : blank === missed
           ? 'Repetir preguntas en blanco'
           : 'Repetir fallos y blancos'
+    const retryBtn = missed
+      ? button(ico('loop') + retry + ' (' + missed + ')', 'redo', prioritizeRetry ? 'primary' : 'secondary-retry')
+      : ''
+    const mainButtons = prioritizeRetry ? retryBtn + next : next + retryBtn
     return `<section class="summary"><small>${esc(r.label)} · ${shortDate(day(r.started))}</small>
   <h1>${ok} / ${n} ${ok === 1 ? 'acierto' : 'aciertos'}</h1>
   <div class="bar${n > 30 ? ' many' : ''}" aria-hidden="true">${r.list.map((k, i) => `<i class="${r.answers[i] === -1 ? 'blank' : r.answers[i] === Q[k].answer ? 'hit' : 'miss'}"></i>`).join('')}</div>
   <p>${countText(missed - blank, 'error', 'errores')} · ${blank} en blanco${n === 10 ? '' : ' · ' + score + '/10'}</p>
   <div class="result-actions">
-    ${missed ? button(ico('loop') + retry + ' (' + missed + ')', 'redo', 'primary') : ''}
-    ${next}${button('Volver a hoy', 'nav:home', 'light')}
+    ${mainButtons}${button('Volver a hoy', 'nav:home', 'light')}
   </div>
   <div class="subhead"><h2>Corrección</h2>${missed && ok ? button('Solo fallos y blancos', 'mistakes', 'toggle-errors', 'aria-pressed="false"') : ''}</div>
   ${r.list.map((k, i) => correction(Q[k], r.answers[i])).join('')}</section>`
@@ -923,6 +1392,7 @@ export function startApp(data) {
   }
   // Navegación y eventos
   function render(keep = false, direction = '') {
+    clearQuestionLink()
     if (view !== 'quiz' || !db.run) refreshProgress()
     const y = scrollY,
       quiz = view === 'quiz' && !!db.run,
@@ -931,13 +1401,13 @@ export function startApp(data) {
     const action = keep && document.activeElement?.dataset.a
     const opened = keep ? [...root.querySelectorAll('details[open][data-q]')].map((d) => d.dataset.q) : []
     const msg = (!safe ? 'El navegador no permite guardar el progreso. Exporta tus intentos. ' : '') + notice
-    const headerHtml = `<header class="top${quiz ? ' quiz-top' : ''}"><div class="identity">${title()}${themeButton()}</div>${nav()}</header>`
+    const headerHtml = `<header class="top${quiz ? ' quiz-top' : ''}"><div class="identity">${title()}<div class="id-tools">${!quiz ? settingsButton() : ''}${themeButton()}</div></div>${nav()}</header>`
     root.innerHTML =
       (msg ? `<p class="notice" role="status">${esc(msg)}</p>` : '') +
       (quiz
         ? (!focusMode ? headerHtml : '') + question() + (!focusMode ? footer(' quiz-foot') : '')
         : `${headerHtml}<main class="${view === 'home' ? 'wide' : view === 'stats' ? 'progress' : ''}">
- ${r && view !== 'home' ? `<div class="resume"><div><b>${esc(r.label)} en pausa</b><small>Pregunta ${r.i + 1} de ${r.list.length}</small></div>${button('Continuar', 'resume', 'primary')}${button(ico('close'), 'cancel', 'icon', 'aria-label="Cerrar tanda"')}</div>` : ''}
+ ${r && view !== 'home' ? `<div class="resume"><div><b>${esc(r.label)} en pausa</b><small>Pregunta ${r.i + 1} de ${r.list.length}</small></div>${button('Continuar', 'resume', 'resume-go')}${button(ico('close'), 'cancel', 'icon', 'aria-label="Cerrar tanda"')}</div>` : ''}
  ${{ home: summary, errors: reviews, stats: stats, exam: examPage, result: recap }[view]()}</main>${footer()}`)
     if (opened.length)
       opened.forEach((q) => root.querySelector(`details[data-q="${q}"]`)?.setAttribute('open', ''))
@@ -956,9 +1426,29 @@ export function startApp(data) {
     window.scrollTo(0, keep ? y : 0)
   }
 
-  function navigate(destination) {
+  const filterSlugs = { wrong: 'fallos', due: 'pendientes', pins: 'guardadas', all: 'historial' }
+  const slugFilters = Object.fromEntries(Object.entries(filterSlugs).map(([k, v]) => [v, k]))
+  function routeHash() {
+    if (view === 'errors') return '#repaso/' + (filterSlugs[filter] || 'fallos')
+    if (view === 'exam') return '#simulacro'
+    if (view === 'stats') return '#progreso'
+    if (view === 'result') return '#resultado'
+    return '#hoy'
+  }
+  function syncHash(replace = false) {
+    if (view === 'quiz') return
+    const next = routeHash()
+    if (location.hash === next) return
+    try {
+      const url = location.href.split('#')[0] + next
+      if (replace) history.replaceState(history.state, '', url)
+      else history.pushState(history.state, '', url)
+    } catch {}
+  }
+  function navigate(destination, push = true) {
     if (destination !== 'errors') query = ''
     view = destination
+    if (push && destination !== 'quiz') syncHash()
     render()
   }
   function toggleTheme(btn) {
@@ -974,15 +1464,21 @@ export function startApp(data) {
     root.querySelectorAll('.theme')[Math.max(0, idx)]?.focus({ preventScroll: true })
   }
   function toggleFocus() {
+    const top = root.querySelector('.quiz h1').getBoundingClientRect().top
     focusMode = !focusMode
     try {
       localStorage.setItem(focusKey, focusMode ? '1' : '0')
     } catch {}
     // render conserva la acción enfocada. El atajo Z nunca debe robarle Enter a Siguiente.
     render(true)
+    if (scrollY) window.scrollBy(0, root.querySelector('.quiz h1').getBoundingClientRect().top - top)
+    root.querySelector('.focus-btn').classList.add('changed')
   }
   function setMockSize(k) {
     qty = k
+    try {
+      sessionStorage.setItem(qtyKey, String(k))
+    } catch {}
     root.querySelectorAll('[data-a^="qty:"]').forEach((el) => {
       const selected = el.dataset.a === 'qty:' + k
       el.classList.toggle('on', selected)
@@ -995,15 +1491,25 @@ export function startApp(data) {
     save()
     if (view === 'quiz') {
       btn.outerHTML = marker(Q[k])
-      root.querySelector(`[data-a="mark:${k}"]`).focus({ preventScroll: true })
+      const mark = root.querySelector(`[data-a="mark:${k}"]`)
+      mark.focus({ preventScroll: true })
+      if (pin(Q[k])) mark.classList.add('changed')
       if (!safe) render(true)
+      return
+    }
+    if (view === 'errors' && filter === 'pins' && !query.trim() && !pin(Q[k])) {
+      // Si desaparece la fila, continuar en su vecina, o en Guardadas si era la última.
+      const row = btn.closest('details')
+      const neighbor = row.nextElementSibling?.dataset.q || row.previousElementSibling?.dataset.q
+      render(true)
+      root.querySelector(neighbor ? `details[data-q="${neighbor}"] summary` : '[data-a="filter:pins"]').focus()
       return
     }
     if (view === 'errors' || !safe) return render(true)
     btn.textContent = pin(Q[k]) ? 'Quitar marca' : 'Guardar para repasar'
     return
   }
-  function answer(k) {
+  function answer(k, focusNext = true) {
     const r = db.run
     if (!r) return
     const q = r.list[r.i]
@@ -1012,12 +1518,16 @@ export function startApp(data) {
     if (!r.exam) log(r, q, k)
     save()
     render(true)
-    root.querySelector('[data-a="next"]')?.focus({ preventScroll: true })
+    if (focusNext) root.querySelector('[data-a="next"]')?.focus({ preventScroll: true })
     const f = document.getElementById('feedback')
     if (f) {
+      // Mostrar la corrección y el bloque Por qué por encima del pie fijo.
+      const rect = f.getBoundingClientRect()
+      const available = innerHeight - root.querySelector('.foot').offsetHeight
+      const offset = Math.min(rect.top - 16, rect.bottom - available + 16)
+      if (offset > 0) window.scrollBy(0, Math.ceil(offset))
       f.classList.add('revealed')
-      if (f.getBoundingClientRect().top > innerHeight - 210) f.scrollIntoView({ block: 'start' })
-    }
+    } else root.querySelector('.options .picked')?.classList.add('changed')
     return
   }
   function move(step) {
@@ -1053,14 +1563,16 @@ export function startApp(data) {
     theme: (_, btn) => toggleTheme(btn),
     focus: toggleFocus,
     nav: navigate,
-    daily: () => begin({ pool: main, label: 'Tanda rápida' }),
+    daily: () => begin({ pool: activePool(), label: 'Tanda rápida' }),
+    settings: openSettings,
     customize: () => customize(),
     chapter: (value) => customize(Number(value)),
     'edit-plan': () => customize(null, db.last.plan),
     single: (value) => begin({ pool: [Q[value]] }),
     mock(value) {
-      const count = Number(value) || qty
-      begin({ pool: main, count, label: 'Simulacro', exam: true })
+      const pool = activePool()
+      const count = Math.min(Number(value) || qty, pool.length)
+      begin({ pool, count, label: 'Simulacro', exam: true })
       if (view === 'quiz') qty = count
     },
     qty: (value) => setMockSize(Number(value)),
@@ -1084,9 +1596,18 @@ export function startApp(data) {
     filter(value) {
       query = ''
       filter = value
+      if (view === 'errors') {
+        root.querySelector('#find').value = ''
+        syncHash(true)
+        updateSearch('')
+        root.querySelector(`[data-a="filter:${value}"]`).focus({ preventScroll: true })
+        return
+      }
       navigate('errors')
     },
-    pause: () => navigate('home'),
+    pause() {
+      navigate('home')
+    },
     resume: () => navigate('quiz'),
     cancel() {
       if (!confirm('¿Cerrar la tanda? Se conservan las respuestas ya corregidas.')) return
@@ -1095,7 +1616,7 @@ export function startApp(data) {
       render()
     },
     mark: (value, btn) => togglePin(Number(value), btn),
-    answer: (value) => answer(Number(value)),
+    answer: (value, _btn, e) => answer(Number(value), !e || e.detail === 0),
     prev: () => move(-1),
     next: () => move(1),
     export: exportProgress,
@@ -1105,7 +1626,7 @@ export function startApp(data) {
     const btn = e.target.closest('button[data-a]')
     if (!btn || btn.disabled) return
     const [action, value] = btn.dataset.a.split(':')
-    if (Object.hasOwn(actions, action)) actions[action](value, btn)
+    if (Object.hasOwn(actions, action)) actions[action](value, btn, e)
   })
 
   document.getElementById('import').onchange = async (e) => {
@@ -1171,5 +1692,77 @@ export function startApp(data) {
     if (!document.hidden && current !== day(Date.now()) && !document.querySelector('.builder[open]'))
       render(true)
   })
-  render()
+  // El enlace abre Repaso con la pregunta cerrada. Solo Practicar puede iniciar una tanda.
+  function linkedQuestion() {
+    const number = location.hash.match(/^#q=(\d{3})$/)?.[1]
+    return Q[number] ? number : null
+  }
+  function clearQuestionLink() {
+    const number = linkedQuestion()
+    if (!number || (view === 'errors' && query === number)) return
+    // Al recargar tras salir de Repaso no se vuelve a una búsqueda antigua.
+    try {
+      history.replaceState(history.state, '', location.href.split('#')[0])
+    } catch {}
+  }
+  function openQuestionLink() {
+    const number = linkedQuestion()
+    if (!number) return false
+    document.querySelector('.builder[open]')?.close()
+    query = number
+    navigate('errors', false)
+    return true
+  }
+  function applyHashRoute() {
+    if (openQuestionLink()) return true
+    const raw = location.hash.toLowerCase()
+    if (!raw || raw === '#' || raw === '#hoy') {
+      if (view !== 'home') navigate('home', false)
+      return false
+    }
+    const repasoMatch = raw.match(/^#repaso(?:\/([a-z]+))?$/)
+    if (repasoMatch) {
+      if (repasoMatch[1] && slugFilters[repasoMatch[1]]) filter = slugFilters[repasoMatch[1]]
+      query = ''
+      navigate('errors', false)
+      return true
+    }
+    if (raw === '#simulacro') {
+      navigate('exam', false)
+      return true
+    }
+    if (raw === '#progreso') {
+      navigate('stats', false)
+      return true
+    }
+    if (raw === '#resultado') {
+      navigate(db.last ? 'result' : 'home', false)
+      return true
+    }
+    return false
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === null || e.key === key) {
+      loadDbFromStorage()
+      indexedLog = null
+      if (view === 'quiz' && !db.run) view = 'home'
+      if (view === 'result' && !db.last) view = 'home'
+      render(true)
+      return
+    }
+    if (e.key === scopeKey) {
+      loadScope()
+      indexedScopeKey = ''
+      if (!document.querySelector('.settings-dialog[open]')) render(true)
+      return
+    }
+    if (e.key === themeKey) {
+      const saved = localStorage.getItem(themeKey)
+      if (saved) dark = saved === 'dark'
+      paintTheme()
+      render(true)
+    }
+  })
+  window.addEventListener('hashchange', applyHashRoute)
+  if (!applyHashRoute()) render()
 }
