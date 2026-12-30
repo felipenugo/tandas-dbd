@@ -40,6 +40,7 @@ all 11 questions from those sections in a single round.
 |-- .github/workflows/
 |   |-- ci.yml
 |   `-- deploy.yml
+|-- .gitattributes
 |-- index.html
 |-- package.json
 |-- tsconfig.json
@@ -60,6 +61,16 @@ all 11 questions from those sections in a single round.
 |   |   `-- storage.ts
 |   |-- ui/
 |   |   `-- icons.ts
+|   |-- views/
+|   |   |-- builder.ts
+|   |   |-- exam.ts
+|   |   |-- home.ts
+|   |   |-- quiz.ts
+|   |   |-- recap.ts
+|   |   |-- review.ts
+|   |   |-- settings.ts
+|   |   |-- shell.ts
+|   |   `-- stats.ts
 |   `-- utils/
 |       `-- format.ts
 |-- data/

@@ -15,11 +15,20 @@ const server = Bun.serve({
   async fetch(req) {
     const url = new URL(req.url)
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '')
-    const abs = path.join(root, rel)
+    const abs = path.resolve(root, rel)
 
-    if (rel === 'src/main.ts' || rel.endsWith('.ts')) {
+    // Guard against path traversal outside repository root
+    if (abs !== root && !abs.startsWith(root + path.sep)) {
+      return new Response('Forbidden', { status: 403, headers: noCacheHeaders })
+    }
+
+    if (rel.endsWith('.ts')) {
+      const entry = Bun.file(abs)
+      if (!(await entry.exists())) {
+        return new Response('Not found', { status: 404, headers: noCacheHeaders })
+      }
       const built = await Bun.build({
-        entrypoints: [path.join(root, 'src', 'main.ts')],
+        entrypoints: [abs],
         target: 'browser',
         format: 'esm',
         sourcemap: 'inline'
