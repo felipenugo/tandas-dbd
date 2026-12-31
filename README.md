@@ -65,6 +65,7 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |-- build.ts
 |   |-- css.ts
 |   |-- dev.ts
+|   |-- notFound.tsx
 |   `-- og-image.html
 |-- src/
 |   |-- main.tsx
@@ -102,6 +103,7 @@ Built with **React 19**, **Tailwind CSS v4**, strict **TypeScript**, and **Bun**
 |   |   |-- SettingsDialog.tsx
 |   |   |-- Shell.tsx
 |   |   |-- SolutionBlock.tsx
+|   |   |-- StatusPage.tsx
 |   |   `-- ui.ts
 |   |-- views/
 |   |   |-- ExamView.tsx
