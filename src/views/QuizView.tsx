@@ -83,17 +83,17 @@ export function QuizView({
       ref={mainRef}
       id="contenido"
       tabIndex={-1}
-      className={`quiz${focusMode ? ' focused' : ''}${direction ? ' ' + direction : ''} ${CONTAINER_NARROW} flex-1 flex flex-col pb-10 wrap-anywhere max-[780px]:min-h-[100svh] max-[780px]:pb-0 [&_button]:scroll-mb-24 [&_button]:focus-visible:outline-offset-1`}
+      className={`quiz${focusMode ? ' focused' : ''}${direction ? ' ' + direction : ''} ${CONTAINER_NARROW} flex-1 flex flex-col pb-10 wrap-anywhere max-[781px]:min-h-[100svh] max-[781px]:pb-0 [&_button]:scroll-mb-24 [&_button]:focus-visible:outline-offset-1`}
     >
       <header
-        className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 max-[780px]:min-h-[70px] max-[780px]:grid-cols-[1fr_auto_auto] max-[780px]:gap-2.5 max-[365px]:gap-[5px] ${
+        className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 max-[781px]:min-h-[70px] max-[781px]:grid-cols-[1fr_auto_auto] max-[781px]:gap-2.5 max-[365px]:gap-[5px] ${
           focusMode ? 'min-h-[54px]' : 'min-h-[66px]'
         }`}
       >
         <div className="justify-self-start min-w-0">
           <button
             type="button"
-            className={`${BTN_LIGHT} ${focusMode ? 'inline-flex' : 'hidden max-[780px]:inline-flex'} max-[365px]:p-1.5 max-[365px]:gap-0.5 ${
+            className={`${BTN_LIGHT} ${focusMode ? 'inline-flex' : 'hidden max-[781px]:inline-flex'} max-[365px]:p-1.5 max-[365px]:gap-0.5 ${
               isLongRun ? 'max-[365px]:text-[0px] max-[365px]:gap-0 max-[365px]:min-w-[44px]' : ''
             }`}
             aria-label={i18n.t('quiz.home')}
@@ -105,13 +105,13 @@ export function QuizView({
             {i18n.t('quiz.home')}
           </button>
           {!focusMode && (
-            <span className="block text-[0.9rem] font-bold text-muted whitespace-nowrap overflow-hidden text-ellipsis max-w-full max-[780px]:hidden">
+            <span className="block text-[0.9rem] font-bold text-muted whitespace-nowrap overflow-hidden text-ellipsis max-w-full max-[781px]:hidden">
               {i18n.runLabel(run.label, run.chapter)}
             </span>
           )}
         </div>
         <b
-          className={`justify-self-center m-0 whitespace-nowrap max-[780px]:text-[0.92rem] max-[365px]:text-[0.84rem] ${
+          className={`justify-self-center m-0 whitespace-nowrap max-[781px]:text-[0.92rem] max-[365px]:text-[0.84rem] ${
             focusMode ? 'opacity-62' : ''
           }`}
         >
@@ -121,7 +121,7 @@ export function QuizView({
           <FocusButton focusMode={focusMode} onToggle={onToggleFocus} />
           <ThemeButton
             dark={dark}
-            extra={focusMode ? '' : 'hidden max-[780px]:inline-flex'}
+            extra={focusMode ? '' : 'hidden max-[781px]:inline-flex'}
             onToggle={onToggleTheme}
           />
           <button
@@ -139,7 +139,7 @@ export function QuizView({
       {!focusMode &&
         (isLongRun ? (
           <div
-            className="mb-5 max-[780px]:mb-[22px] flex bg-line rounded-[8px] overflow-hidden"
+            className="mb-5 max-[781px]:mb-[22px] flex bg-line rounded-[8px] overflow-hidden"
             aria-hidden="true"
           >
             <i
@@ -148,7 +148,7 @@ export function QuizView({
             />
           </div>
         ) : (
-          <div className="mb-5 max-[780px]:mb-[22px] flex gap-1" aria-hidden="true">
+          <div className="mb-5 max-[781px]:mb-[22px] flex gap-1" aria-hidden="true">
             {run.list.map((n, i) => {
               const response = run.answers[i]
               const isHere = i === run.i
@@ -220,7 +220,7 @@ export function QuizView({
               disabled={done}
               aria-pressed={done ? undefined : v === i}
               aria-keyshortcuts={done ? undefined : `${letter(i)} ${i + 1}`}
-              className={`min-h-[63px] border-[1.5px] text-left justify-start p-[15px] gap-[15px] leading-[1.4] max-[780px]:p-3 max-[780px]:gap-2.5 [&_svg]:shrink-0 ${btnCls}`}
+              className={`min-h-[63px] border-[1.5px] text-left justify-start p-[15px] gap-[15px] leading-[1.4] max-[781px]:p-3 max-[781px]:gap-2.5 [&_svg]:shrink-0 ${btnCls}`}
               onClick={(e) => onAnswer(i, e.detail === 0)}
             >
               <span
@@ -251,11 +251,11 @@ export function QuizView({
         </div>
       )}
 
-      <div className="foot sticky z-1 bottom-0 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center justify-between gap-2.5 bg-bg mt-3.5 max-[780px]:mt-auto max-[780px]:pt-[15px] max-[365px]:gap-1">
+      <div className="foot sticky z-1 bottom-0 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center justify-between gap-2.5 bg-bg mt-3.5 max-[781px]:mt-auto max-[781px]:pt-[15px] max-[365px]:gap-1">
         {run.exam && run.i > 0 && (
           <button
             type="button"
-            className={`${BTN_LIGHT} min-h-[54px] max-[780px]:text-[0.88rem] max-[780px]:p-2 max-[450px]:text-[0.8rem] max-[365px]:p-[5px]`}
+            className={`${BTN_LIGHT} min-h-[54px] max-[781px]:text-[0.88rem] max-[781px]:p-2 max-[450px]:text-[0.8rem] max-[365px]:p-[5px]`}
             aria-keyshortcuts="ArrowLeft"
             onClick={onPrev}
           >
@@ -265,7 +265,7 @@ export function QuizView({
         {!done && (
           <button
             type="button"
-            className={`min-h-[54px] max-[780px]:text-[0.88rem] max-[780px]:p-2 max-[450px]:text-[0.8rem] max-[365px]:p-[5px] ${
+            className={`min-h-[54px] max-[781px]:text-[0.88rem] max-[781px]:p-2 max-[450px]:text-[0.8rem] max-[365px]:p-[5px] ${
               v === -1
                 ? 'text-blue bg-blue-soft dark:bg-[#233f69] dark:hover:bg-[#294875] shadow-[inset_0_0_0_2px_var(--blue)]'
                 : BTN_LIGHT
@@ -282,7 +282,7 @@ export function QuizView({
           <button
             ref={nextBtnRef}
             type="button"
-            className={`${BTN_PRIMARY} m-0 flex-1 font-[780] disabled:opacity-100 disabled:bg-[#e6ebf2] disabled:text-[#566578] dark:disabled:bg-[#1b2b40] dark:disabled:text-[#aabdd5] max-[780px]:text-[0.88rem] max-[780px]:p-2 max-[450px]:text-[0.95rem] max-[365px]:p-[5px]`}
+            className={`${BTN_PRIMARY} m-0 flex-1 font-[780] disabled:opacity-100 disabled:bg-[#e6ebf2] disabled:text-[#566578] dark:disabled:bg-[#1b2b40] dark:disabled:text-[#aabdd5] max-[781px]:text-[0.88rem] max-[781px]:p-2 max-[450px]:text-[0.95rem] max-[365px]:p-[5px]`}
             aria-keyshortcuts="ArrowRight Enter"
             disabled={v == null}
             aria-describedby={done ? 'verdict' : undefined}

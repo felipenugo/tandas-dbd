@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { buildCatalog } from './catalog/topics.ts'
+import { ErrorBoundary, StatusPage } from './components/StatusPage.tsx'
 import { BuilderDialog } from './components/BuilderDialog.tsx'
 import type { BuilderStartOptions } from './components/BuilderDialog.tsx'
 import { DevTools } from './components/DevTools.tsx'
@@ -64,6 +65,9 @@ import { RecapView } from './views/RecapView.tsx'
 import { ReviewView } from './views/ReviewView.tsx'
 import { StatsView } from './views/StatsView.tsx'
 
+// Absent = not requested, null = failed (the user can retry).
+type BankPacks = Partial<Record<LangCode, BankLocalePack | null>>
+
 interface BeginOptions {
   pool: readonly Question[]
   count?: number
@@ -80,13 +84,15 @@ export function App({
   loadBankPack
 }: {
   questions: readonly Question[]
-  initialPacks?: Partial<Record<LangCode, BankLocalePack>>
+  initialPacks?: BankPacks
   loadBankPack?: (lang: LangCode) => Promise<BankLocalePack | null>
 }) {
   return (
-    <I18nProvider>
-      <AppShell questions={questions} initialPacks={initialPacks} loadBankPack={loadBankPack} />
-    </I18nProvider>
+    <ErrorBoundary>
+      <I18nProvider>
+        <AppShell questions={questions} initialPacks={initialPacks} loadBankPack={loadBankPack} />
+      </I18nProvider>
+    </ErrorBoundary>
   )
 }
 
@@ -96,23 +102,25 @@ function AppShell({
   loadBankPack
 }: {
   questions: readonly Question[]
-  initialPacks?: Partial<Record<LangCode, BankLocalePack>>
+  initialPacks?: BankPacks
   loadBankPack?: (lang: LangCode) => Promise<BankLocalePack | null>
 }) {
   const i18n = useI18n()
   const lang = i18n.lang()
-  const [packs, setPacks] = useState<Partial<Record<LangCode, BankLocalePack>>>(
-    () => initialPacks ?? {}
-  )
-  const loadSeqRef = useRef<number>(0)
+  const [packs, setPacks] = useState<BankPacks>(() => initialPacks ?? {})
 
   useEffect(() => {
-    if (packs[lang] || !loadBankPack) return
-    const seq = ++loadSeqRef.current
-    void loadBankPack(lang).then((pack) => {
-      if (!pack || seq !== loadSeqRef.current) return
-      setPacks((prev) => (prev[lang] ? prev : { ...prev, [lang]: pack }))
-    })
+    if (packs[lang] !== undefined || !loadBankPack) return
+    let cancelled = false
+    void loadBankPack(lang)
+      .catch(() => null)
+      .then((pack) => {
+        if (cancelled) return
+        setPacks((prev) => ({ ...prev, [lang]: pack }))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [lang, packs, loadBankPack])
 
   const activePack = packs[lang]
@@ -139,7 +147,8 @@ function AppShell({
     loadStoredScope(baseCatalog.availableChapters, baseCatalog.hasP1)
   )
   const [qty, setQty] = useState<number>(readInitialQty)
-  const [easterOpen, setEasterOpen] = useState(false)
+  const [easterDay, setEasterDay] = useState<number | null>(null)
+  const shownDay = useRef<number | null>(null)
 
   const initialLoaded = useMemo(() => {
     const nextDb: StoredDb = { log: [], pins: {}, run: null }
@@ -153,9 +162,15 @@ function AppShell({
   const [transferStatus, setTransferStatus] = useState<string>('')
   const [currentDay, setCurrentDay] = useState<number>(() => day(Date.now()))
 
-  const [view, setView] = useState<ViewName>('home')
-  const [filter, setFilter] = useState<ReviewFilter>('wrong')
-  const [query, setQuery] = useState<string>('')
+  const easterOpen = easterDay === currentDay
+  const [initialRoute] = useState(() =>
+    parseHashRoute(location.hash, baseCatalog.Q, Boolean(initialLoaded.db.last))
+  )
+  const [view, setView] = useState<ViewName>(initialRoute.view)
+  const [filter, setFilter] = useState<ReviewFilter>(
+    initialRoute.view === 'errors' && initialRoute.filter ? initialRoute.filter : 'wrong'
+  )
+  const [query, setQuery] = useState(initialRoute.view === 'errors' ? initialRoute.query : '')
   const [direction, setDirection] = useState<string>('')
   const [focusNextSignal, setFocusNextSignal] = useState<number>(0)
 
@@ -185,7 +200,7 @@ function AppShell({
     [scope, activeChapters, i18n]
   )
 
-  const { map, daily } = useMemo(
+  const { map, daily, allDaily } = useMemo(
     () => computeProgress(localizedQuestions, Q, db.log, activeChapters, currentDay),
     [localizedQuestions, Q, db.log, activeChapters, currentDay]
   )
@@ -235,7 +250,11 @@ function AppShell({
 
   const applyHashRoute = useCallback(() => {
     const parsed = parseHashRoute(location.hash, baseCatalog.Q, Boolean(dbRef.current.last))
-    if (!parsed) return
+    if (parsed.view === 'notFound') {
+      setBuilderState(null)
+      setSettingsOpen(false)
+      setEasterDay(null)
+    }
     if (parsed.view === 'errors') {
       if (parsed.query) {
         setBuilderState(null)
@@ -249,7 +268,6 @@ function AppShell({
   }, [baseCatalog.Q])
 
   useEffect(() => {
-    applyHashRoute()
     window.addEventListener('hashchange', applyHashRoute)
     return () => window.removeEventListener('hashchange', applyHashRoute)
   }, [applyHashRoute])
@@ -272,8 +290,7 @@ function AppShell({
       } else if (e.key === SCOPE_KEY) {
         setScope(loadStoredScope(availableChapters, hasP1))
       } else if (e.key === THEME_KEY) {
-        const saved = localStorage.getItem(THEME_KEY)
-        if (saved) setDark(saved === 'dark')
+        setDark(readInitialDark())
       }
     }
     window.addEventListener('storage', onStorage)
@@ -281,15 +298,25 @@ function AppShell({
   }, [Q, sections, questions.length, availableChapters, hasP1])
 
   useEffect(() => {
-    const onVisibility = () => {
-      if (!document.hidden) {
-        const today = day(Date.now())
-        if (today !== currentDay) setCurrentDay(today)
-      }
+    let timer: number
+    const refreshDay = () => {
+      window.clearTimeout(timer)
+      const now = Date.now()
+      setCurrentDay(day(now))
+      // Local midnight can be 23 or 25 hours away on daylight-saving days.
+      const midnight = new Date(now)
+      midnight.setHours(24, 0, 0, 0)
+      timer = window.setTimeout(refreshDay, midnight.getTime() - now)
     }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [currentDay])
+    refreshDay()
+    document.addEventListener('visibilitychange', refreshDay)
+    window.addEventListener('pageshow', refreshDay)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refreshDay)
+      window.removeEventListener('pageshow', refreshDay)
+    }
+  }, [])
 
   useEffect(() => {
     const importEl = document.getElementById('import')
@@ -316,6 +343,20 @@ function AppShell({
     return () => importEl.removeEventListener('change', onChange)
   }, [Q, commitDb, i18n])
 
+  const showDailyAchievement = useCallback(
+    (log: StoredDb['log']) => {
+      const today = day(Date.now())
+      if (shownDay.current === today) return
+      const total = countDaily(log, Q, availableChapters, today)
+      if (maybeTriggerEasterEgg(total, today)) {
+        shownDay.current = today
+        setCurrentDay(today)
+        setEasterDay(today)
+      }
+    },
+    [Q, availableChapters]
+  )
+
   const navigate = useCallback(
     (dest: ViewName, push = true) => {
       if (dest !== 'errors') setQuery('')
@@ -326,11 +367,10 @@ function AppShell({
       if (push && dest !== 'quiz') syncHash(dest, filter)
       window.scrollTo(0, 0)
       if (view === 'quiz' && dest !== 'quiz') {
-        const currentDaily = countDaily(dbRef.current.log, Q, activeChapters, currentDay)
-        if (maybeTriggerEasterEgg(currentDaily, currentDay)) setEasterOpen(true)
+        showDailyAchievement(dbRef.current.log)
       }
     },
-    [Q, activeChapters, currentDay, filter, view]
+    [showDailyAchievement, filter, view]
   )
 
   const toggleTheme = useCallback(() => {
@@ -449,8 +489,7 @@ function AppShell({
           setView('result')
           syncHash('result', filter, true)
           window.scrollTo(0, 0)
-          const nextDaily = countDaily(nextLog, Q, activeChapters, currentDay)
-          if (maybeTriggerEasterEgg(nextDaily, currentDay)) setEasterOpen(true)
+          showDailyAchievement(nextLog)
           return
         }
       }
@@ -459,7 +498,7 @@ function AppShell({
       setDirection(step === 1 ? 'forward' : 'backward')
       window.scrollTo(0, 0)
     },
-    [Q, activeChapters, commitDb, currentDay, filter]
+    [commitDb, showDailyAchievement, filter]
   )
 
   const handleTogglePin = useCallback(
@@ -510,6 +549,8 @@ function AppShell({
     onNext: () => handleMove(1)
   })
 
+  if (effectiveView === 'notFound') return <StatusPage kind="missing" i18n={i18n} />
+
   const noticeMsg =
     (!safe ? i18n.t('common.noStorage') : '') +
     (notice === 'recovered'
@@ -524,9 +565,29 @@ function AppShell({
         <a
           className="absolute -top-[100px] left-2 z-3 p-2.5 bg-surface text-ink border border-line rounded-[8px] focus:top-3"
           href="#contenido"
+          onClick={(event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+            event.preventDefault()
+            mainRef.current?.focus()
+            mainRef.current?.scrollIntoView()
+          }}
         >
           {i18n.t('common.skip')}
         </a>
+      )}
+      {activePack === null && (
+        <div className="px-4 bg-notice-bg text-ink text-center" role="status">
+          {i18n.t('recovery.translation')}{' '}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              setPacks((prev) => ({ ...prev, [lang]: undefined }))
+            }}
+          >
+            {i18n.t('common.retry')}
+          </button>
+        </div>
       )}
       {noticeMsg && (
         <p className="py-2.5 px-4 bg-notice-bg text-ink mx-auto w-full text-center" role="status">
@@ -585,10 +646,10 @@ function AppShell({
             tabIndex={-1}
             className={
               effectiveView === 'home'
-                ? `wide ${CONTAINER_WIDE} flex-1 flex flex-col pb-[30px] min-[781px]:[@media(max-height:840px)]:pb-4 max-[780px]:pb-8`
+                ? `wide ${CONTAINER_WIDE} flex-1 flex flex-col pb-[30px] min-[781px]:[@media(max-height:840px)]:pb-4 max-[781px]:pb-8`
                 : effectiveView === 'stats'
-                  ? `${CONTAINER_WIDE} flex-1 pb-11 max-[780px]:pb-8`
-                  : `${CONTAINER_NARROW} flex-1 pb-11 max-[780px]:pb-8`
+                  ? `${CONTAINER_WIDE} flex-1 pb-11 max-[781px]:pb-8`
+                  : `${CONTAINER_NARROW} flex-1 pb-11 max-[781px]:pb-8`
             }
           >
             {db.run && effectiveView !== 'home' && (
@@ -605,6 +666,7 @@ function AppShell({
                 activeChapters={activeChapters}
                 goal={goal}
                 daily={daily}
+                allDailyCount={allDaily.size}
                 map={map}
                 run={db.run}
                 info={info}
@@ -617,7 +679,7 @@ function AppShell({
                 onCancelRun={handleCancelRun}
                 onCustomize={(ch) => setBuilderState({ chapter: ch ?? null, previous: db.plan })}
                 onOpenSettings={() => setSettingsOpen(true)}
-                onOpenEaster={() => setEasterOpen(true)}
+                onOpenEaster={() => setEasterDay(currentDay)}
                 onOpenFilter={(f) => {
                   setQuery('')
                   setFilter(f)
@@ -762,11 +824,11 @@ function AppShell({
 
       {easterOpen && (
         <EasterEggDialog
-          daily={daily}
+          daily={allDaily}
           map={map}
-          goal={goal}
+          goal={Math.min(30, questions.length)}
           dark={dark}
-          onClose={() => setEasterOpen(false)}
+          onClose={() => setEasterDay(null)}
         />
       )}
 

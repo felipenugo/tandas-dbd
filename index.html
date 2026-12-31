@@ -26,14 +26,19 @@
     <script type="module" src="./src/main.tsx"></script>
   </head>
   <body>
-    <div id="app"><noscript>Activa JavaScript para practicar con Tandas.</noscript></div>
-    <input hidden type="file" id="import" name="archivo" aria-label="Importar historial de Tandas" accept=".json,application/json">
-    <template id="unavailable">
-      <main>
-        <h1>Tandas DBD</h1>
-        <p role="alert">No se han podido cargar las preguntas. Comprueba tu conexión e inténtalo de nuevo.</p>
-        <button type="button" class="primary">Reintentar</button>
+    <div id="app">
+      <noscript>Activa JavaScript para practicar con Tandas.</noscript>
+      <main id="startup" hidden class="m-auto p-6 text-center">
+        <h1>Tandas · DBD</h1>
+        <p>Si la aplicación no se abre, <a class="text-blue underline" href="">recarga la página</a>.</p>
       </main>
-    </template>
+    </div>
+    <script>
+      setTimeout(() => {
+        const startup = document.getElementById('startup')
+        if (startup) startup.hidden = false
+      }, 1200)
+    </script>
+    <input hidden type="file" id="import" name="archivo" aria-label="Importar historial de Tandas" accept=".json,application/json">
   </body>
 </html>

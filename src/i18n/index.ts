@@ -38,11 +38,11 @@ export function isLangCode(value: unknown): value is LangCode {
 }
 
 export function detectLang(
-  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
+  storage?: Pick<Storage, 'getItem'>,
   navigatorLangs?: readonly string[] | string
 ): LangCode {
   try {
-    const saved = storage?.getItem(LANG_KEY)
+    const saved = (storage ?? globalThis.localStorage)?.getItem(LANG_KEY)
     if (isLangCode(saved)) return saved
   } catch {
     /* storage unavailable */

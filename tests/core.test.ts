@@ -36,8 +36,10 @@ const catalog = buildCatalog(bank)
 test('format helpers escape HTML, normalize accents and guard rounding', () => {
   expect(esc('<a href="x">&</a>')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;')
   expect(normalize('  Optimización Física ')).toBe('optimizacion fisica')
-  expect(percentageLabel(999, 1000)).toBe('&gt;99')
-  expect(percentageLabel(1, 1000)).toBe('&lt;1')
+  expect(percentageLabel(999, 1000)).toBe('>99')
+  expect(percentageLabel(1, 1000)).toBe('<1')
+  expect(pct(270, 271)).toBe('>99 %')
+  expect(pct(1, 271)).toBe('<1 %')
   expect(pct(0, 0)).toBe('—')
   expect(pct(3, 4)).toBe('75 %')
   expect(letter(-1)).toBe('En blanco')
@@ -132,4 +134,21 @@ test('progress helpers compute SRS intervals, totals, queue priority and overloa
   expect(loadStage(99, 30)).toBe('critical')
   expect(loadStage(100, 30)).toBe('legend')
   expect(loadStage(120, 30)).toBe('legend')
+})
+
+test('Repeating a question or reviewing yesterday’s answers cannot inflate the daily achievement', () => {
+  const now = Date.now()
+  const events = bank.slice(0, 100).map((q, i) => ({
+    q: q.id,
+    v: q.answer,
+    t: i === 99 ? now - 86400000 : now,
+    exam: false,
+    run: 'trial',
+    id: 'trial-' + q.id
+  }))
+  const repeat = { ...events[0]!, run: 'again', id: 'again-' + events[0]!.q }
+  const { allDaily, daily } = computeProgress(bank, catalog.Q, [...events, repeat], [6])
+  expect(daily.size).toBe(22)
+  expect(allDaily.size).toBe(99)
+  expect(loadStage(allDaily.size)).toBe('critical')
 })

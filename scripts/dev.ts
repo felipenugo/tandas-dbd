@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { compileTailwindCss } from './css.ts'
+import { notFoundHtml } from './notFound.tsx'
 
 const root = path.resolve(import.meta.dir, '..')
 const port = Number(process.env.PORT || 8765)
@@ -9,6 +10,13 @@ const noCacheHeaders = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
   Pragma: 'no-cache',
   Expires: '0'
+}
+
+function notFound(): Response {
+  return new Response(notFoundHtml(), {
+    status: 404,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', ...noCacheHeaders }
+  })
 }
 
 const server = Bun.serve({
@@ -42,7 +50,7 @@ const server = Bun.serve({
     if (rel.endsWith('.ts') || rel.endsWith('.tsx')) {
       const entry = Bun.file(abs)
       if (!(await entry.exists())) {
-        return new Response('Not found', { status: 404, headers: noCacheHeaders })
+        return notFound()
       }
       const built = await Bun.build({
         entrypoints: [abs],
@@ -68,7 +76,7 @@ const server = Bun.serve({
     if (await file.exists()) {
       return new Response(file, { headers: noCacheHeaders })
     }
-    return new Response('Not found', { status: 404, headers: noCacheHeaders })
+    return notFound()
   }
 })
 

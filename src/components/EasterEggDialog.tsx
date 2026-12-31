@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/I18nProvider.tsx'
-import { getEntry } from '../state/progress.ts'
+import { BRASA_THRESHOLD, getEntry } from '../state/progress.ts'
 import type { ProgressMap } from '../types.ts'
 import { shareEasterCard } from '../utils/shareCard.ts'
 import { Icon, StackSvg } from './Icons.tsx'
@@ -181,7 +181,7 @@ export function EasterEggDialog({
           {backToCardButton ? (
             <button
               type="button"
-              className="min-h-0 h-auto px-2 py-0.5 rounded-full border border-[#334c70] bg-[#12233f] text-[#dbe5f6] text-[0.68rem] font-semibold hover:bg-[#23395a] hover:text-white"
+              className="relative after:absolute after:inset-x-0 after:top-1/2 after:-translate-y-1/2 after:h-11 min-h-0 h-auto px-2 py-0.5 rounded-full border border-[#334c70] bg-[#12233f] text-[#dbe5f6] text-[0.68rem] font-semibold hover:bg-[#23395a] hover:text-white"
               onClick={() => setShowLog(false)}
             >
               {i18n.t('easter.backToCard')}
@@ -261,7 +261,7 @@ export function EasterEggDialog({
             >
               <button
                 type="button"
-                className="absolute top-2.5 right-2.5 min-h-0 h-auto px-2.5 py-1 rounded-full border border-[#334c70] bg-[#0f1d33] text-[#dbe5f6] font-mono text-[0.7rem] font-semibold hover:bg-[#23395a] hover:text-white"
+                className="absolute top-2.5 right-2.5 after:absolute after:inset-x-0 after:top-1/2 after:-translate-y-1/2 after:h-11 min-h-0 h-auto px-2.5 py-1 rounded-full border border-[#334c70] bg-[#0f1d33] text-[#dbe5f6] font-mono text-[0.7rem] font-semibold hover:bg-[#23395a] hover:text-white"
                 onClick={() => {
                   setHasSeenCard(true)
                   setShowLog(true)
@@ -274,7 +274,7 @@ export function EasterEggDialog({
                   <>
                     <span aria-hidden="true" className="easter-commit-ring" />
                     <StackSvg
-                      count={99}
+                      count={BRASA_THRESHOLD - 1}
                       goal={goal}
                       stageOverride="critical"
                       className="easter-morph-out absolute inset-0 m-auto w-[148px] max-w-full"
@@ -289,7 +289,10 @@ export function EasterEggDialog({
                   <StackSvg count={total} goal={goal} className="w-[148px] max-w-full" />
                 )}
               </div>
-              <div className="mt-3 flex items-baseline justify-center gap-2 font-mono tabular-nums">
+              <div className="mt-3 text-center text-[0.85rem] font-semibold text-[#bed0e6]">
+                {i18n.t('nav.home')} · {i18n.scopeName('all')}
+              </div>
+              <div className="mt-1 flex items-baseline justify-center gap-2 font-mono tabular-nums">
                 <span className="text-[1.45rem] font-extrabold text-[#eef3ff]">
                   {total}
                   <span className="text-[0.88rem] font-semibold text-[#8fa8cc]"> / {goal}</span>
@@ -358,7 +361,7 @@ export function EasterEggDialog({
 }
 
 export function maybeTriggerEasterEgg(dailySize: number, currentDay: number): boolean {
-  if (dailySize < 100 || document.querySelector('dialog[open]')) return false
+  if (dailySize < BRASA_THRESHOLD || document.querySelector('dialog[open]')) return false
   try {
     if (localStorage.getItem(EASTER_DAY_KEY) === String(currentDay)) return false
     localStorage.setItem(EASTER_DAY_KEY, String(currentDay))

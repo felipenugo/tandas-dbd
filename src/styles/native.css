@@ -234,7 +234,7 @@
       border-radius: 22px 22px 0 0;
     }
   }
-  @media (max-width: 780px) {
+  @media (width < 781px) {
     .settings-dialog[open],
     .easter-dialog[open] {
       height: fit-content;

@@ -78,7 +78,6 @@ export interface ScopeSummary {
   short: string
   range: string
   rangeText: string
-  isPartial: boolean
 }
 
 export interface ProgressEntry {
@@ -97,6 +96,7 @@ export type ProgressMap = Record<number, ProgressEntry>
 export interface ProgressSnapshot {
   map: ProgressMap
   daily: Set<number>
+  allDaily: Set<number>
   current: number
 }
 
@@ -153,4 +153,4 @@ export type StampKind = 'wrong' | 'due' | 'pins' | 'all' | 'search'
 
 export type ReviewFilter = 'wrong' | 'due' | 'pins' | 'all'
 
-export type ViewName = 'home' | 'errors' | 'exam' | 'stats' | 'quiz' | 'result'
+export type ViewName = 'home' | 'errors' | 'exam' | 'stats' | 'quiz' | 'result' | 'notFound'

@@ -1,6 +1,7 @@
 import { mkdir, rm, cp } from 'node:fs/promises'
 import path from 'node:path'
 import { compileTailwindCss } from './css.ts'
+import { notFoundHtml } from './notFound.tsx'
 
 const root = path.resolve(import.meta.dir, '..')
 const args = process.argv.slice(2)
@@ -65,6 +66,7 @@ async function buildPages(): Promise<void> {
   const html = rawHtml.replace('./src/main.tsx', './assets/app.js')
   const htmlPath = path.join(distDir, 'index.html')
   await Bun.write(htmlPath, html)
+  await Bun.write(path.join(distDir, '404.html'), notFoundHtml())
 
   const appJsPath = path.join(distDir, 'assets', 'app.js')
   await assertRelativePaths(htmlPath)
@@ -152,7 +154,7 @@ if (rootEl && Array.isArray(win.BANK)) {
     <style>${css}</style><!--${ofl}-->
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><noscript>Activa JavaScript para practicar con Tandas.</noscript></div>
     <input hidden type="file" id="import" name="archivo" aria-label="Importar historial de Tandas" accept=".json,application/json">
     <script>window.BANK=${questionsJson};window.BANK_I18N=${bankI18nJson};</script>
     <script>${bundledJs}</script>

@@ -190,6 +190,11 @@ test('Syllabus settings filters Parcial 2 (7-12, 249 q.) and preserves progress'
     mode?: string
   }
   expect(scope.mode).toBe('p2')
+  expect(container.querySelector('.settings-btn i')).toBeNull()
+  expect(container.querySelector('.settings-btn')?.getAttribute('aria-label')).toContain(
+    'Parcial 2'
+  )
+  expect(getByText('Parcial 2').getAttribute('aria-label')).toContain('temas 7–12')
   expect(container.textContent).toContain('1 de 249 vistas')
   expect(container.textContent).not.toContain('Vistas materializadas')
 
@@ -559,4 +564,115 @@ test('Finishing a Mock exam or Practice run that crosses 100 daily questions ope
   } finally {
     Math.random = realRandom
   }
+})
+
+test('Direct question links survive the first render and a reload', () => {
+  happyWindow.location.hash = '#q=428'
+  const first = render(<App questions={bank} />)
+  expect(first.container.querySelector('[data-q="428"]')).not.toBeNull()
+  expect(happyWindow.location.hash).toBe('#q=428')
+  first.unmount()
+  const second = render(<App questions={bank} />)
+  expect(second.container.querySelector('[data-q="428"]')).not.toBeNull()
+  fireEvent.change(second.container.querySelector('#find')!, { target: { value: '429' } })
+  expect(happyWindow.location.hash).not.toBe('#q=428')
+})
+
+test('A blocked storage getter still allows in-memory practice', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('Denied', 'SecurityError')
+      }
+    })
+    const { container } = render(<App questions={bank} />)
+    fireEvent.click(container.querySelector('.hero button')!)
+    fireEvent.click(container.querySelector('[data-option="0"]')!)
+    expect(container.querySelector('#verdict')).not.toBeNull()
+    expect(container.querySelector('[role=status]')).not.toBeNull()
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', descriptor)
+  }
+})
+
+test('An unknown question shows a recoverable 404, leaving the paused run intact', () => {
+  const { container, getByText } = render(<App questions={bank} />)
+  fireEvent.click(getByText('Empezar 5 preguntas'))
+  const saved = happyWindow.localStorage.getItem('tandas.dbd.2026.1')
+  for (const hash of ['#q=999', '#repaso/constructor', '#inexistente']) {
+    act(() => {
+      happyWindow.location.hash = hash
+      happyWindow.dispatchEvent(new happyWindow.Event('hashchange'))
+    })
+    expect(container.querySelector('h1')?.textContent).toBe('Página no encontrada')
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('#hoy')
+    expect(happyWindow.location.hash).toBe(hash)
+  }
+  act(() => {
+    happyWindow.location.hash = '#hoy'
+    happyWindow.dispatchEvent(new happyWindow.Event('hashchange'))
+  })
+  expect(container.textContent).toContain('Continuar')
+  expect(happyWindow.localStorage.getItem('tandas.dbd.2026.1')).toBe(saved)
+})
+
+test('Brasa counts distinct questions across scopes and expires at the next local day', () => {
+  const now = Date.now()
+  const log = bank
+    .slice(0, 100)
+    .map((q) => ({ id: 'trial-' + q.id, q: q.id, t: now, v: q.answer, run: 'trial', exam: false }))
+  const saved = JSON.stringify({ log, pins: {}, run: null })
+  happyWindow.localStorage.setItem('tandas.dbd.2026.1', saved)
+  happyWindow.localStorage.setItem('tandas.scope', JSON.stringify({ mode: 'p2' }))
+  const { container } = render(<App questions={bank} />)
+  expect(container.querySelector('.hero h1')?.textContent).toContain('78 / 30')
+  fireEvent.click(container.querySelector('.stack-btn')!)
+  expect(container.querySelector('dialog[open]')).not.toBeNull()
+  act(() => {
+    Date.now = () => now + 86400000
+    happyWindow.dispatchEvent(new happyWindow.Event('pageshow'))
+  })
+  expect(container.querySelector('.hero h1')?.textContent).toContain('0 / 30')
+  expect(container.querySelector('dialog[open]')).toBeNull()
+  expect(container.querySelector('.stack-btn')).toBeNull()
+  expect(happyWindow.localStorage.getItem('tandas.dbd.2026.1')).toBe(saved)
+})
+
+test('Missing translations can be retried without resetting the app', async () => {
+  let available = false
+  const { container, getByText } = render(
+    <App questions={bank} loadBankPack={() => Promise.resolve(available ? packs.es : null)} />
+  )
+  await waitFor(() =>
+    expect(container.querySelector('[role=status]')?.textContent).toContain(
+      'Traducción no disponible'
+    )
+  )
+  available = true
+  fireEvent.click(getByText('Reintentar'))
+  await waitFor(() => expect(container.querySelector('[role=status]')).toBeNull())
+  fireEvent.click(getByText('Empezar 5 preguntas'))
+  await waitFor(() => expect(container.querySelector('.quiz h1')?.getAttribute('lang')).toBe('es'))
+})
+
+test('Syllabus shortcut stays visible and compact in all three modes', () => {
+  happyWindow.localStorage.setItem('tandas.lang', 'en')
+  const { container } = render(<App questions={bank} />)
+  for (const [label, mode] of [
+    ['All', 'p2'],
+    ['Midterm 2', 'custom'],
+    ['Custom', 'all']
+  ] as const) {
+    const button = container.querySelector('main button[aria-label^="Change active syllabus"]')!
+    expect(button.textContent).toBe(label)
+    expect(button.getAttribute('aria-label')).toContain('topics')
+    fireEvent.click(button)
+    fireEvent.click(container.querySelector(`dialog [data-mode="${mode}"]`)!)
+    fireEvent.click(container.querySelector('dialog .builder-foot button')!)
+  }
+  expect(
+    container.querySelector('main button[aria-label^="Change active syllabus"]')?.textContent
+  ).toBe('All')
 })

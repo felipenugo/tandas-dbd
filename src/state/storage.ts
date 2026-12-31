@@ -112,7 +112,7 @@ export function loadDbFromStorage(
   Q: Record<number, Question>,
   sections: ReadonlyMap<string, SectionInfo>,
   totalQuestions: number,
-  storage: Pick<Storage, 'getItem'> = globalThis.localStorage
+  storage?: Pick<Storage, 'getItem'>
 ): StorageNoticeCode {
   db.log = []
   db.pins = {}
@@ -121,7 +121,7 @@ export function loadDbFromStorage(
   delete db.plan
   let code: StorageNoticeCode = ''
   try {
-    const rawStr = storage.getItem(DB_KEY)
+    const rawStr = (storage ?? globalThis.localStorage).getItem(DB_KEY)
     const raw: unknown = rawStr ? JSON.parse(rawStr) : null
     if (raw !== null) {
       if (typeof raw !== 'object' || Array.isArray(raw)) throw Error('Invalid root')
@@ -154,12 +154,9 @@ export function loadDbFromStorage(
   return code
 }
 
-export function saveDbToStorage(
-  db: StoredDb,
-  storage: Pick<Storage, 'setItem'> = globalThis.localStorage
-): boolean {
+export function saveDbToStorage(db: StoredDb, storage?: Pick<Storage, 'setItem'>): boolean {
   try {
-    storage.setItem(DB_KEY, JSON.stringify(db))
+    ;(storage ?? globalThis.localStorage).setItem(DB_KEY, JSON.stringify(db))
     return true
   } catch {
     return false

@@ -36,8 +36,8 @@ export const countText = (n: number, one: string, many = one + 's'): string =>
 // Evitar que el redondeo anuncie un pleno antes del último acierto.
 export function percentageLabel(n: number, total: number): string | number {
   const value = Math.round((100 * n) / total)
-  if (value === 100 && n < total) return '&gt;99'
-  if (value === 0 && n > 0) return '&lt;1'
+  if (value === 100 && n < total) return '>99'
+  if (value === 0 && n > 0) return '<1'
   return value
 }
 

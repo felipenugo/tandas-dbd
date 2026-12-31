@@ -26,7 +26,7 @@ export function createFetchBankPack(
     if (cached) return cached
     try {
       const url = new URL(`../data/bank/${lang}.json`, baseUrl)
-      const res = await fetch(url)
+      const res = await fetch(url, { signal: AbortSignal.timeout(6000) })
       if (!res.ok) return null
       const data: unknown = await res.json()
       if (!data || typeof data !== 'object' || Array.isArray(data)) return null

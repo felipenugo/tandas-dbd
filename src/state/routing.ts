@@ -37,7 +37,7 @@ export function syncHash(view: ViewName, filter: ReviewFilter, replace = false):
 
 export function clearStaleQuestionLink(view: ViewName, query: string): void {
   const number = location.hash.match(/^#q=(\d{3})$/)?.[1]
-  if (!number || (view === 'errors' && query === number)) return
+  if (!number || view === 'notFound' || (view === 'errors' && query === number)) return
   try {
     history.replaceState(history.state, '', location.href.split('#')[0])
   } catch {
@@ -46,6 +46,7 @@ export function clearStaleQuestionLink(view: ViewName, query: string): void {
 }
 
 type ParsedRoute =
+  | { view: 'notFound' }
   | { view: 'home' }
   | { view: 'exam' }
   | { view: 'stats' }
@@ -56,23 +57,24 @@ export function parseHashRoute(
   hash: string,
   Q: Record<number, Question>,
   hasLast: boolean
-): ParsedRoute | null {
+): ParsedRoute {
   const number = hash.match(/^#q=(\d{3})$/)?.[1]
   if (number && Q[Number(number)]) {
     return { view: 'errors', query: number }
   }
   const raw = hash.toLowerCase()
-  if (!raw || raw === '#' || raw === '#hoy') {
+  if (!raw || raw === '#' || raw === '#hoy' || raw === '#contenido') {
     return { view: 'home' }
   }
   const repasoMatch = raw.match(/^#repaso(?:\/([a-z]+))?$/)
   if (repasoMatch) {
     const slug = repasoMatch[1]
+    if (slug && !Object.hasOwn(SLUG_FILTERS, slug)) return { view: 'notFound' }
     const mapped = slug ? SLUG_FILTERS[slug] : undefined
     return { view: 'errors', filter: mapped, query: '' }
   }
   if (raw === '#simulacro') return { view: 'exam' }
   if (raw === '#progreso') return { view: 'stats' }
   if (raw === '#resultado') return { view: hasLast ? 'result' : 'home' }
-  return null
+  return { view: 'notFound' }
 }
