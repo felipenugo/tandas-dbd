@@ -15,7 +15,10 @@ const ICON_PATHS: Record<IconKey, string> = {
   test: 'M7 5H4V22H20V5H17M9 2H15V7H9ZM8 12H16M8 16H13',
   play: 'M7 4L20 12 7 20Z',
   loop: 'M4 7A9 9 0 1 1 3 16M4 2V8H10',
-  share: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13'
+  share: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
+  headphones:
+    'M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2v-2Zm16 0a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2v-2Z',
+  external: 'M14 5h5v5M19 5l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4'
 }
 
 export function Icon({ name, filled = false }: { name: IconKey; filled?: boolean }) {

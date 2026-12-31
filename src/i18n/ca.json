@@ -306,6 +306,9 @@
   "footer": {
     "brand": "Tandas DBD · UPC FIB",
     "creditsSummary": "Fonts i crèdits",
+    "podcastLabel": "DBD al oído",
+    "podcastTitle": "Escolta la teoria de DBD en format pòdcast",
+    "podcastAria": "DBD al oído — Escolta la teoria de DBD en format pòdcast (s'obre en una pestanya nova)",
     "author": "Per Felipe Núñez",
     "githubAria": "GitHub de Felipe Núñez",
     "linkedinAria": "LinkedIn de Felipe Núñez",

@@ -146,6 +146,8 @@ export type IconKey =
   | 'play'
   | 'loop'
   | 'share'
+  | 'headphones'
+  | 'external'
 
 export type StampKind = 'wrong' | 'due' | 'pins' | 'all' | 'search'
 

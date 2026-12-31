@@ -230,7 +230,23 @@ export function Footer({ extra = '' }: { extra?: string }) {
         className={`${CONTAINER_WIDE} flex items-center justify-between gap-4 has-[details[open]]:items-start max-[780px]:flex-col max-[780px]:items-start max-[780px]:gap-1`}
       >
         <div className="min-w-0">
-          <span className="font-[620]">{i18n.t('footer.brand')}</span>
+          <div className="flex items-center gap-x-4 gap-y-0.5 flex-wrap">
+            <span className="font-[620]">{i18n.t('footer.brand')}</span>
+            <a
+              href="https://felipenugo.github.io/dbd-al-oido/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-muted no-underline font-[580] transition-colors rounded-[6px] hover:text-blue focus-visible:outline-[3px] focus-visible:outline-blue focus-visible:outline-offset-2 max-[781px]:min-h-[44px] [&>svg]:w-[16px] [&>svg]:h-[16px] [&>span>svg]:w-[13px] [&>span>svg]:h-[13px]"
+              aria-label={i18n.t('footer.podcastAria')}
+              title={i18n.t('footer.podcastTitle')}
+            >
+              <Icon name="headphones" />
+              <span>{i18n.t('footer.podcastLabel')}</span>
+              <span aria-hidden="true" className="opacity-75">
+                <Icon name="external" />
+              </span>
+            </a>
+          </div>
           <details className="border-0 p-0 max-w-[65ch] text-[0.875rem] leading-[1.55] group">
             <summary className="text-blue w-fit mt-1.5 ml-4 mb-0 group-open:mb-3 max-[780px]:mt-0 max-[780px]:leading-[44px]">
               {i18n.t('footer.creditsSummary')}
